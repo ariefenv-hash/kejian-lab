@@ -1,58 +1,14 @@
 <!doctype html>
 <html lang="zh-CN">
- <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-  <title>物理交互课件库</title>
-  <link rel="icon" href="data:,">
-  <link rel="stylesheet" href="assets/css/core.css">
-  <link rel="stylesheet" href="assets/css/index.css">
-  <script>/*site-theme*/try{var t=new URLSearchParams(location.search).get("theme")||localStorage.getItem("kejian-theme");if(t)document.documentElement.setAttribute("data-theme",t);}catch(e){}</script>
- </head>
- <body>
-  <div class="h-wrap">
-   <header class="h-top">
-    <div class="h-brand">
-     <h1 id="hTitle">物理交互课件库</h1>
-     <small id="hSub">人教版（2019）必修第二册 · 交互课件索引</small>
-    </div>
-    <div class="h-actions">
-     <button class="btn" id="hTheme" type="button">浅色 / 深色</button>
-     <a class="btn primary" href="README.md">项目说明</a>
-    </div>
-   </header>
-
-   <section class="h-hero">
-    <div class="h-hero-txt">
-     <span class="h-kicker">静态站点 · 无需后端 · 可直接部署 GitHub Pages</span>
-     <h2 id="hDesc">框架统一维护，每节课只换演示内容与题目。</h2>
-     <p class="h-lead">交互内核、器材画法、公式排版、画笔批注与教学流程都放在框架层；每个课时单独一个目录，存放模型场景、结构化教学内容与环节配置。新增一节课不改动框架代码。</p>
-     <div class="h-stats" id="hStats"></div>
-    </div>
-   </section>
-
-   <section class="h-feats" id="hFeats"></section>
-
-   <section class="h-list-sec">
-    <div class="h-sec-head">
-     <h3>已收录课时</h3>
-     <span class="h-count" id="hCount"></span>
-    </div>
-    <div class="h-tools">
-     <input id="hSearch" type="search" placeholder="搜索课时、章节、知识点标签…" autocomplete="off">
-     <div class="h-chips" id="hChips"></div>
-    </div>
-    <div class="h-cards" id="hCards"></div>
-    <p class="h-empty" id="hEmpty" hidden>没有匹配的课时，换个关键词或清除筛选试试。</p>
-   </section>
-
-   <footer class="h-foot">
-    <span>数据源：<code>manifest.json</code>　·　本地双击打开也可读（自动回退 <code>assets/js/manifest.js</code>）</span>
-    <span>3D 实物模式已降级，示意模式完整可用</span>
-   </footer>
-  </div>
-
-  <script src="assets/js/manifest.js"></script>
-  <script src="assets/js/index.js"></script>
- </body>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="description" content="交互课件库：框架统一、课时可插拔，实验田 M3E 组件与 3D 虚拟实验" />
+    <title>交互课件库</title>
+    <link rel="icon" href="data:," />
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
 </html>

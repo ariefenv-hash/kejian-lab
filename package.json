@@ -1,0 +1,31 @@
+{
+  "name": "kejian-lab",
+  "private": true,
+  "version": "2.0.0",
+  "type": "module",
+  "description": "交互课件库（重构版）：核心思路 + 实验田 M3E 组件 + Three.js 虚拟实验",
+  "scripts": {
+    "dev": "vite --port 8765 --host 0.0.0.0",
+    "build": "vite build",
+    "preview": "vite preview --port 8765",
+    "lint": "tsc --noEmit",
+    "verify:dropin": "node src/drop-in/verify.mjs",
+    "verify": "node scripts/validate.mjs && npm run verify:dropin && npm run lint",
+    "smoke": "node scripts/smoke.cjs"
+  },
+  "dependencies": {
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "three": "file:vendor/three-0.180.0.tgz"
+  },
+  "devDependencies": {
+    "@tailwindcss/vite": "4.3.5",
+    "@types/react": "19.3.0",
+    "@types/react-dom": "19.3.0",
+    "@types/three": "0.180.0",
+    "@vitejs/plugin-react": "6.3.1",
+    "tailwindcss": "4.3.5",
+    "typescript": "7.0.2",
+    "vite": "8.4.1"
+  }
+}

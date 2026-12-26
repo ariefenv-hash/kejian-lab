@@ -1,4 +1,4 @@
-name: 课件库校验
+name: 课件库校验与部署
 
 on:
   push:
@@ -6,31 +6,49 @@ on:
   pull_request:
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
   verify:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-node@v4
         with:
-          python-version: '3.11'
+          node-version: '22'
+          cache: npm
 
-      - name: 目录 / 内容 / 公式 / 加载顺序 / 3D 降级
-        run: python tools/validate.py
+      - name: 安装依赖
+        run: npm ci
 
-      # 冒烟只在 CI 临时目录装 playwright，不改仓库依赖、不落 package.json
-      - name: 安装 Playwright（仅 CI）
+      - name: 静态校验 + drop-in 自检 + 类型检查
+        run: npm run verify
+
+      - name: 构建
+        run: npm run build
+
+      - name: 安装 Playwright（仅 CI，不改仓库依赖）
         run: npm install --prefix /tmp/kj-ci --no-save --no-package-lock playwright
 
       - name: 起静态服务
         run: |
-          python3 -m http.server 8765 --directory . &
+          python3 -m http.server 8765 --directory dist &
           sleep 2
 
-      - name: 浏览器端到端冒烟（子路径口径）
+      - name: 浏览器端到端冒烟（2D + 3D + 练习 + 主题）
         env:
           NODE_PATH: /tmp/kj-ci/node_modules
         run: |
           CHROME=$(command -v google-chrome || command -v google-chrome-stable || command -v chromium)
-          echo "使用 Chrome: $CHROME"
-          CHROME_PATH="$CHROME" node tools/smoke.cjs http://127.0.0.1:8765
+          echo "Chrome: $CHROME"
+          CHROME_PATH="$CHROME" node scripts/smoke.cjs http://127.0.0.1:8765
+
+      - name: 部署 gh-pages
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        uses: peaceiris/actions-gh-pages@v4
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          publish_dir: ./dist
+          publish_branch: gh-pages
+          enable_jekyll: false

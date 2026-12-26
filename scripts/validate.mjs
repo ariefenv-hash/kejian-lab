@@ -1,0 +1,77 @@
+#!/usr/bin/env node
+/**
+ * 零依赖静态校验：目录数据 / 课时契约 / 3D 就绪 / 版权处置 / 实验田组件引用。
+ * 用法：node scripts/validate.mjs
+ */
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const read = p => fs.readFileSync(path.join(ROOT, p), 'utf8');
+const exists = p => fs.existsSync(path.join(ROOT, p));
+const oks = [], errs = [];
+const check = (c, m) => (c ? oks : errs).push(m);
+const list = d => fs.readdirSync(path.join(ROOT, d), { withFileTypes: true })
+  .filter(e => e.isDirectory()).map(e => e.name);
+
+// 1. 目录数据
+const man = JSON.parse(read('manifest.json'));
+check(!!man.site?.title, 'site.title 存在');
+const lessons = man.lessons || [];
+check(lessons.length > 0, 'lessons 非空');
+const ids = lessons.map(l => l.id);
+check(new Set(ids).size === ids.length, '课时 id 唯一');
+for (const l of lessons) {
+  const need = ['no', 'title', 'sub', 'book', 'chapter', 'minutes', 'tags', 'sections', 'flow', 'added'];
+  check(need.every(k => k in l), `[${l.id}] 元数据字段齐全`);
+  check(Array.isArray(l.flow) && l.flow.length === 6, `[${l.id}] 六环节教学流`);
+  check(exists(`lessons/${l.id}/lesson.tsx`) && exists(`lessons/${l.id}/content.ts`), `[${l.id}] 课时文件齐全`);
+}
+const dirs = list('lessons');
+check(dirs.length === ids.length && dirs.every(d => ids.includes(d)), '课时目录与 manifest 一一对应（glob 可覆盖）');
+
+// 2. 版权处置：原包实现文件与特征串不得出现在源码里
+const BANNED_FILES = ['core.js', 'qicai2d.js', 'qicai3d.js', 'real3d.js', 'teach.js', 'scenes.js',
+  'data.js', 'data.json', 'split_html.py', 'validate.py', 'core.css', 'teach.css', 'index.css'];
+const scan = d => {
+  const out = [];
+  const walk = p => {
+    for (const e of fs.readdirSync(p, { withFileTypes: true })) {
+      if (['.git', 'node_modules', 'dist'].includes(e.name)) continue;
+      const f = path.join(p, e.name);
+      if (e.isDirectory()) walk(f);
+      else if (/\.(tsx?|jsx?|css|html)$/.test(e.name)) out.push(path.relative(ROOT, f));
+    }
+  };
+  walk(path.join(ROOT, d)); return out;
+};
+const sourceFiles = [...scan('src'), ...scan('lessons'), ...scan('scripts'), 'index.html']
+  .filter(f => !f.startsWith('src/drop-in/'));
+check(!sourceFiles.some(f => BANNED_FILES.includes(path.basename(f))), '本站源码不含原包实现文件名');
+const FEATURES = ['window.__JX', 'window.__PART', 'K.run(', '__MANIFEST', '学科网'];
+const hits = FEATURES.flatMap(k => sourceFiles.filter(f => read(f).includes(k)).map(f => `${f}:${k}`));
+check(hits.length === 0, '本站源码不含原包特征串' + (hits.length ? `（${hits.join(', ')}）` : ''));
+check(!sourceFiles.some(f => /class="no3d"|no3d/.test(read(f))), '无 3D 降级标记残留');
+
+// 3. 3D 虚拟实验就绪（不是"加载不了"，是替代实物实验）
+const pkg = JSON.parse(read('package.json'));
+check(!!pkg.dependencies?.three, 'three 为正式依赖');
+const view = read('src/components/Real3DView.tsx');
+check(/from 'three'/.test(view) && /WebGLRenderer/.test(view), '3D 视图真实创建 WebGL 渲染器');
+check(/OrbitControls/.test(view), '3D 视图可交互（OrbitControls）');
+check(/data-three/.test(view), '3D 就绪状态可验证');
+check(/physics/.test(read('src/components/LabCanvas.tsx')), '2D 与 3D 共用物理模型');
+
+// 4. 实验田组件贯彻
+check(exists('src/drop-in/index.ts'), '实验田 drop-in 完整落地');
+const all = sourceFiles.map(f => read(f)).join('\n');
+for (const c of ['AospExpressiveSlider', 'AospExpressiveSwitch', 'AospRippleSurface', 'M3LoadingIndicator', 'buildM3Theme']) {
+  check(all.includes(c), `使用实验田组件/引擎 ${c}`);
+}
+check(!all.includes('type="range"') && !all.includes('<input type="range"'), '无原生 range 滑块');
+
+console.log(`通过 ${oks.length} 项` + (errs.length ? `，失败 ${errs.length} 项` : ''));
+for (const e of errs) console.log('  ✗ ' + e);
+if (!errs.length) console.log('  ✓ 目录、课时契约、版权处置、3D 就绪、实验田组件全部通过');
+process.exit(errs.length ? 1 : 0);
