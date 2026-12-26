@@ -90,6 +90,10 @@ check(/id="boot-hint"/.test(entry) && /boot-hint.*display/.test(entry.replace(/\
   '开发入口具备白屏兜底提示');
 check(/standalone\.html/.test(entry) && /npm run dev/.test(entry), '兜底提示给出可用出口');
 check(!!pkg.scripts?.['build:standalone'], '单文件构建脚本已接入 npm scripts');
+check(!!pkg.scripts?.['build:pages'] && exists('scripts/build-pages.mjs'),
+  '线上入口自包含化脚本已接入');
+check(/dist\/index\.html|copyFileSync/.test(read('scripts/build-pages.mjs')),
+  '自包含化脚本会把单文件版写为线上入口');
 check(/\binlineDynamicImports\b/.test(read('scripts/vite-standalone.config.mjs')) &&
       /format:\s*'iife'/.test(read('scripts/vite-standalone.config.mjs')),
   '单文件版为 IIFE 且内联全部动态 import');

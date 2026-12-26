@@ -30,8 +30,10 @@ const path = require('node:path');
     cards: document.querySelectorAll('.card').length,
     chips: document.querySelectorAll('.chip').length,
     stats: [...document.querySelectorAll('.hero-stats span')].map(e => e.textContent.trim()),
+    external: document.querySelectorAll('script[src], link[rel="stylesheet"]').length,
   }));
   ck(home.cards === 2, '首页 2 张课时卡', JSON.stringify(home));
+  ck(home.external === 0, '线上入口零外部脚本/样式（自包含，杜绝 assets 404 白屏）', String(home.external));
   ck(home.chips >= 10, '首页标签 chips 由 manifest 派生', String(home.chips));
   await page.fill('#hSearch', '渡河');
   ck(await page.locator('.card').count() === 2, '搜索「渡河」命中两课时');
