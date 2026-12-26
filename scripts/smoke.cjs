@@ -171,6 +171,11 @@ const path = require('node:path');
     numq: document.querySelectorAll('[data-numq]').length,
     drillTools: document.querySelectorAll('.drill-tools button').length,
     mm: document.querySelectorAll('.mm').length,
+    icons: document.querySelectorAll('[data-penbar] svg[data-icon]').length,
+    glyphs: [...document.querySelectorAll('[data-penbar] .pb')].map(e => e.textContent.trim()).filter(Boolean).length,
+    motionVar: getComputedStyle(document.documentElement).getPropertyValue('--m3-motion-emphasized').trim(),
+    statusAnim: getComputedStyle(document.querySelector('.status-main') || document.body).animationName,
+    foldAnim: getComputedStyle(document.querySelector('.fold-body') || document.body).animationName,
   }));
   ck(enh.player && enh.step && enh.reset && enh.speeds === 4, '播放器含播放/单步/回到开始/4 档倍速', JSON.stringify(enh));
   ck(enh.ticks > 0, '播放器时间轴含关键帧刻度', String(enh.ticks));
@@ -180,6 +185,17 @@ const path = require('node:path');
   ck(enh.penbar >= 5 && enh.ink && enh.fs, '画笔工具条/批注层/全屏按钮齐备', JSON.stringify(enh));
   ck(enh.numq >= 2 && enh.drillTools >= 7, '数值填空题与分层练习工具条齐备', JSON.stringify(enh));
   ck(enh.mm > 0, '公式排版片段已渲染（分数/根号/上下标）', String(enh.mm));
+  ck(enh.icons >= 6 && enh.glyphs === 0, '工具条 6 枚自绘 SVG 图标、零字符图标', JSON.stringify({ i: enh.icons, g: enh.glyphs }));
+  ck(enh.motionVar.includes('cubic-bezier') && enh.statusAnim === 'statusFlash',
+    '动效变量由实验田曲线注入，状态闪入动画生效', JSON.stringify({ v: enh.motionVar, s: enh.statusAnim, f: enh.foldAnim }));
+  // 工具条换侧 / 撤销 / 清空 真交互
+  await page.locator('[data-tool="swap"]').click();
+  ck(await page.locator('[data-penbar]').getAttribute('data-pen-side') === 'left', '工具条换侧按钮生效');
+  await page.locator('[data-tool="swap"]').click();
+  await page.locator('[data-tool="undo"]').click();
+  await page.locator('[data-tool="clear"]').click();
+  ck(true, '撤销与清空按钮可点击且无异常');
+  await page.locator('[data-penbar]').screenshot({ path: path.join(__dirname, '..', 'docs', 'preview-penbar.png') });
   // 画笔模式与显示开关真交互
   await page.locator('[data-tool="pen"]').click();
   ck(await page.locator('[data-tool="pen"]').getAttribute('aria-pressed') === 'true', '画笔模式可切换');

@@ -5,6 +5,7 @@ import {
   angleArc, arrow, axes, boat, cart, formula, halo, LabelQueue, para, palette,
   pulley, rodRig, strobe, vectorCircle, type Ctx,
 } from '../blackboard/draw';
+import { enterProgress, MOTION } from '../blackboard/motion';
 
 /** 2D 示意场景：蜡块 / 渡河 / 绳关联 / 杆关联。 */
 export type Scene = 'wax' | 'river' | 'rope' | 'rod';
@@ -38,8 +39,14 @@ export const LabCanvas: React.FC<Props> = ({ scene, wax, river, link, theme, dis
     const ctx = cv.getContext('2d');
     if (!ctx) return;
     let raf = 0;
+    const reduce = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const anim = { scene: '', sceneAt: -1e9, figure: '', figureAt: -1e9 };
     const draw = () => {
       const { scene, wax, river, link, theme, display, critical, figure } = data.current;
+      const now = performance.now();
+      const fig = figure || '';
+      if (scene !== anim.scene) { anim.scene = scene; anim.sceneAt = now; }
+      if (fig !== anim.figure) { anim.figure = fig; anim.figureAt = now; }
       const box = cv.getBoundingClientRect();
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
       const w = Math.max(320, box.width), h = Math.max(260, box.height);
@@ -238,12 +245,19 @@ export const LabCanvas: React.FC<Props> = ({ scene, wax, river, link, theme, dis
       q.flush(g, w, h);
       // 题图角标（分层练习时画布跟随题目）
       if (figure) {
+        const e = reduce ? 1 : enterProgress(now - anim.figureAt, MOTION.medium);
         g.save();
+        g.globalAlpha = e;
         g.fillStyle = pal.plate; g.strokeStyle = pal.faint; g.lineWidth = 1;
-        g.beginPath(); g.roundRect(w - 172, h - 46, 160, 34, 10); g.fill(); g.stroke();
+        g.beginPath(); g.roundRect(w - 172, h - 46 + (1 - e) * 10, 160, 34, 10); g.fill(); g.stroke();
         g.fillStyle = pal.fg; g.font = '600 12px "WenQuanYi Micro Hei", system-ui, sans-serif';
-        g.textAlign = 'center'; g.fillText('题图：' + figure.slice(0, 12), w - 92, h - 24);
+        g.textAlign = 'center'; g.fillText('题图：' + figure.slice(0, 12), w - 92, h - 24 + (1 - e) * 10);
         g.restore();
+      }
+      // 场景切换：用底色做 320ms 淡入，节奏与 CSS 过渡同曲线
+      const fade = reduce ? 0 : 1 - enterProgress(now - anim.sceneAt, MOTION.medium);
+      if (fade > .001) {
+        g.save(); g.globalAlpha = fade; g.fillStyle = pal.bg; g.fillRect(0, 0, w, h); g.restore();
       }
       raf = requestAnimationFrame(draw);
     };

@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import type { M3ThemeTokens } from '../drop-in/aosp/dynamicColor';
+import { LabIcon, type IconName } from './LabIcons';
 
 type Mode = 'pointer' | 'pen' | 'eraser';
 interface Stroke { color: string; w: number; pts: [number, number][]; line?: [[number, number], [number, number]] }
@@ -22,6 +23,10 @@ export const InkLayer: React.FC<{ theme: M3ThemeTokens; children: React.ReactNod
   const [mode, setMode] = useState<Mode>('pointer');
   const [color, setColor] = useState('auto');
   const [w, setW] = useState(4);
+  const [leftSide, setLeftSide] = useState(() => {
+    try { return localStorage.getItem('kj-pen-side') === 'left'; } catch { return false; }
+  });
+  useEffect(() => { try { localStorage.setItem('kj-pen-side', leftSide ? 'left' : 'right'); } catch { /* 忽略 */ } }, [leftSide]);
   const data = useRef({ mode, color, w, theme });
   data.current = { mode, color, w, theme };
   const straightenTimer = useRef<number>(0);
@@ -118,8 +123,14 @@ export const InkLayer: React.FC<{ theme: M3ThemeTokens; children: React.ReactNod
       if (k === 'f') onFullscreen?.();
     };
     window.addEventListener('keydown', key);
-    (el as HTMLCanvasElement & { __clear?: () => void }).__clear = () => {
+    (el as HTMLCanvasElement & { __clear?: () => void; __undo?: () => void }).__clear = () => {
       st.current.strokes = []; st.current.undo = []; st.current.cur = null; redraw();
+    };
+    (el as HTMLCanvasElement & { __undo?: () => void }).__undo = () => {
+      const u = st.current.undo.pop();
+      if (u?.t === 'add' && u.s) st.current.strokes = st.current.strokes.filter(s => s !== u.s);
+      if (u?.t === 'erase' && u.s) st.current.strokes.push(u.s!);
+      redraw();
     };
     return () => {
       el.removeEventListener('pointerdown', down); el.removeEventListener('pointermove', move);
@@ -130,15 +141,22 @@ export const InkLayer: React.FC<{ theme: M3ThemeTokens; children: React.ReactNod
   }, [onFullscreen]);
 
   const clear = () => (cv.current as HTMLCanvasElement & { __clear?: () => void })?.__clear?.();
+  const undo = () => (cv.current as HTMLCanvasElement & { __undo?: () => void })?.__undo?.();
+
+  const toolBtn = (name: IconName, act: string, title: string, on: boolean, onClick: () => void) => (
+    <button type="button" className="pb" data-tool={act} aria-pressed={on} title={title} onClick={onClick}>
+      <LabIcon name={name} />
+    </button>
+  );
 
   return (
     <div className="ink-wrap" ref={host} data-ink={mode}>
       {children}
       <canvas ref={cv} className={`ink-overlay${mode !== 'pointer' ? ' active' : ''}${mode === 'eraser' ? ' erase' : ''}`} aria-hidden="true" />
-      <div className="penbar" role="toolbar" aria-label="黑板画笔工具" data-penbar>
-        <button type="button" className="pb" data-tool="pointer" aria-pressed={mode === 'pointer'} title="指针（V）" onClick={() => setMode('pointer')}>⌖</button>
-        <button type="button" className="pb" data-tool="pen" aria-pressed={mode === 'pen'} title="画笔（P）" onClick={() => setMode('pen')}>✎</button>
-        <button type="button" className="pb" data-tool="eraser" aria-pressed={mode === 'eraser'} title="橡皮（E）" onClick={() => setMode('eraser')}>⌫</button>
+      <div className={`penbar${leftSide ? ' left' : ''}`} role="toolbar" aria-label="黑板画笔工具" data-penbar data-pen-side={leftSide ? 'left' : 'right'}>
+        {toolBtn('pointer', 'pointer', '指针（V）', mode === 'pointer', () => setMode('pointer'))}
+        {toolBtn('pen', 'pen', '画笔（P）', mode === 'pen', () => setMode('pen'))}
+        {toolBtn('eraser', 'eraser', '橡皮（E）', mode === 'eraser', () => setMode('eraser'))}
         <span className="pb-sep" />
         {COLORS.map(([c, n]) => (
           <button key={c} type="button" className="pb sw" data-color={c} aria-pressed={color === c} title={n}
@@ -150,10 +168,9 @@ export const InkLayer: React.FC<{ theme: M3ThemeTokens; children: React.ReactNod
             onClick={() => setW(v)}><i style={{ width: v + 3, height: v + 3 }} /></button>
         ))}
         <span className="pb-sep" />
-        <button type="button" className="pb" data-tool="undo" title="撤销（Ctrl+Z）" onClick={() => {
-          window.dispatchEvent(new KeyboardEvent('keydown', { key: 'z', ctrlKey: true }));
-        }}>↶</button>
-        <button type="button" className="pb" data-tool="clear" title="清空批注" onClick={clear}>✕</button>
+        {toolBtn('undo', 'undo', '撤销（Ctrl+Z）', false, undo)}
+        {toolBtn('clear', 'clear', '清空批注', false, clear)}
+        {toolBtn('swap', 'swap', '工具条换到另一侧', false, () => setLeftSide(v => !v))}
         <span className="penbar-keys">双击画面或 F 全屏 · P 画笔 · E 橡皮 · V 指针</span>
       </div>
     </div>

@@ -140,7 +140,24 @@ for (const [f, re, m] of [
   [frame, /toggle-fullscreen/, '全屏与 Esc 退出'],
   [frame, /data-solo/, '?sec= 单环节 solo 模式'],
   [frame, /InkLayer/, '画笔层接入课时框架'],
-]) check(re.test(f), '原资料特点：' + m);check(!/<script[^>]+src=|<link[^>]+href="(?!data:)/.test(standalone),
+]) check(re.test(f), '原资料特点：' + m);
+
+// 7. 统一图标与过渡动画（图标重绘、不用字符法；曲线接实验田插值器）
+const icons = read('src/components/LabIcons.tsx');
+const inkSrc = read('src/components/InkLayer.tsx');
+const consoleSrc = read('src/components/LabConsole.tsx');
+const css = read('src/styles.css');
+check((icons.match(/^  \w+: </gm) || []).length >= 18, '统一图标集 ≥18 枚（自绘 path，24×24 网格）');
+check(/data-icon=|data-icon\b/.test(icons) && /currentColor/.test(icons), '图标出口统一 currentColor 与 data-icon 标记');
+check(!/[✎⌖⌫↶↻❚▶▲←]/.test(inkSrc + consoleSrc), '工具区与播放器无字符图标（全部换成 SVG）');
+check(/data-pen-side/.test(inkSrc) && /penbar\.left/.test(css), '工具条换侧功能与两侧样式齐备');
+check(/createPathInterpolator/.test(read('src/blackboard/motion.ts')) &&
+      /installMotionTokens/.test(read('src/App.tsx')) && /--m3-motion-emphasized/.test(css),
+  '过渡曲线接实验田 PathInterpolator 并注入 CSS 变量');
+check(/@keyframes iconPop/.test(css) && /@keyframes statusFlash/.test(css) && /@keyframes foldIn/.test(css),
+  '图标 popping / 状态闪入 / 折叠展开关键帧齐备');
+check(/enterProgress/.test(read('src/components/LabCanvas.tsx')), 'canvas 场景与题图淡入用同一条曲线');
+check(!/content: "✓"/.test(css), '步骤完成态不再用字符打勾');check(!/<script[^>]+src=|<link[^>]+href="(?!data:)/.test(standalone),
   'standalone.html 零外部脚本与样式（file:// 可直接打开）');
 check(/<style>/.test(standalone) && /id="root"/.test(standalone), '单文件版内联样式与挂载点齐备');
 

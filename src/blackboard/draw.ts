@@ -204,7 +204,7 @@ export function vectorCircle(g: Ctx, cx: number, cy: number, r: number, pal: Pal
     // 直角标记
     g.strokeStyle = pal.fg; g.lineWidth = 1.4;
     g.beginPath(); g.moveTo(tx + 8, ty); g.lineTo(tx + 8, ty - 8); g.lineTo(tx, ty - 8); g.stroke();
-    if (o.label) halo(g, o.label, (cx + ox + tx) / 2, (cy + oy + ty) / 2 - 14, 13, pal.gold);
+    if (o.label) halo(g, o.label, cx, cy - r - 18, 13, pal.cyan, 'center', pal.plate);
   } else if (o.label) halo(g, o.label, cx, cy - r - 16, 13, pal.cyan);
   g.restore();
 }

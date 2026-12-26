@@ -3,6 +3,7 @@ import type { M3ThemeTokens } from '../drop-in/aosp/dynamicColor';
 import type { LessonContent } from '../lessonTypes';
 import { M3Button } from './Controls';
 import { InkLayer } from './InkLayer';
+import { LabIcon } from './LabIcons';
 
 export const FLOW = ['目标·导入', '新知讲授', '探究演示', '例题精讲', '课堂小结', '课堂练习'] as const;
 
@@ -82,13 +83,13 @@ export const LessonFrame: React.FC<Props> = ({
       data-lesson-frame data-solo={solo ? '1' : '0'} data-fullscreen={fs ? '1' : '0'}>
       <header className="lesson-top">
         <M3Button act="back-home" variant="text" theme={theme} onClick={() => { window.location.hash = '#/'; }}>
-          ← 返回课件库
+          <span className="btn-ico-row"><LabIcon name="back" />返回课件库</span>
         </M3Button>
         <div className="lesson-title"><b>{c.title}</b><small>{c.sub}</small></div>
         <div className="lesson-top-extras">
           {topExtras}
           <M3Button act="toggle-fullscreen" variant="text" theme={theme} onClick={() => setFs(v => !v)}>
-            {fs ? '退出全屏' : '全屏 (F)'}
+            <span className="btn-ico-row"><LabIcon name="fullscreen" />{fs ? '退出全屏' : '全屏 (F)'}</span>
           </M3Button>
         </div>
       </header>

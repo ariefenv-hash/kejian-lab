@@ -8,6 +8,9 @@ import { AppearancePage } from './components/AppearancePage';
 import { AboutPage } from './components/AboutPage';
 import { M3Button } from './components/Controls';
 import { M3LoadingIndicator } from './drop-in/components/M3LoadingIndicator';
+import { installMotionTokens } from './blackboard/motion';
+
+installMotionTokens();
 
 export const ThemeCtx = createContext<M3ThemeTokens | null>(null);
 export const useTheme = () => useContext(ThemeCtx)!;

@@ -3,6 +3,7 @@ import { AospExpressiveSlider } from '../drop-in/components/AospExpressiveSlider
 import { M3Button } from './Controls';
 import { mathHtml } from '../blackboard/mathText';
 import type { M3ThemeTokens } from '../drop-in/aosp/dynamicColor';
+import { LabIcon } from './LabIcons';
 import type { DisplayFlags } from './LabCanvas';
 
 /* ───────────── 播放器：播放 / 单步 / 回到开始 / 倍速 / 时间轴刻度 ───────────── */
@@ -16,10 +17,15 @@ export const LabPlayer: React.FC<{
     <div className="lab-player" data-player>
       <div className="player-btns">
         <M3Button act="toggle-play" variant="filled" theme={theme} onClick={() => playing ? onPause() : onPlay()}>
-          {playing ? '❚❚ 暂停' : done ? '↻ 重播' : '▶ 播放'}
+          <span className="btn-ico-row"><LabIcon name={playing ? 'pause' : done ? 'reset' : 'play'} />
+            {playing ? '暂停' : done ? '重播' : '播放'}</span>
         </M3Button>
-        <M3Button act="player-step" variant="outlined" theme={theme} onClick={onStep}>单步</M3Button>
-        <M3Button act="player-reset" variant="outlined" theme={theme} onClick={onReset}>回到开始</M3Button>
+        <M3Button act="player-step" variant="outlined" theme={theme} onClick={onStep}>
+          <span className="btn-ico-row"><LabIcon name="step" />单步</span>
+        </M3Button>
+        <M3Button act="player-reset" variant="outlined" theme={theme} onClick={onReset}>
+          <span className="btn-ico-row"><LabIcon name="reset" />回到开始</span>
+        </M3Button>
         <span className="player-time">t = {t.toFixed(2)} / {duration.toFixed(2)} s</span>
       </div>
       <div className="player-track">
@@ -48,6 +54,7 @@ const DISPLAY_DEFS: { k: keyof DisplayFlags; label: string }[] = [
 ];
 export const DisplayChips: React.FC<{ value: DisplayFlags; onChange: (d: DisplayFlags) => void }> = ({ value, onChange }) => (
   <div className="chips2" data-display-chips>
+    <span className="chips2-lead"><LabIcon name="eye" /><span>显示</span></span>
     {DISPLAY_DEFS.map(d => (
       <button key={d.k} type="button" className="chip2" data-display={d.k} aria-pressed={value[d.k]}
         onClick={() => onChange({ ...value, [d.k]: !value[d.k] })}>{d.label}</button>
@@ -60,7 +67,7 @@ export const PresetSeg: React.FC<{
   presets: { id: string; label: string }[]; value: string | null; onPick: (id: string) => void;
 }> = ({ presets, value, onPick }) => (
   <div className="seg2" data-preset-seg>
-    <span className="seg2-lab">典型情景</span>
+    <span className="seg2-lab"><LabIcon name="sparkle" /><span>典型情景</span></span>
     {presets.map(p => (
       <button key={p.id} type="button" data-preset={p.id} aria-pressed={value === p.id} onClick={() => onPick(p.id)}>{p.label}</button>
     ))}
@@ -70,16 +77,16 @@ export const PresetSeg: React.FC<{
 /* ───────────── 临界值：滑块下方三角 + 一键设为临界值药丸 ───────────── */
 export const CriticalPills: React.FC<{ items: { v: number; label: string; tip?: string }[]; onPick: (v: number) => void }> = ({ items, onPick }) => (
   <div className="critpills" data-critpills>
-    <div className="critbar"><i style={{ left: '50%' }} /></div>
+    <div className="critbar"><LabIcon name="target" /><i style={{ left: '50%' }} /></div>
     {items.map(c => <button key={c.label} className="cpill" type="button" data-crit={c.v} title={c.tip || c.label}
-      onClick={() => onPick(c.v)}>▲ {c.label}</button>)}
+      onClick={() => onPick(c.v)}><LabIcon name="target" />{c.label}</button>)}
   </div>
 );
 
 /* ───────────── 状态框：随参数实时变化的关键结论 ───────────── */
 export const StatusBox: React.FC<{ html: string; keyLine?: string }> = ({ html, keyLine }) => (
   <div className="status-box" data-status>
-    <div dangerouslySetInnerHTML={{ __html: mathHtml(html) }} />
+    <div key={html} className="status-main" dangerouslySetInnerHTML={{ __html: mathHtml(html) }} />
     {keyLine && <div className="status-key" dangerouslySetInnerHTML={{ __html: mathHtml(keyLine) }} />}
   </div>
 );
@@ -87,8 +94,10 @@ export const StatusBox: React.FC<{ html: string; keyLine?: string }> = ({ html, 
 /* ───────────── 步骤条（带完成态） ───────────── */
 export const StepsList: React.FC<{ items: string[]; current: number }> = ({ items, current }) => (
   <ol className="steps-list" data-steps>
-    {items.map((s, i) => <li key={i} className={i < current ? 'done' : i === current ? 'now' : ''}
-      dangerouslySetInnerHTML={{ __html: mathHtml(s) }} />)}
+    {items.map((s, i) => <li key={i} className={i < current ? 'done' : i === current ? 'now' : ''}>
+      {i < current && <span className="step-check"><LabIcon name="check" /></span>}
+      <span dangerouslySetInnerHTML={{ __html: mathHtml(s) }} />
+    </li>)}
   </ol>
 );
 
@@ -107,7 +116,7 @@ export const FoldCard: React.FC<{ title: string; children: ReactNode; open?: boo
   const [o, setO] = useState(open);
   return (
     <details className="fold-card" open={o} onToggle={e => setO((e.target as HTMLDetailsElement).open)}>
-      <summary>{title}</summary>
+      <summary><LabIcon name="chevron" className="fold-chevron" />{title}</summary>
       <div className="fold-body">{children}</div>
     </details>
   );

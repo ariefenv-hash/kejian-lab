@@ -278,7 +278,7 @@ button { cursor: pointer; }
 .steps-list li::before { content: counter(s); position: absolute; left: 0; top: 2px; width: 19px; height: 19px;
   border-radius: 50%; background: var(--m3-surface-container-highest); color: var(--m3-on-surface-variant);
   font-size: 11px; display: grid; place-items: center; }
-.steps-list li.done::before { background: var(--m3-primary); color: var(--m3-on-primary); content: "✓"; }
+.steps-list li.done::before { content: none; background: none; }
 .steps-list li.now { font-weight: 700; color: var(--m3-primary); }
 .read-table { width: 100%; border-collapse: collapse; font-size: 12.5px; font-variant-numeric: tabular-nums; }
 .read-table th, .read-table td { border-bottom: 1px solid var(--m3-outline-variant); padding: 5px 6px; text-align: center; }
@@ -324,3 +324,52 @@ button { cursor: pointer; }
   .player-track { flex-basis: 100%; }
   .is-fullscreen .lesson-body { grid-template-columns: minmax(0, 1fr); }
 }
+
+/* ═══════════ 统一图标与过渡动画 ═══════════ */
+.lab-ico { width: 20px; height: 20px; flex: none; display: block;
+  transition: transform var(--m3-motion-short, 180ms) var(--m3-motion-springy, cubic-bezier(.34,1.28,.64,1)); }
+.btn-ico-row { display: inline-flex; align-items: center; gap: 5px; }
+.btn-ico-row .lab-ico { width: 17px; height: 17px; }
+.m3-btn, .pb, .chip2, .seg2 button, .cpill, .drill-tools button, .player-speed button {
+  transition: background-color var(--m3-motion-short, 180ms) var(--m3-motion-standard, cubic-bezier(.4,0,.2,1)),
+    color var(--m3-motion-short, 180ms) var(--m3-motion-standard, cubic-bezier(.4,0,.2,1)),
+    border-color var(--m3-motion-short, 180ms) var(--m3-motion-standard, cubic-bezier(.4,0,.2,1)),
+    transform var(--m3-motion-short, 180ms) var(--m3-motion-standard, cubic-bezier(.4,0,.2,1)),
+    box-shadow var(--m3-motion-short, 180ms) var(--m3-motion-standard, cubic-bezier(.4,0,.2,1));
+}
+.pb:hover .lab-ico { transform: translateY(-1px) scale(1.08); }
+.pb:active { transform: scale(.92); }
+.pb[aria-pressed="true"] .lab-ico { animation: iconPop var(--m3-motion-medium, 320ms) var(--m3-motion-springy, cubic-bezier(.34,1.28,.64,1)) both; }
+.pb.sw[aria-pressed="true"] i, .pb.wd[aria-pressed="true"] i { animation: dotPop var(--m3-motion-medium, 320ms) var(--m3-motion-springy, cubic-bezier(.34,1.28,.64,1)) both; }
+@keyframes iconPop { 0% { transform: scale(.72) rotate(-8deg); opacity: .45; } 60% { transform: scale(1.14) rotate(3deg); opacity: 1; } 100% { transform: none; } }
+@keyframes dotPop { 0% { transform: scale(.5); } 65% { transform: scale(1.25); } 100% { transform: none; } }
+.chip2[aria-pressed="true"] { animation: chipIn var(--m3-motion-medium, 320ms) var(--m3-motion-springy, cubic-bezier(.34,1.28,.64,1)) both; }
+@keyframes chipIn { from { transform: translateY(3px) scale(.96); } to { transform: none; } }
+.cpill:hover { transform: translateY(-1px); }
+.cpill .lab-ico { width: 14px; height: 14px; }
+.critbar .lab-ico { position: absolute; width: 12px; height: 12px; left: calc(50% - 6px); top: -11px; color: var(--m3-error, #e03131); }
+.seg2-lab, .chips2-lead { display: inline-flex; align-items: center; gap: 4px; font-size: 12px; color: var(--m3-on-surface-variant); }
+.seg2-lab .lab-ico, .chips2-lead .lab-ico { width: 14px; height: 14px; color: var(--m3-primary); }
+.chips2-lead { margin-right: 4px; }
+.penbar { animation: barIn var(--m3-motion-long, 480ms) var(--m3-motion-emphasized, cubic-bezier(.2,0,0,1)) both; }
+.penbar.left { flex-direction: row-reverse; }
+.penbar.left .penbar-keys { margin-left: 0; margin-right: auto; }
+@keyframes barIn { from { opacity: 0; transform: translateY(9px); } to { opacity: 1; transform: none; } }
+.status-main { animation: statusFlash var(--m3-motion-medium, 320ms) var(--m3-motion-emphasized, cubic-bezier(.2,0,0,1)) both; }
+@keyframes statusFlash { from { opacity: .3; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+details[open] .fold-body { animation: foldIn var(--m3-motion-medium, 320ms) var(--m3-motion-emphasized, cubic-bezier(.2,0,0,1)) both; }
+@keyframes foldIn { from { opacity: 0; transform: translateY(-7px); } to { opacity: 1; transform: none; } }
+.fold-chevron { width: 16px; height: 16px; transition: transform var(--m3-motion-medium, 320ms) var(--m3-motion-emphasized, cubic-bezier(.2,0,0,1)); }
+details[open] .fold-chevron { transform: rotate(180deg); }
+.fold-card summary::after { content: ""; }
+.fold-card[open] summary::after { content: ""; }
+.steps-list li { transition: color var(--m3-motion-short, 180ms) var(--m3-motion-standard, cubic-bezier(.4,0,.2,1)),
+  transform var(--m3-motion-short, 180ms) var(--m3-motion-standard, cubic-bezier(.4,0,.2,1)); }
+.steps-list li.now { animation: nowIn var(--m3-motion-medium, 320ms) var(--m3-motion-emphasized, cubic-bezier(.2,0,0,1)) both; }
+@keyframes nowIn { from { opacity: .55; transform: translateX(-5px); } to { opacity: 1; transform: none; } }
+.steps-list li.done::before { content: none; background: none; }
+.step-check { position: absolute; left: 0; top: 2px; width: 19px; height: 19px; border-radius: 50%;
+  display: grid; place-items: center; background: var(--m3-primary); color: var(--m3-on-primary);
+  animation: iconPop var(--m3-motion-medium, 320ms) var(--m3-motion-springy, cubic-bezier(.34,1.28,.64,1)) both; }
+.step-check .lab-ico { width: 13px; height: 13px; }
+.drill-hints, .drill-sol, .numq-fb, .quiz-why, .drill-current { animation: foldIn var(--m3-motion-medium, 320ms) var(--m3-motion-emphasized, cubic-bezier(.2,0,0,1)) both; }

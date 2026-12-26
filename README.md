@@ -39,6 +39,12 @@
 
 逐项对照与差异见 [docs/原资料特点对照.md](docs/原资料特点对照.md)，实拍见 `docs/preview-enhanced.png`。
 
+### 图标与过渡动画（补轮）
+
+工具条不再用字符当图标：参照原资料那组工具图标的语义**逐个找回并重新绘制**（18 枚统一 24×24 SVG，currentColor），播放器、全屏、显示、临界、折叠、步骤等位置一并统一；顺手补回原资料有、本站之前缺的**工具条换侧**功能。
+
+过渡动画只用「一点点」：曲线接实验田 `createPathInterpolator`，CSS 与 canvas 共用同一节奏——图标 popping、chips 与折叠展开、状态框闪入、步骤推进、切场景淡入；`prefers-reduced-motion` 自动收敛。详见 [docs/原资料特点对照.md](docs/原资料特点对照.md) 第七节，工具条特写见 `docs/preview-penbar.png`。
+
 ## 二、3D 到底替代什么（重要）
 
 **不是**「网页加载不了 Three.js」——Three.js 是正常依赖，WebGL 正常渲染，课时页随时可用开关切到实物模式。
