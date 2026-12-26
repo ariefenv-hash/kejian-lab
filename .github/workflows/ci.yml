@@ -1,0 +1,36 @@
+name: 课件库校验
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: 目录 / 内容 / 公式 / 加载顺序 / 3D 降级
+        run: python tools/validate.py
+
+      # 冒烟只在 CI 临时目录装 playwright，不改仓库依赖、不落 package.json
+      - name: 安装 Playwright（仅 CI）
+        run: npm install --prefix /tmp/kj-ci --no-save --no-package-lock playwright
+
+      - name: 起静态服务
+        run: |
+          python3 -m http.server 8765 --directory . &
+          sleep 2
+
+      - name: 浏览器端到端冒烟（子路径口径）
+        env:
+          NODE_PATH: /tmp/kj-ci/node_modules
+        run: |
+          CHROME=$(command -v google-chrome || command -v google-chrome-stable || command -v chromium)
+          echo "使用 Chrome: $CHROME"
+          CHROME_PATH="$CHROME" node tools/smoke.cjs http://127.0.0.1:8765

@@ -1,0 +1,57 @@
+/* 主菜单页样式：复用 core.css 的主题变量，独立前缀 h- 避免与课件内核冲突 */
+.h-wrap{max-width:1080px;margin:0 auto;padding:0 16px 40px}
+.h-top{display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:18px 0 16px;border-bottom:1px solid var(--line)}
+.h-brand{display:flex;flex-direction:column;min-width:0;margin-right:auto}
+.h-brand h1{margin:0;font-size:21px;font-weight:900;letter-spacing:.02em;line-height:1.3}
+.h-brand small{color:var(--muted);font-size:12.5px;margin-top:2px}
+.h-actions{display:flex;gap:8px;flex-wrap:wrap;text-decoration:none}
+.h-actions .btn{text-decoration:none}
+
+.h-hero{padding:30px 0 10px}
+.h-kicker{display:inline-block;font-size:12px;color:var(--green);border:1px solid color-mix(in srgb,var(--green) 45%,transparent);border-radius:999px;padding:3px 11px;margin-bottom:14px}
+.h-hero h2{margin:0 0 12px;font-size:clamp(22px,4.6vw,32px);line-height:1.4;font-weight:900;letter-spacing:.01em}
+.h-lead{margin:0;color:var(--muted);font-size:14.5px;line-height:1.85;max-width:760px}
+.h-stats{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}
+.h-stat{min-width:112px;flex:1 1 112px;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:11px 14px}
+.h-stat b{display:block;font-family:var(--f-math);font-size:25px;font-weight:400;line-height:1.3}
+.h-stat span{font-size:12.5px;color:var(--muted)}
+
+.h-feats{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;margin:22px 0 34px}
+.h-feat{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:13px 15px}
+.h-feat i{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--blue);margin-right:8px;vertical-align:1px}
+.h-feat b{font-size:14px}
+.h-feat p{margin:6px 0 0;font-size:12.8px;color:var(--muted);line-height:1.7}
+
+.h-sec-head{display:flex;align-items:baseline;gap:10px;margin-bottom:12px}
+.h-sec-head h3{margin:0;font-size:17px;font-weight:800}
+.h-count{font-size:12.5px;color:var(--muted)}
+.h-tools{display:flex;flex-direction:column;gap:10px;margin-bottom:16px}
+.h-tools input{width:100%;height:40px;border-radius:10px;border:1px solid var(--line2);background:var(--sunk);padding:0 13px;font-size:14px;outline:none}
+.h-tools input:focus{border-color:var(--fg)}
+.h-chips{display:flex;flex-wrap:wrap;gap:6px}
+.h-chip{height:28px;padding:0 11px;border-radius:999px;border:1px solid var(--line2);background:none;font-size:12.5px;color:var(--muted)}
+.h-chip[aria-pressed="true"]{background:var(--fg);color:var(--bg);border-color:var(--fg);font-weight:700}
+
+.h-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px}
+.h-card{display:flex;flex-direction:column;gap:10px;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:16px;text-decoration:none;color:inherit;transition:border-color .15s,transform .15s}
+.h-card:hover{border-color:var(--fg);transform:translateY(-2px)}
+.h-card-top{display:flex;align-items:center;gap:10px}
+.h-no{font-family:var(--f-math);font-size:13px;color:var(--onacc);background:var(--accent);border-radius:7px;padding:3px 9px;font-weight:700}
+.h-card h4{margin:0;font-size:16.5px;font-weight:800;line-height:1.4}
+.h-meta{font-size:12.5px;color:var(--muted);line-height:1.7}
+.h-tags{display:flex;flex-wrap:wrap;gap:5px}
+.h-tag{font-size:11.5px;padding:2px 8px;border-radius:6px;background:var(--raise);color:var(--muted)}
+.h-card-flow{font-size:12.5px;color:var(--muted);line-height:1.7;border-top:1px dashed var(--line);padding-top:9px}
+.h-card-flow b{color:var(--fg);font-weight:600}
+.h-go{display:flex;align-items:center;justify-content:space-between;margin-top:auto;padding-top:4px}
+.h-go span:first-child{font-size:12.5px;color:var(--muted)}
+.h-go span:last-child{font-size:13px;font-weight:700;color:var(--green)}
+.h-empty{text-align:center;color:var(--muted);font-size:14px;padding:30px 0}
+.h-foot{display:flex;flex-wrap:wrap;gap:8px 20px;justify-content:space-between;border-top:1px solid var(--line);margin-top:34px;padding-top:14px;font-size:12px;color:var(--faint);line-height:1.8}
+.h-foot code{font-family:var(--f-math);color:var(--muted)}
+@media (max-width:600px){
+ .h-wrap{padding:0 12px 30px}
+ .h-hero{padding-top:22px}
+ .h-cards{grid-template-columns:1fr}
+ .h-stat{flex:1 1 44%}
+}
