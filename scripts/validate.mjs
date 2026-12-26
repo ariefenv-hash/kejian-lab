@@ -57,6 +57,12 @@ check(!sourceFiles.some(f => /class="no3d"|no3d/.test(read(f))), '无 3D 降级�
 // 3. 3D 虚拟实验就绪（不是"加载不了"，是替代实物实验）
 const pkg = JSON.parse(read('package.json'));
 check(!!pkg.dependencies?.three, 'three 为正式依赖');
+check(!String(pkg.dependencies?.three).startsWith('file:') && !exists('vendor/three-0.180.0.tgz'),
+  'three 使用官方全量发行版（非精简 vendor 包）');
+const threePkgDir = path.join(ROOT, 'node_modules', 'three');
+check(fs.existsSync(path.join(threePkgDir, 'build', 'three.webgpu.js')) &&
+      fs.existsSync(path.join(threePkgDir, 'examples', 'jsm', 'controls', 'OrbitControls.js')),
+  '本地安装为全量包（WebGPU/TSL 与 addons 齐备）');
 const view = read('src/components/Real3DView.tsx');
 check(/from 'three'/.test(view) && /WebGLRenderer/.test(view), '3D 视图真实创建 WebGL 渲染器');
 check(/OrbitControls/.test(view), '3D 视图可交互（OrbitControls）');

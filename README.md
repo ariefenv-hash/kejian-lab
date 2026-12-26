@@ -83,6 +83,6 @@ CI 每次 push / PR 跑 `verify → build → smoke`，通过后部署到 `gh-pa
 ## 六、两点如实说明
 
 - 3D 装置是**教学示意用的简化模型**（蜡块场景为透明管 + 小球 + 轨道，渡河场景为锥体船 + 平面河面），用于替代动手观察，不宣称与真实实验器材一致；物理量与 2D 视图同源。
-- `three` 以 `file:vendor/three-0.180.0.tgz` 落地，是官方 0.180.0 tarball 的**精简子集**（主模块 + `OrbitControls` + LICENSE），仅去掉本站未用的 WebGPU/TSL 大文件；不是魔改版本。
+- `three` 用官方 `0.180.0` **全量发行版**（1117 个文件，含 WebGPU / TSL / 375 个 `examples/jsm` addons），从 npm 镜像安装，不是精简子集；当前课件只 import 主模块与 `OrbitControls`，其余模块保留给后续课时扩充用。
 - 本站不收录教材扫描件、真题原图等第三方素材；教学内容与题目均为自编，授权范围见 [CREDITS.md](CREDITS.md)。
 - 实拍与核查明细见 [docs/实拍与核查说明.md](docs/实拍与核查说明.md)。
