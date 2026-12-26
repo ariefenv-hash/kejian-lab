@@ -66,7 +66,7 @@ export class LabelQueue {
   push(str: string, x: number, y: number, col: string, dir: [number, number] = [0, -1], size = 14, prio = 0) {
     this.items.push({ str, x, y, col, dir, size, prio });
   }
-  flush(g: Ctx, W: number, H: number) {
+  flush(g: Ctx, W: number, H: number, band?: Band) {
     this.items.sort((a, b) => b.prio - a.prio);
     for (const it of this.items) {
       g.save(); g.font = `700 ${it.size}px "WenQuanYi Micro Hei", system-ui, sans-serif`;
@@ -78,7 +78,8 @@ export class LabelQueue {
       outer: for (const mul of [1, 1.6, 2.3]) {
         for (const [dx, dy] of dirs) {
           const cx = it.x + dx * step * mul, cy = it.y + dy * step * mul;
-          const r = { x: Math.max(2, Math.min(W - w - 2, cx - w / 2)), y: Math.max(2, Math.min(H - h - 2, cy - h / 2)), w, h };
+          const r = { x: Math.max(2, Math.min(W - w - 2, cx - w / 2)),
+            y: Math.max(band?.top ?? 2, Math.min((band?.bottom ?? H) - h - 2, cy - h / 2)), w, h };
           const ok = !this.placed.some(p => r.x < p.x + p.w + 3 && r.x + r.w + 3 > p.x && r.y < p.y + p.h + 3 && r.y + r.h + 3 > p.y);
           if (ok) { best = { x: r.x, y: r.y, ok: true }; break outer; }
           if (!best) best = { x: r.x, y: r.y, ok: false };
@@ -92,6 +93,71 @@ export class LabelQueue {
       this.placed.push({ x: best.x, y: best.y, w, h });
       g.restore();
     }
+  }
+}
+
+/** 画布分区：顶部信息条 / 主体几何区 / 底部提示条；右侧留停靠标签列。 */
+export interface Band { top: number; bottom: number; dockLeft: number }
+
+export function makeBand(W: number, H: number): Band {
+  return { top: 58, bottom: H - 38, dockLeft: W - 122 };
+}
+
+/** 信息条：把公式、摘要、河宽等统一放进半透明底板，不再压在网格与图形上。 */
+export function infoBand(g: Ctx, W: number, pal: Pal, band: Band) {
+  g.save();
+  const grad = g.createLinearGradient(0, 0, 0, band.top);
+  grad.addColorStop(0, pal.plate); grad.addColorStop(1, pal.bg);
+  g.fillStyle = grad; g.fillRect(0, 0, W, band.top);
+  g.strokeStyle = pal.faint; g.lineWidth = 1;
+  g.beginPath(); g.moveTo(0, band.top - .5); g.lineTo(W, band.top - .5); g.stroke();
+  g.restore();
+}
+
+/** 提示条：预测问句 / 结论式统一放底部，不进主体几何区。 */
+export function noteBand(g: Ctx, str: string, W: number, H: number, pal: Pal, band: Band) {
+  g.save();
+  g.fillStyle = pal.plate; g.globalAlpha = .9; g.fillRect(0, band.bottom, W, H - band.bottom); g.globalAlpha = 1;
+  g.strokeStyle = pal.faint; g.lineWidth = 1;
+  g.beginPath(); g.moveTo(0, band.bottom + .5); g.lineTo(W, band.bottom + .5); g.stroke();
+  halo(g, str, W / 2, H - 17, 13, pal.gold, 'center', pal.plate);
+  g.restore();
+}
+
+/**
+ * 停靠标签列：矢量标签不再贴箭头端，改为右侧一列固定泊位 + 细引导线。
+ * 按锚点 y 排序逐个下移避让，彻底把“挤成一团”的箭头附近清干净。
+ */
+export class DockLabels {
+  items: LabelItem[] = [];
+  push(str: string, x: number, y: number, col: string) {
+    this.items.push({ str, x, y, col, dir: [1, 0], size: 12, prio: 0 });
+  }
+  flush(g: Ctx, W: number, pal: Pal, band: Band) {
+    const colW = 108, x = Math.max(band.dockLeft, W - colW - 8);
+    const h = 25, gap = 6, top = band.top + 8, bottom = band.bottom - 42; // 底部留给题图角标
+    const maxN = Math.max(1, Math.floor((bottom - top + gap) / (h + gap)));
+    const sorted = [...this.items].sort((a, b) => a.y - b.y).slice(0, maxN);
+    if (!sorted.length) return;
+    const anchor = sorted.reduce((s, it) => s + it.y, 0) / sorted.length;
+    const total = sorted.length * h + (sorted.length - 1) * gap;
+    const y0 = Math.max(top, Math.min(bottom - total, anchor - total / 2));
+    sorted.forEach((it, i) => {
+      const y = y0 + i * (h + gap);
+      g.save();
+      // 引导线：锚点 → 标签左端
+      g.globalAlpha = .42; g.strokeStyle = it.col; g.lineWidth = 1; g.setLineDash([3, 3]);
+      g.beginPath(); g.moveTo(it.x, it.y); g.lineTo(x - 5, y + h / 2); g.stroke(); g.setLineDash([]);
+      g.globalAlpha = 1;
+      // 底板 + 色条
+      g.fillStyle = pal.plate; g.beginPath(); g.roundRect(x, y, colW, h, 8); g.fill();
+      g.strokeStyle = pal.faint; g.lineWidth = 1; g.stroke();
+      g.fillStyle = it.col; g.beginPath(); g.roundRect(x + 3, y + 4, 4, h - 8, 2); g.fill();
+      g.fillStyle = it.col; g.font = '600 12px "WenQuanYi Micro Hei", system-ui, sans-serif';
+      g.textAlign = 'left'; g.textBaseline = 'middle';
+      g.fillText(it.str, x + 13, y + h / 2 + .5);
+      g.restore();
+    });
   }
 }
 
@@ -178,7 +244,9 @@ export function strobe(g: Ctx, pts: { x: number; y: number; ox: number; oy: numb
       g.strokeStyle = pal.faint; g.lineWidth = 1.2; g.setLineDash([3, 4]);
       g.beginPath(); g.moveTo(p.x, p.y); g.lineTo(p.x, p.oy); g.moveTo(p.x, p.y); g.lineTo(p.ox, p.y); g.stroke(); g.setLineDash([]);
     }
-    if (o.num) halo(g, String(i + 1), p.x + 11, p.y - 9, 11, pal.muted, 'left');
+    // 编号只在相邻频闪点足够疏时画，密集轨迹不再叠字
+    const gap = i ? Math.hypot(p.x - pts[i - 1].x, p.y - pts[i - 1].y) : 999;
+    if (o.num && gap > 22) halo(g, String(i + 1), p.x + 9, p.y - 9, 10, pal.muted, 'left', pal.plate);
   });
   g.restore();
 }

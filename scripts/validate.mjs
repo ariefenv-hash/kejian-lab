@@ -157,7 +157,18 @@ check(/createPathInterpolator/.test(read('src/blackboard/motion.ts')) &&
 check(/@keyframes iconPop/.test(css) && /@keyframes statusFlash/.test(css) && /@keyframes foldIn/.test(css),
   '图标 popping / 状态闪入 / 折叠展开关键帧齐备');
 check(/enterProgress/.test(read('src/components/LabCanvas.tsx')), 'canvas 场景与题图淡入用同一条曲线');
-check(!/content: "✓"/.test(css), '步骤完成态不再用字符打勾');check(!/<script[^>]+src=|<link[^>]+href="(?!data:)/.test(standalone),
+check(!/content: "✓"/.test(css), '步骤完成态不再用字符打勾');
+
+// 8. 画面密度治理：分区 + 停靠标签列 + 默认层数收敛（回应「挤作一团」）
+const canvas2 = read('src/components/LabCanvas.tsx');
+const draw2 = read('src/blackboard/draw.ts');
+check(/makeBand|infoBand|noteBand|DockLabels/.test(canvas2), '画布三分区与停靠标签列已接入');
+check(/class DockLabels/.test(draw2) && /导出|引导线/.test(draw2), '停靠标签含引导线与泊位底板');
+check(/strobe: true, proj: false, vec: true, num: false, pred: false/.test(canvas2),
+  '显示选项默认只开两层，五个开关仍可手动全开');
+check(/gap > 22/.test(draw2), '频闪编号按点间距自适应，密集轨迹不叠字');
+check(/dock\.push\('v 合/.test(canvas2) && /dock\.push\('v 船/.test(canvas2) && /dock\.push\('v 水/.test(canvas2),
+  '三支矢量标签全部走停靠列，不再贴箭头端');check(!/<script[^>]+src=|<link[^>]+href="(?!data:)/.test(standalone),
   'standalone.html 零外部脚本与样式（file:// 可直接打开）');
 check(/<style>/.test(standalone) && /id="root"/.test(standalone), '单文件版内联样式与挂载点齐备');
 
