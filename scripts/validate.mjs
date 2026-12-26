@@ -106,7 +106,41 @@ check(/\binlineDynamicImports\b/.test(read('scripts/vite-standalone.config.mjs')
   '单文件版为 IIFE 且内联全部动态 import');
 const standalone = exists('standalone.html') ? read('standalone.html') : '';
 check(standalone.length > 500000, 'standalone.html 存在且含完整内联代码');
-check(!/<script[^>]+src=|<link[^>]+href="(?!data:)/.test(standalone),
+
+// 6. 原资料特点补齐（只取演示格式 / 黑板样式 / 图画 / 功能 / 增强动画的思路，源码另写）
+const canvas = read('src/components/LabCanvas.tsx');
+const consoleUi = read('src/components/LabConsole.tsx');
+const ink = read('src/components/InkLayer.tsx');
+const drill = read('src/components/DrillPanel.tsx');
+const frame = read('src/components/LessonFrame.tsx');
+const bb = read('src/blackboard/draw.ts'), mt = read('src/blackboard/mathText.ts');
+for (const [f, re, m] of [
+  [canvas, /axes\(/, '黑板坐标轴与刻度'],
+  [canvas, /strobe\(/, '频闪位置与分运动投影'],
+  [canvas, /vectorCircle\(/, '矢量圆与切线（最短位移几何判据）'],
+  [canvas, /angleArc\(/, '角度弧标记'],
+  [canvas, /para\(/, '平行四边形辅助线'],
+  [canvas, /boat\(/, '精细器材图画（小船/小车/滑轮/直角槽）'],
+  [canvas, /LabelQueue/, '标签自动避让'],
+  [bb, /export function halo/, 'halo 描边底衬'],
+  [bb, /export function formula/, 'canvas 轻量公式排版'],
+  [mt, /mathHtml/, 'DOM 轻量公式排版（分数/根号/罗马体/高亮）'],
+  [consoleUi, /LabPlayer/, '播放器（播放/单步/回到开始/倍速/刻度）'],
+  [consoleUi, /DisplayChips/, '显示选项 chips'],
+  [consoleUi, /PresetSeg/, '典型情景预设'],
+  [consoleUi, /CriticalPills/, '临界值三角与药丸'],
+  [consoleUi, /StatusBox/, '状态框（随参数实时结论）'],
+  [consoleUi, /StepsList/, '解题步骤条'],
+  [consoleUi, /ReadTable/, '读数表'],
+  [consoleUi, /FoldCard/, '折叠侧栏卡'],
+  [ink, /straighten/, '画笔停顿自动拉直与角度吸附'],
+  [ink, /eraser/, '画笔 / 橡皮 / 撤销 / 清空与快捷键'],
+  [drill, /drill-hint/, '分层练习提示一步与答案演示'],
+  [drill, /numq/, '分层练习数值填空题'],
+  [frame, /toggle-fullscreen/, '全屏与 Esc 退出'],
+  [frame, /data-solo/, '?sec= 单环节 solo 模式'],
+  [frame, /InkLayer/, '画笔层接入课时框架'],
+]) check(re.test(f), '原资料特点：' + m);check(!/<script[^>]+src=|<link[^>]+href="(?!data:)/.test(standalone),
   'standalone.html 零外部脚本与样式（file:// 可直接打开）');
 check(/<style>/.test(standalone) && /id="root"/.test(standalone), '单文件版内联样式与挂载点齐备');
 

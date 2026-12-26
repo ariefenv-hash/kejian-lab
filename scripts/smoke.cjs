@@ -152,6 +152,56 @@ const path = require('node:path');
   await page.waitForTimeout(300);
   ck((await page.locator('[data-quiz-result="2"]').innerText()).includes('答对了'), '专题练习即时反馈');
 
+  // 4.5 原资料特点补齐：播放器 / 显示 chips / 预设 / 临界值 / 状态框 / 步骤读数 / 画笔 / 全屏 / 数值题
+  const enh = await page.evaluate(() => ({
+    player: !!document.querySelector('[data-player]'),
+    step: !!document.querySelector('[data-act="player-step"]'),
+    reset: !!document.querySelector('[data-act="player-reset"]'),
+    speeds: document.querySelectorAll('[data-speed]').length,
+    ticks: document.querySelectorAll('.player-ticks i').length,
+    chips: document.querySelectorAll('[data-display]').length,
+    presets: document.querySelectorAll('[data-preset]').length,
+    crits: document.querySelectorAll('[data-crit]').length,
+    status: (document.querySelector('[data-status]')?.innerText || ''),
+    steps: document.querySelectorAll('[data-steps] li').length,
+    table: document.querySelectorAll('[data-read-table] tr').length,
+    penbar: document.querySelectorAll('[data-penbar] [data-tool]').length,
+    ink: !!document.querySelector('.ink-overlay'),
+    fs: !!document.querySelector('[data-act="toggle-fullscreen"]'),
+    numq: document.querySelectorAll('[data-numq]').length,
+    drillTools: document.querySelectorAll('.drill-tools button').length,
+    mm: document.querySelectorAll('.mm').length,
+  }));
+  ck(enh.player && enh.step && enh.reset && enh.speeds === 4, '播放器含播放/单步/回到开始/4 档倍速', JSON.stringify(enh));
+  ck(enh.ticks > 0, '播放器时间轴含关键帧刻度', String(enh.ticks));
+  ck(enh.chips === 5, '5 个显示选项 chips（频闪/投影/合成/数值/预测）', String(enh.chips));
+  ck(enh.presets >= 4 && enh.crits >= 1, '典型情景预设与临界值药丸齐备', JSON.stringify({ p: enh.presets, c: enh.crits }));
+  ck(enh.status.includes('v') && enh.steps >= 4 && enh.table >= 4, '状态框/解题步骤/读数表齐备', JSON.stringify(enh));
+  ck(enh.penbar >= 5 && enh.ink && enh.fs, '画笔工具条/批注层/全屏按钮齐备', JSON.stringify(enh));
+  ck(enh.numq >= 2 && enh.drillTools >= 7, '数值填空题与分层练习工具条齐备', JSON.stringify(enh));
+  ck(enh.mm > 0, '公式排版片段已渲染（分数/根号/上下标）', String(enh.mm));
+  // 画笔模式与显示开关真交互
+  await page.locator('[data-tool="pen"]').click();
+  ck(await page.locator('[data-tool="pen"]').getAttribute('aria-pressed') === 'true', '画笔模式可切换');
+  await page.locator('[data-tool="pointer"]').click();
+  await page.locator('[data-display="num"]').click();
+  ck(await page.locator('[data-display="num"]').getAttribute('aria-pressed') === 'true', '显示选项可切换');
+  await page.locator('[data-preset="slowboat"]').click();
+  await page.waitForTimeout(400);
+  ck(await page.locator('.lab-canvas').getAttribute('data-scene') === 'river', '典型情景一键切换生效');
+  await page.locator('[data-act="toggle-fullscreen"]').click();
+  ck(await page.locator('[data-lesson-frame]').getAttribute('data-fullscreen') === '1', '全屏切换生效');
+  await page.locator('[data-act="toggle-fullscreen"]').click();
+  // 数值题提交
+  await page.locator('.fold-card', { hasText: '数值填空' }).locator('summary').click();
+  await page.locator('[data-numq="0"] input').fill('40');
+  await page.locator('[data-act="numq-0-ok"]').click();
+  ck((await page.locator('[data-numq-result="0"]').innerText()).includes('正确'), '数值填空题容差判定');
+  // 补齐全量截图
+  await page.locator('[data-flow-tab="2"]').click();
+  await page.waitForTimeout(500);
+  await page.screenshot({ path: path.join(__dirname, '..', 'docs', 'preview-enhanced.png'), fullPage: true });
+
   // 5. 外观：10 方案 + 明暗
   await page.locator('[data-act="to-appearance"]').click();
   await page.waitForTimeout(400);

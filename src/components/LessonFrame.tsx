@@ -1,6 +1,8 @@
+import { useEffect, useState } from 'react';
 import type { M3ThemeTokens } from '../drop-in/aosp/dynamicColor';
 import type { LessonContent } from '../lessonTypes';
 import { M3Button } from './Controls';
+import { InkLayer } from './InkLayer';
 
 export const FLOW = ['目标·导入', '新知讲授', '探究演示', '例题精讲', '课堂小结', '课堂练习'] as const;
 
@@ -11,15 +13,34 @@ interface Props {
   onStage: (i: number) => void;
   demo: React.ReactNode;
   controls?: React.ReactNode;
+  dock?: React.ReactNode;
   topExtras?: React.ReactNode;
   quizPanel?: React.ReactNode;
 }
 
 /** 框架层：一屏「左讲右演」+ 六环节教学流，所有课时共用。 */
 export const LessonFrame: React.FC<Props> = ({
-  content, theme, stage, onStage, demo, controls, topExtras, quizPanel,
+  content, theme, stage, onStage, demo, controls, dock, topExtras, quizPanel,
 }) => {
   const c = content;
+  const [fs, setFs] = useState(false);
+  // ?sec= 直达单环节（solo），?theme= 同步站点主题
+  const [solo] = useState(() => {
+    try { const s = new URLSearchParams(location.search).get('sec'); return s !== null && Number(s) >= 0 && Number(s) < FLOW.length; }
+    catch { return false; }
+  });
+  useEffect(() => {
+    const on = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setFs(false);
+    };
+    window.addEventListener('keydown', on);
+    return () => window.removeEventListener('keydown', on);
+  }, []);
+  useEffect(() => {
+    document.documentElement.classList.toggle('is-fullscreen', fs);
+    return () => document.documentElement.classList.remove('is-fullscreen');
+  }, [fs]);
+
   const left = (() => {
     switch (stage) {
       case 0: return <>
@@ -57,29 +78,40 @@ export const LessonFrame: React.FC<Props> = ({
   })();
 
   return (
-    <div className="lesson" data-stage={stage} data-flow={FLOW[stage]}>
+    <div className="lesson" data-stage={stage} data-flow={FLOW[stage]}
+      data-lesson-frame data-solo={solo ? '1' : '0'} data-fullscreen={fs ? '1' : '0'}>
       <header className="lesson-top">
         <M3Button act="back-home" variant="text" theme={theme} onClick={() => { window.location.hash = '#/'; }}>
           ← 返回课件库
         </M3Button>
         <div className="lesson-title"><b>{c.title}</b><small>{c.sub}</small></div>
-        <div className="lesson-top-extras">{topExtras}</div>
+        <div className="lesson-top-extras">
+          {topExtras}
+          <M3Button act="toggle-fullscreen" variant="text" theme={theme} onClick={() => setFs(v => !v)}>
+            {fs ? '退出全屏' : '全屏 (F)'}
+          </M3Button>
+        </div>
       </header>
 
-      <div className="flow-tabs" role="tablist" aria-label="教学环节">
-        {FLOW.map((f, i) => (
-          <button key={f} role="tab" aria-selected={stage === i}
-            className={`flow-tab${stage === i ? ' active' : ''}`}
-            data-flow-tab={i} onClick={() => onStage(i)}>
-            <span className="flow-no">{i + 1}</span>{f}
-          </button>
-        ))}
-      </div>
+      {!solo && (
+        <div className="flow-tabs" role="tablist" aria-label="教学环节">
+          {FLOW.map((f, i) => (
+            <button key={f} role="tab" aria-selected={stage === i}
+              className={`flow-tab${stage === i ? ' active' : ''}`}
+              data-flow-tab={i} onClick={() => onStage(i)}>
+              <span className="flow-no">{i + 1}</span>{f}
+            </button>
+          ))}
+        </div>
+      )}
 
       <div className="lesson-body">
         <section className="jx-left" aria-label="讲解">{left}</section>
         <section className="jx-right" aria-label="演示">
-          <div className="demo-box">{demo}</div>
+          <InkLayer theme={theme} onFullscreen={() => setFs(v => !v)}>
+            <div className="demo-box" onDoubleClick={() => setFs(v => !v)}>{demo}</div>
+          </InkLayer>
+          {dock && <div className="lesson-dock" data-dock>{dock}</div>}
           {controls && <div className="demo-controls">{controls}</div>}
         </section>
       </div>

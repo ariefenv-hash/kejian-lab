@@ -1,9 +1,17 @@
 import { useEffect, useRef } from 'react';
 import type { M3ThemeTokens } from '../drop-in/aosp/dynamicColor';
 import { riverState, ropeState, rodState, waxState, type LinkParams, type RiverParams, type WaxParams } from '../physics';
+import {
+  angleArc, arrow, axes, boat, cart, formula, halo, LabelQueue, para, palette,
+  pulley, rodRig, strobe, vectorCircle, type Ctx,
+} from '../blackboard/draw';
 
 /** 2D 示意场景：蜡块 / 渡河 / 绳关联 / 杆关联。 */
 export type Scene = 'wax' | 'river' | 'rope' | 'rod';
+
+/** 显示选项：频闪位置 / 分运动 / 速度合成 / 数值 / 先预测。 */
+export interface DisplayFlags { strobe: boolean; proj: boolean; vec: boolean; num: boolean; pred: boolean }
+export const DEFAULT_DISPLAY: DisplayFlags = { strobe: true, proj: true, vec: true, num: false, pred: false };
 
 interface Props {
   scene: Scene;
@@ -11,13 +19,18 @@ interface Props {
   river: RiverParams;
   link?: LinkParams;
   theme: M3ThemeTokens;
+  display?: DisplayFlags;
+  /** 一键临界构型：渡河显示矢量圆与切线、绳/杆显示关键角 */
+  critical?: boolean;
+  /** 分层练习的题图提示（在画布角落绘制小题图） */
+  figure?: string;
 }
 
-/** 2D 示意模式：本站自绘的 Canvas 演示层，与 3D 虚拟实验共用 physics.ts 的同一组参数。 */
-export const LabCanvas: React.FC<Props> = ({ scene, wax, river, link, theme }) => {
+/** 2D 黑板 / 示意模式：本站自绘的 Canvas 演示层，与 3D 虚拟实验共用 physics.ts 的同一组参数。 */
+export const LabCanvas: React.FC<Props> = ({ scene, wax, river, link, theme, display, critical, figure }) => {
   const ref = useRef<HTMLCanvasElement>(null);
-  const data = useRef({ scene, wax, river, link, theme });
-  data.current = { scene, wax, river, link, theme };
+  const data = useRef({ scene, wax, river, link, theme, display, critical, figure });
+  data.current = { scene, wax, river, link, theme, display, critical, figure };
 
   useEffect(() => {
     const cv = ref.current;
@@ -26,173 +39,211 @@ export const LabCanvas: React.FC<Props> = ({ scene, wax, river, link, theme }) =
     if (!ctx) return;
     let raf = 0;
     const draw = () => {
-      const { scene, wax, river, link, theme } = data.current;
+      const { scene, wax, river, link, theme, display, critical, figure } = data.current;
       const box = cv.getBoundingClientRect();
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
       const w = Math.max(320, box.width), h = Math.max(260, box.height);
       if (cv.width !== Math.round(w * dpr) || cv.height !== Math.round(h * dpr)) {
         cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr);
       }
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      ctx.clearRect(0, 0, w, h);
-      ctx.fillStyle = theme.surfaceContainerLow;
-      ctx.fillRect(0, 0, w, h);
+      const g: Ctx = ctx;
+      g.setTransform(dpr, 0, 0, dpr, 0, 0);
+      const pal = palette(theme);
+      g.clearRect(0, 0, w, h);
+      g.fillStyle = pal.bg; g.fillRect(0, 0, w, h);
+      // 下沿阴影，营造黑板/演示板的层次
+      const grad = g.createLinearGradient(0, h - 40, 0, h);
+      grad.addColorStop(0, 'rgba(0,0,0,0)'); grad.addColorStop(1, 'rgba(0,0,0,.06)');
+      g.fillStyle = grad; g.fillRect(0, h - 40, w, 40);
 
+      const D = display ?? DEFAULT_DISPLAY;
+      const q = new LabelQueue();
       const pad = 34;
-      // 网格
-      ctx.strokeStyle = theme.outlineVariant;
-      ctx.lineWidth = 1;
-      ctx.globalAlpha = 0.45;
-      for (let x = pad; x < w; x += 40) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, h); ctx.stroke(); }
-      for (let y = pad; y < h; y += 40) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke(); }
-      ctx.globalAlpha = 1;
+      // 通用网格底纹
+      g.strokeStyle = pal.faint; g.lineWidth = 1; g.globalAlpha = .32;
+      for (let x = pad; x < w; x += 40) { g.beginPath(); g.moveTo(x, 0); g.lineTo(x, h); g.stroke(); }
+      for (let y = pad; y < h; y += 40) { g.beginPath(); g.moveTo(0, y); g.lineTo(w, y); g.stroke(); }
+      g.globalAlpha = 1;
 
-      const arrow = (x0: number, y0: number, x1: number, y1: number, color: string, label: string) => {
-        const a = Math.atan2(y1 - y0, x1 - x0), len = Math.hypot(x1 - x0, y1 - y0);
-        if (len < 3) return;
-        ctx.strokeStyle = color; ctx.fillStyle = color; ctx.lineWidth = 3;
-        ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1); ctx.stroke();
-        const head = 10;
-        ctx.beginPath(); ctx.moveTo(x1, y1);
-        ctx.lineTo(x1 - head * Math.cos(a - 0.45), y1 - head * Math.sin(a - 0.45));
-        ctx.lineTo(x1 - head * Math.cos(a + 0.45), y1 - head * Math.sin(a + 0.45));
-        ctx.closePath(); ctx.fill();
-        ctx.font = '600 12px system-ui, sans-serif';
-        ctx.fillText(label, x1 + 8, y1 - 6);
-      };
-      const dot = (x: number, y: number, color: string, r = 9) => {
-        ctx.fillStyle = color; ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill();
-      };
+      const A = (x0: number, y0: number, x1: number, y1: number, col: string, label?: string, o: { dash?: number[]; w?: number; size?: number } = {}) =>
+        arrow(g, x0, y0, x1, y1, col, { label, q, size: o.size, dash: o.dash, w: o.w });
 
       if (scene === 'wax') {
         const s = waxState(wax);
         const L = wax.length;
-        const ox = pad + 30, oy = h - pad - 20;
-        const sx = (w - 2 * pad - 120) / Math.max(L * 1.6, 1);
-        const sy = (h - 2 * pad - 60) / Math.max(L, 1);
-        const sc = Math.min(sx, sy);
-        // 玻璃管（竖直）
-        ctx.strokeStyle = theme.outline; ctx.lineWidth = 3;
-        ctx.strokeRect(ox - 14, oy - L * sc - 16, 28, L * sc + 32);
-        // 管随台平移的当前位置
-        const tubeX = ox + s.x * sc;
-        ctx.strokeStyle = theme.primary; ctx.globalAlpha = 0.35; ctx.lineWidth = 2;
-        ctx.strokeRect(tubeX - 14, oy - L * sc - 16, 28, L * sc + 32);
-        ctx.globalAlpha = 1;
+        const ox = pad + 44, oy = h - pad - 36;
+        const sc = Math.min((w - 2 * pad - 150) / Math.max(L * 1.8, 1), (h - 2 * pad - 90) / Math.max(L, 1));
+        const X = (v: number) => ox + v * sc, Y = (v: number) => oy - v * sc;
+        axes(g, { x: ox, y: oy, w: (w - ox - pad), h: oy - 58, x1: Math.round((w - ox - pad) / sc), y1: Math.round((oy - 58) / sc), xt: 2, yt: 2, xl: 'x / cm', yl: 'y / cm', pal });
+        // 玻璃管（起始位置与当前位置）
+        g.strokeStyle = pal.faint; g.lineWidth = 3;
+        g.strokeRect(ox - 13, Y(L) - 12, 26, (L) * sc + 24);
+        const tubeX = X(s.x);
+        g.strokeStyle = pal.blue; g.globalAlpha = .55; g.lineWidth = 2.5;
+        g.strokeRect(tubeX - 13, Y(L) - 12, 26, L * sc + 24); g.globalAlpha = 1;
+        g.fillStyle = pal.plate; g.fillRect(ox - 30, oy + 2, w - ox - pad + 30, 8);
         // 轨迹
-        ctx.setLineDash([6, 6]); ctx.strokeStyle = theme.primary; ctx.lineWidth = 2;
-        ctx.beginPath(); ctx.moveTo(ox, oy); ctx.lineTo(ox + s.x * sc, oy - s.y * sc); ctx.stroke();
-        ctx.setLineDash([]);
-        // 平行四边形（分位移）
-        ctx.strokeStyle = theme.outlineVariant; ctx.lineWidth = 1.5;
-        ctx.beginPath();
-        ctx.moveTo(ox, oy); ctx.lineTo(ox + s.x * sc, oy); ctx.lineTo(ox + s.x * sc, oy - s.y * sc);
-        ctx.lineTo(ox, oy - s.y * sc); ctx.closePath(); ctx.stroke();
-        // 分速度 / 合速度箭头
-        const k = 26;
-        arrow(tubeX, oy - s.y * sc, tubeX + wax.vx * k, oy - s.y * sc, theme.secondary, 'vₓ');
-        arrow(tubeX, oy - s.y * sc, tubeX, oy - s.y * sc - wax.vy * k, theme.tertiary, 'vᵧ');
-        arrow(tubeX, oy - s.y * sc, tubeX + wax.vx * k, oy - s.y * sc - wax.vy * k, theme.primary, 'v 合');
-        dot(tubeX, oy - s.y * sc, theme.primary, 10);
-        ctx.fillStyle = theme.onSurface;
-        ctx.font = '600 13px system-ui, sans-serif';
-        ctx.fillText(`合速度 ${s.speed.toFixed(2)} m/s · 与水平夹角 ${s.angleDeg.toFixed(0)}°`, pad, 26);
-        ctx.fillText(`t = ${s.now.toFixed(2)} s / ${s.totalTime.toFixed(2)} s`, pad, 46);
+        g.setLineDash([6, 6]); g.strokeStyle = pal.red; g.lineWidth = 2.6;
+        g.beginPath(); g.moveTo(ox, oy); g.lineTo(X(s.x), Y(s.y)); g.stroke(); g.setLineDash([]);
+        // 分位移平行四边形
+        para(g, ox, oy, [s.x * sc, 0], [0, -s.y * sc], pal.faint);
+        // 频闪点与分运动投影
+        const pts = [];
+        const total = Math.max(1, Math.floor(s.totalTime));
+        for (let k = 1; k <= Math.min(total, 10); k++) {
+          const tt = Math.min(k, s.totalTime);
+          pts.push({ x: X(wax.vx * tt), y: Y(wax.vy * tt), ox, oy });
+        }
+        if (D.strobe) strobe(g, pts, pal, { proj: D.proj, num: D.num });
+        if (D.proj) {
+          g.setLineDash([4, 5]); g.strokeStyle = pal.orange; g.lineWidth = 1.5;
+          g.beginPath(); g.moveTo(X(s.x), Y(s.y)); g.lineTo(X(s.x), oy); g.stroke();
+          g.strokeStyle = pal.purple;
+          g.beginPath(); g.moveTo(X(s.x), Y(s.y)); g.lineTo(ox, Y(s.y)); g.stroke(); g.setLineDash([]);
+          q.push('水平：匀速', X(s.x), oy, pal.orange, [0, 1], 13);
+          q.push('竖直：匀速', ox, Y(s.y), pal.purple, [1, -1], 13);
+        }
+        // 分速度 / 合速度
+        if (D.vec) {
+          const k = 30;
+          A(tubeX, Y(s.y), tubeX + wax.vx * k, Y(s.y), pal.blue, 'vₓ');
+          A(tubeX, Y(s.y), tubeX, Y(s.y) - wax.vy * k, pal.cyan, 'vᵧ');
+          A(tubeX, Y(s.y), tubeX + wax.vx * k, Y(s.y) - wax.vy * k, pal.green, 'v 合', { w: 3.6 });
+          para(g, tubeX, Y(s.y), [wax.vx * k, 0], [0, -wax.vy * k], pal.faint);
+        }
+        g.fillStyle = pal.red; g.strokeStyle = pal.surface; g.lineWidth = 2;
+        g.beginPath(); g.arc(tubeX, Y(s.y), 9, 0, Math.PI * 2); g.fill(); g.stroke();
+        halo(g, '蜡块', tubeX + 14, Y(s.y) - 12, 12, pal.fg, 'left', pal.plate);
+        if (D.num) {
+          formula(g, 'v合 = @s{vₓ²+vᵧ²} = ' + s.speed.toFixed(2) + ' m/s', pad, 24, 17, pal.fg);
+          formula(g, 'tanθ = @f{vᵧ}{vₓ}  ⇒  θ = ' + s.angleDeg.toFixed(0) + '°', pad, 48, 17, pal.fg);
+        } else {
+          halo(g, `合速度 ${s.speed.toFixed(2)} m/s · 夹角 ${s.angleDeg.toFixed(0)}°`, pad, 22, 14, pal.fg, 'left', pal.plate);
+        }
+        halo(g, `t = ${s.now.toFixed(2)} s / ${s.totalTime.toFixed(2)} s`, pad, 44, 13, pal.muted, 'left', pal.plate);
+        if (D.pred) halo(g, '先预测：合运动是直线还是曲线？', pad, h - 18, 13, pal.gold, 'left', pal.plate);
+
       } else if (scene === 'river') {
         const s = riverState(river);
-        const top = 62, bottom = h - pad - 16;
+        const top = 62, bottom = h - pad - 30;
         const scale = (bottom - top) / Math.max(river.width, 1);
-        const ox = w * 0.34;
-        // 河水
-        ctx.fillStyle = theme.primaryContainer; ctx.globalAlpha = 0.55;
-        ctx.fillRect(0, top, w, bottom - top); ctx.globalAlpha = 1;
-        ctx.strokeStyle = theme.primary; ctx.lineWidth = 2;
-        for (const y of [top, bottom]) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke(); }
-        // 水流纹
-        ctx.strokeStyle = theme.primary; ctx.globalAlpha = 0.28; ctx.lineWidth = 1.5;
-        for (let y = top + 24; y < bottom; y += 36) {
-          ctx.beginPath(); ctx.moveTo(0, y);
-          for (let x = 0; x < w; x += 24) ctx.lineTo(x, y + ((x / 24) % 2 ? 3 : -3));
-          ctx.stroke();
+        const ox = w * .30;
+        // 河水 + 水流纹
+        g.fillStyle = pal.blue; g.globalAlpha = .14; g.fillRect(0, top, w, bottom - top); g.globalAlpha = 1;
+        g.strokeStyle = pal.blue; g.lineWidth = 2;
+        for (const y of [top, bottom]) { g.beginPath(); g.moveTo(0, y); g.lineTo(w, y); g.stroke(); }
+        g.globalAlpha = .3; g.lineWidth = 1.5;
+        for (let y = top + 24; y < bottom; y += 34) {
+          g.beginPath(); g.moveTo(0, y);
+          for (let x = 0; x < w; x += 22) g.lineTo(x, y + ((x / 22) % 2 ? 3 : -3));
+          g.stroke();
         }
-        ctx.globalAlpha = 1;
-        // 轨迹
-        ctx.setLineDash([6, 6]); ctx.strokeStyle = theme.onPrimaryContainer; ctx.lineWidth = 2;
-        ctx.beginPath(); ctx.moveTo(ox, bottom);
-        ctx.lineTo(ox + s.px * scale, bottom - s.py * scale); ctx.stroke();
-        ctx.setLineDash([]);
-        // 船
+        g.globalAlpha = 1;
+        // 两岸刻度
+        g.strokeStyle = pal.fg; g.lineWidth = 1.2;
+        for (let x = 20; x < w; x += 40) {
+          g.beginPath(); g.moveTo(x, top - 6); g.lineTo(x, top); g.moveTo(x, bottom); g.lineTo(x, bottom + 6); g.stroke();
+        }
+        halo(g, '河宽 d = ' + river.width + ' m', w - pad, top - 16, 12, pal.muted, 'right', pal.plate);
+        // 频闪 + 轨迹
+        g.setLineDash([6, 6]); g.strokeStyle = pal.red; g.lineWidth = 2.4;
+        g.beginPath(); g.moveTo(ox, bottom); g.lineTo(ox + s.px * scale, bottom - s.py * scale); g.stroke(); g.setLineDash([]);
+        const pts = [];
+        for (let k = 1; k <= 6; k++) {
+          const f = k / 6;
+          pts.push({ x: ox + s.px * scale * f, y: bottom - s.py * scale * f, ox, oy: bottom });
+        }
+        if (D.strobe) strobe(g, pts, pal, { proj: false, num: D.num });
         const bx = ox + s.px * scale, by = bottom - s.py * scale;
-        ctx.save(); ctx.translate(bx, by);
-        const ang = Math.atan2(s.bx, s.by);
-        ctx.rotate(-ang);
-        ctx.fillStyle = theme.tertiary;
-        ctx.beginPath(); ctx.moveTo(0, -13); ctx.lineTo(11, 11); ctx.lineTo(-11, 11); ctx.closePath(); ctx.fill();
-        ctx.restore();
-        // 三个速度矢量
-        const k = scale * 3.2;
-        arrow(bx, by, bx + s.vx * k, by - s.vy * k, theme.primary, 'v 合');
-        arrow(bx, by, bx + s.bx * k, by - s.by * k, theme.tertiary, 'v 船');
-        arrow(bx, by, bx + river.current * k, by, theme.secondary, 'v 水');
-        ctx.fillStyle = theme.onSurface;
-        ctx.font = '600 13px system-ui, sans-serif';
-        ctx.fillText(`渡河 ${s.time.toFixed(1)} s · 漂移 ${s.drift.toFixed(1)} m · 航程 ${s.distance.toFixed(1)} m`, pad, 26);
-        ctx.fillText(`最短时间 ${s.minTime.toFixed(1)} s · 最短位移 ${s.minDistance.toFixed(1)} m`, pad, 46);
+        boat(g, bx, by, Math.atan2(s.bx, s.by) * .35, Math.min(1.1, scale * 2.4), pal);
+        // 矢量合成（平行四边形）
+        if (D.vec) {
+          const k = scale * 3.0;
+          if (D.proj) para(g, bx, by, [s.bx * k, -s.by * k], [river.current * k, 0], pal.faint);
+          A(bx, by, bx + s.vx * k, by - s.vy * k, pal.green, 'v 合', { w: 3.6 });
+          A(bx, by, bx + s.bx * k, by - s.by * k, pal.blue, 'v 船', { dash: [7, 5] });
+          A(bx, by, bx + river.current * k, by, pal.cyan, 'v 水');
+          angleArc(g, bx, by, Math.PI / 2, Math.PI / 2 - river.headingDeg * Math.PI / 180, 34, pal.purple, `θ = ${Math.abs(river.headingDeg)}°`);
+        }
+        // 矢量圆 + 切线（v船 < v水 的最短位移判据）
+        if (critical || (!s.canGoStraight && D.num)) {
+          const r = Math.min(56, (bottom - top) * .3);
+          vectorCircle(g, w - pad - r - 24, top + r + 34, r, pal, { tangent: true, label: 'v船 ⊥ v合' });
+        }
+        if (D.num) {
+          formula(g, 't = @f{d}{v船·cosθ} = ' + s.time.toFixed(1) + ' s', pad, 20, 16, pal.fg);
+          formula(g, 'x = v合·t = ' + s.drift.toFixed(1) + ' m', pad, 42, 16, pal.fg);
+        } else {
+          halo(g, `渡河 ${s.time.toFixed(1)} s · 漂移 ${s.drift.toFixed(1)} m · 航程 ${s.distance.toFixed(1)} m`, pad, 20, 14, pal.fg, 'left', pal.plate);
+          halo(g, `最短时间 ${s.minTime.toFixed(1)} s · 最短位移 ${s.minDistance.toFixed(1)} m`, pad, 42, 13, pal.muted, 'left', pal.plate);
+        }
+        if (D.pred) halo(g, '先预测：船头朝哪里，位移最短？', pad, h - 14, 13, pal.gold, 'left', pal.plate);
+
       } else {
-        // 关联速度示意：共用同一组「分解实际速度、沿绳/杆分量相等」的画法
+        // 关联速度示意
         const lp: LinkParams = link ?? { drive: 4, angleDeg: 35, t: 0 };
         const isRope = scene === 'rope';
         const s = isRope ? ropeState(lp) : rodState(lp);
-        const ox = w * (isRope ? 0.30 : 0.42), oy = h * 0.60;
-        const L = Math.min(w * 0.40, h * 0.52);
-
-        ctx.fillStyle = theme.onSurface;
-        ctx.font = '600 13px system-ui, sans-serif';
-        ctx.fillText(isRope ? '绳关联：分解船的实际速度' : '杆关联：两端沿杆分量相等', pad, 26);
-        ctx.fillText(isRope
+        const ox = w * (isRope ? .34 : .40), oy = h * .62;
+        const L = Math.min(w * .42, h * .56);
+        halo(g, isRope ? '绳关联：分解物体的实际速度' : '杆关联：两端沿杆分量相等', pad, 22, 14, pal.fg, 'left', pal.plate);
+        halo(g, isRope
           ? `v绳 = ${lp.drive.toFixed(1)} m/s · θ = ${lp.angleDeg}° ⇒ v物 = ${s.actual.toFixed(2)} m/s`
-          : `vB = ${lp.drive.toFixed(1)} m/s · θ = ${lp.angleDeg}° ⇒ vA = ${s.actual.toFixed(2)} m/s`, pad, 46);
+          : `vB = ${lp.drive.toFixed(1)} m/s · θ = ${lp.angleDeg}° ⇒ vA = ${s.actual.toFixed(2)} m/s`, pad, 44, 13, pal.muted, 'left', pal.plate);
 
         if (isRope) {
-          // 滑轮在右上，绳斜向左下连到水平面上的船
           const px = ox + L * Math.cos(s.rad), py = oy - L * Math.sin(s.rad);
-          ctx.strokeStyle = theme.outline; ctx.lineWidth = 2;
-          ctx.beginPath(); ctx.moveTo(0, oy); ctx.lineTo(w, oy); ctx.stroke();
-          ctx.strokeStyle = theme.onSurfaceVariant; ctx.lineWidth = 3;
-          ctx.beginPath(); ctx.moveTo(ox, oy); ctx.lineTo(px, py); ctx.stroke();
-          dot(px, py, theme.primary, 8);
-          ctx.fillStyle = theme.primary;
-          ctx.beginPath(); ctx.arc(ox - 16, oy - 8, 14, 0, Math.PI * 2); ctx.fill();
-          ctx.fillStyle = theme.onPrimary; ctx.font = '600 10px system-ui, sans-serif';
-          ctx.fillText('船', ox - 24, oy - 4);
-          ctx.fillStyle = theme.onSurfaceVariant; ctx.font = '600 12px system-ui, sans-serif';
-          ctx.fillText(`θ = ${lp.angleDeg}°`, (ox + px) / 2 + 6, (oy + py) / 2 - 10);
-          const k = 22;
-          // 实际速度（水平向左）
-          arrow(ox, oy, ox - s.actual * k, oy, theme.primary, 'v 物（实际）');
-          // 沿绳 / 垂直绳两个分量
-          arrow(ox, oy, ox - s.along * k * s.cos, oy - s.along * k * s.sin, theme.tertiary, 'v 沿＝v 绳');
-          arrow(ox, oy, ox - s.perp * k * s.sin, oy + s.perp * k * s.cos, theme.secondary, 'v ⊥（转动）');
-          ctx.fillStyle = theme.onSurface; ctx.font = '600 12px system-ui, sans-serif';
-          ctx.fillText('v沿 = v物·cosθ', pad, h - 44);
+          g.strokeStyle = pal.fg; g.lineWidth = 2;
+          g.beginPath(); g.moveTo(0, oy); g.lineTo(w, oy); g.stroke();
+          g.strokeStyle = pal.surface; g.lineWidth = 7;
+          g.beginPath(); g.moveTo(ox, oy); g.lineTo(px, py); g.stroke();
+          g.strokeStyle = pal.muted; g.lineWidth = 3;
+          g.beginPath(); g.moveTo(ox, oy); g.lineTo(px, py); g.stroke();
+          pulley(g, px, py, 13, pal);
+          cart(g, ox - 14, oy - 2, .9, pal);
+          angleArc(g, ox, oy, 0, s.rad, 48, pal.purple, `θ = ${lp.angleDeg}°`);
+          q.push('绳（不可伸长）', (ox + px) / 2, (oy + py) / 2 - 14, pal.muted, [0, -1], 12);
+          if (D.vec) {
+            const k = 26;
+            A(ox, oy, ox - s.actual * k, oy, pal.green, 'v 物（实际）', { w: 3.6 });
+            A(ox, oy, ox - s.along * k * s.cos, oy - s.along * k * s.sin, pal.blue, 'v 沿 ＝ v 绳');
+            A(ox, oy, ox - s.perp * k * s.sin, oy + s.perp * k * s.cos, pal.cyan, 'v ⊥（转动）', { dash: [6, 4] });
+            para(g, ox, oy, [-s.along * k * s.cos, -s.along * k * s.sin], [-s.perp * k * s.sin, s.perp * k * s.cos], pal.faint);
+          }
+          if (D.num) formula(g, 'v物 = @f{v绳}{cosθ} = ' + s.actual.toFixed(2) + ' m/s', pad, h - 46, 16, pal.fg);
+          else halo(g, 'v沿 = v物·cosθ = v绳', pad, h - 44, 13, pal.fg, 'left', pal.plate);
+          if (critical) angleArc(g, ox, oy, 0, Math.PI / 4, 70, pal.gold, '临界 45°');
         } else {
-          // 直角光滑槽：A 沿竖直槽下滑，B 沿水平槽右滑，杆与竖直夹角 θ
           const ax = ox, ay = oy - L * s.cos;
           const bx = ox + L * s.sin, by = oy;
-          ctx.strokeStyle = theme.outline; ctx.lineWidth = 2;
-          ctx.beginPath(); ctx.moveTo(ox, oy - L - 30); ctx.lineTo(ox, oy); ctx.lineTo(w - pad, oy); ctx.stroke();
-          ctx.strokeStyle = theme.onSurfaceVariant; ctx.lineWidth = 4;
-          ctx.beginPath(); ctx.moveTo(ax, ay); ctx.lineTo(bx, by); ctx.stroke();
-          dot(ax, ay, theme.primary, 9); dot(bx, by, theme.tertiary, 9);
-          ctx.fillStyle = theme.onSurface; ctx.font = '600 11px system-ui, sans-serif';
-          ctx.fillText('A', ax - 22, ay - 6); ctx.fillText('B', bx + 10, by - 6);
-          ctx.fillText(`θ = ${lp.angleDeg}°`, (ax + bx) / 2 - 6, (ay + by) / 2 - 12);
-          const k = 20;
-          arrow(ax, ay, ax, ay + s.actual * k, theme.primary, 'vA');
-          arrow(bx, by, bx + lp.drive * k, by, theme.tertiary, 'vB');
-          ctx.fillStyle = theme.onSurface; ctx.font = '600 12px system-ui, sans-serif';
-          ctx.fillText('vA·cosθ = vB·sinθ  ⇒  vA = vB·tanθ', pad, h - 44);
+          rodRig(g, ox, oy, L, pal, [ax, ay], [bx, by]);
+          q.push('A', ax - 18, ay - 8, pal.green, [-1, -1], 14);
+          q.push('B', bx + 16, by - 8, pal.blue, [1, -1], 14);
+          angleArc(g, bx, by, Math.PI, Math.PI - s.rad, 46, pal.purple, `θ = ${lp.angleDeg}°`);
+          if (D.vec) {
+            const k = 22;
+            A(ax, ay, ax, ay + s.actual * k, pal.green, 'vA', { w: 3.6 });
+            A(bx, by, bx + lp.drive * k, by, pal.blue, 'vB');
+            // 沿杆分量相等
+            A(ax, ay, ax + s.along * k * s.sin, ay + s.along * k * s.cos, pal.cyan, 'vA 沿杆', { dash: [6, 4] });
+            A(bx, by, bx - s.along * k * s.sin, by - s.along * k * s.cos, pal.cyan, 'vB 沿杆', { dash: [6, 4] });
+          }
+          if (D.num) formula(g, 'vA·cosθ = vB·sinθ  ⇒  vA = vB·tanθ = ' + s.actual.toFixed(2), pad, h - 46, 16, pal.fg);
+          else halo(g, 'vA·cosθ = vB·sinθ  ⇒  vA = vB·tanθ', pad, h - 44, 13, pal.fg, 'left', pal.plate);
+          if (critical) angleArc(g, bx, by, Math.PI, Math.PI - Math.PI / 4, 74, pal.gold, '临界 45°');
         }
+        if (D.pred) halo(g, '先预测：哪个速度才是「合速度」？', pad, h - 18, 13, pal.gold, 'left', pal.plate);
+      }
+
+      q.flush(g, w, h);
+      // 题图角标（分层练习时画布跟随题目）
+      if (figure) {
+        g.save();
+        g.fillStyle = pal.plate; g.strokeStyle = pal.faint; g.lineWidth = 1;
+        g.beginPath(); g.roundRect(w - 172, h - 46, 160, 34, 10); g.fill(); g.stroke();
+        g.fillStyle = pal.fg; g.font = '600 12px "WenQuanYi Micro Hei", system-ui, sans-serif';
+        g.textAlign = 'center'; g.fillText('题图：' + figure.slice(0, 12), w - 92, h - 24);
+        g.restore();
       }
       raf = requestAnimationFrame(draw);
     };
@@ -200,5 +251,5 @@ export const LabCanvas: React.FC<Props> = ({ scene, wax, river, link, theme }) =
     return () => cancelAnimationFrame(raf);
   }, []);
 
-  return <canvas ref={ref} className="lab-canvas" data-scene={scene} aria-label="运动合成示意画布" />;
+  return <canvas ref={ref} className="lab-canvas" data-scene={scene} aria-label="运动合成分解黑板演示画布" />;
 };
