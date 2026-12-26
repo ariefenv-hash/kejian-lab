@@ -84,6 +84,21 @@ for (const c of ['AospExpressiveSlider', 'AospExpressiveSwitch', 'AospRippleSurf
 }
 check(!all.includes('type="range"') && !all.includes('<input type="range"'), '无原生 range 滑块');
 
+// 5. 白屏防护 + 单文件可迁移版
+const entry = read('index.html');
+check(/id="boot-hint"/.test(entry) && /boot-hint.*display/.test(entry.replace(/\n/g, '')),
+  '开发入口具备白屏兜底提示');
+check(/standalone\.html/.test(entry) && /npm run dev/.test(entry), '兜底提示给出可用出口');
+check(!!pkg.scripts?.['build:standalone'], '单文件构建脚本已接入 npm scripts');
+check(/\binlineDynamicImports\b/.test(read('scripts/vite-standalone.config.mjs')) &&
+      /format:\s*'iife'/.test(read('scripts/vite-standalone.config.mjs')),
+  '单文件版为 IIFE 且内联全部动态 import');
+const standalone = exists('standalone.html') ? read('standalone.html') : '';
+check(standalone.length > 500000, 'standalone.html 存在且含完整内联代码');
+check(!/<script[^>]+src=|<link[^>]+href="(?!data:)/.test(standalone),
+  'standalone.html 零外部脚本与样式（file:// 可直接打开）');
+check(/<style>/.test(standalone) && /id="root"/.test(standalone), '单文件版内联样式与挂载点齐备');
+
 console.log(`通过 ${oks.length} 项` + (errs.length ? `，失败 ${errs.length} 项` : ''));
 for (const e of errs) console.log('  ✗ ' + e);
 if (!errs.length) console.log('  ✓ 目录、课时契约、版权处置、3D 就绪、实验田组件全部通过');

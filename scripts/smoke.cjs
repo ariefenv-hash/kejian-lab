@@ -175,7 +175,44 @@ const path = require('node:path');
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
   ck(overflow <= 1, '390px 零横向溢出', String(overflow));
 
-  console.log(JSON.stringify({ home, lesson, three, topic, topic3d, checks: checks.length, failed: checks.filter(c => !c.ok).map(c => c.name) }, null, 2));
+  // 8. 单文件版：file:// 直开（不经服务器、不依赖 ES module）
+  const standaloneUrl = 'file://' + path.join(__dirname, '..', 'standalone.html');
+  const sp = await browser.newPage({ viewport: { width: 1280, height: 900 } });
+  const sErrs = [];
+  sp.on('pageerror', e => sErrs.push('pageerror: ' + e.message));
+  sp.on('console', m => { if (m.type() === 'error') sErrs.push('console: ' + m.text()); });
+  await sp.goto(standaloneUrl, { waitUntil: 'load' });
+  await sp.waitForTimeout(1200);
+  const sCards = await sp.locator('.card').count();
+  ck(sCards === 2, '单文件版 file:// 直开显示 2 张课时卡', String(sCards));
+  await sp.locator('[data-lesson="5.2-topic-river-linkage"] [data-act="open-lesson"]').click();
+  await sp.waitForTimeout(900);
+  const sState = await sp.evaluate(() => ({
+    tabs: document.querySelectorAll('[data-flow-tab]').length,
+    scene: document.querySelector('.lab-canvas')?.getAttribute('data-scene'),
+    ranges: document.querySelectorAll('input[type="range"]').length,
+  }));
+  ck(sState.tabs === 6 && sState.scene === 'river' && sState.ranges === 0,
+    '单文件版专题课时与实验田竖柄可用', JSON.stringify(sState));
+  await sp.locator('[role="switch"]').first().click();
+  await sp.waitForTimeout(1600);
+  ck(await sp.locator('[data-three]').getAttribute('data-three') === 'ready', '单文件版 3D 虚拟实验就绪');
+  ck(sErrs.length === 0, '单文件版零 pageerror / 零 CORS 报错', sErrs.join(' | '));
+  await sp.close();
+
+  // 9. 开发入口误开时不再纯白屏：兜底提示可见
+  const ep = await browser.newPage();
+  await ep.goto('file://' + path.join(__dirname, '..', 'index.html'), { waitUntil: 'load' });
+  await ep.waitForTimeout(1800);
+  const hint = await ep.evaluate(() => {
+    const h = document.getElementById('boot-hint');
+    return { visible: !!h && getComputedStyle(h).display !== 'none', text: h?.innerText || '' };
+  });
+  ck(hint.visible && hint.text.includes('页面没能启动') && hint.text.includes('standalone.html'),
+    '开发入口白屏兜底提示可见且给出单文件出口', JSON.stringify(hint).slice(0, 220));
+  await ep.close();
+
+  console.log(JSON.stringify({ home, lesson, three, topic, topic3d, sState, hint: hint.visible, checks: checks.length, failed: checks.filter(c => !c.ok).map(c => c.name) }, null, 2));
   console.log('errors:', errs.length ? errs : 'none');
   await browser.close();
   process.exit(errs.length || checks.some(c => !c.ok) ? 1 : 0);

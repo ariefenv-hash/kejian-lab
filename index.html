@@ -6,9 +6,57 @@
     <meta name="description" content="交互课件库：框架统一、课时可插拔，实验田 M3E 组件与 3D 虚拟实验" />
     <title>交互课件库</title>
     <link rel="icon" href="data:," />
+    <style>
+      #boot-hint { display: none; max-width: 560px; margin: 12vh auto; padding: 24px;
+        border-radius: 20px; background: #f3f5f8; color: #1e2022;
+        font: 14px/1.8 system-ui, -apple-system, "WenQuanYi Micro Hei", sans-serif; }
+      #boot-hint h2 { margin: 0 0 10px; font-size: 18px; }
+      #boot-hint p { margin: 0 0 10px; }
+      #boot-hint code { background: #e6ebf2; border-radius: 6px; padding: 2px 6px; font-size: 12.5px; }
+      #boot-hint a { color: #1a73e8; text-decoration: none; font-weight: 600; }
+      #boot-hint ul { margin: 8px 0 0; padding-left: 20px; }
+      #boot-hint li { margin-bottom: 6px; }
+      #boot-hint small { color: #5f6368; font-size: 12px; }
+    </style>
   </head>
   <body>
     <div id="root"></div>
+    <div id="boot-hint">
+      <h2>页面没能启动</h2>
+      <p>脚本没有加载成功。常见有两种：直接打开了 Vite 开发入口（<code>/src/main.tsx</code> 是 TypeScript 源码，需经 Vite 编译，静态托管会 404）；或用 <code>file://</code> 打开构建产物时 ES module 被浏览器 CORS 策略拦下。</p>
+      <p>用下面任一方式都能正常打开：</p>
+      <ul>
+        <li><a href="https://ariefenv-hash.github.io/kejian-lab/">线上课件库</a>（已构建好的 Pages 版本）</li>
+        <li>仓库根目录的 <code>standalone.html</code> —— 单文件版，<b>双击即可用</b>，无需安装与服务器</li>
+        <li>本地开发：<code>npm install</code> 后 <code>npm run dev</code>，再访问提示的端口</li>
+        <li>本地构建：<code>npm run build</code>，打开 <code>dist/index.html</code>（需经 http 服务，不能 file:// 直开）</li>
+      </ul>
+      <p id="boot-detail"><small>未检测到任何报错原因。</small></p>
+    </div>
+    <script>
+      // 白屏兜底：module 脚本加载失败或 #root 长时间为空时给出可操作说明，而不是纯白屏。
+      (function () {
+        var reasons = [];
+        window.addEventListener('error', function (e) {
+          var t = e.target;
+          if (t && (t.tagName === 'SCRIPT' || t.tagName === 'LINK')) {
+            reasons.push((t.src || t.href || '未知资源') + ' 加载失败');
+          } else if (e.message && !e.filename) {
+            reasons.push(e.message);
+          }
+        }, true);
+        setTimeout(function () {
+          var root = document.getElementById('root');
+          var hint = document.getElementById('boot-hint');
+          if (!hint || (root && root.children.length > 0)) return;
+          var d = document.getElementById('boot-detail');
+          if (d) d.textContent = reasons.length
+            ? '检测到的原因：' + reasons.slice(0, 3).join('；')
+            : '提示：ES module 在 file:// 下会被浏览器的 CORS 策略拦截，也会造成空白。';
+          hint.style.display = 'block';
+        }, 1400);
+      })();
+    </script>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

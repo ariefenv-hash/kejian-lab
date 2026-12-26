@@ -85,9 +85,24 @@ NODE_PATH=<playwright 安装目录>/node_modules CHROME_PATH=/usr/bin/google-chr
   node scripts/smoke.cjs http://127.0.0.1:8765
 ```
 
-CI 每次 push / PR 跑 `verify → build → smoke`，通过后部署到 `gh-pages` 分支（Pages 源即该分支，`enable_jekyll: false` 生成 `.nojekyll`）；部署用 `keep_files: true` **保留历史 bundle**，并在部署后跑 `check-cache-safety.mjs`，避免缓存旧 `index.html` 时因旧 js 被删而 404 白屏。冒烟覆盖：首页搜索与标签、**两个课时**的六环节与三场景切换、2D 画布、**3D 真实渲染与 WebGL**、实验田竖柄无原生 range、练习即时反馈（3 + 12 题）、10 套方案与明暗重算、关于页口径、390px 零横向溢出，以及零 pageerror / 零 HTTP≥400。
+CI 每次 push / PR 跑 `verify → build → 单文件同步校验 → smoke`，通过后部署到 `gh-pages` 分支（Pages 源即该分支，`enable_jekyll: false` 生成 `.nojekyll`）；部署用 `keep_files: true` **保留历史 bundle**，并在部署后跑 `check-cache-safety.mjs`，避免缓存旧 `index.html` 时因旧 js 被删而 404 白屏。冒烟覆盖：首页搜索与标签、**两个课时**的六环节与三场景切换、2D 画布、**3D 真实渲染与 WebGL**、实验田竖柄无原生 range、练习即时反馈（3 + 12 题）、10 套方案与明暗重算、关于页口径、390px 零横向溢出、**单文件版 file:// 直开与开发入口白屏兜底**，以及零 pageerror / 零 HTTP≥400。
 
-## 六、如实说明
+## 七、白屏排查与单文件版
+
+**白屏最常见的原因不是站点坏了**：仓库根的 `index.html` 是 **Vite 开发入口**，`/src/main.tsx` 是 TypeScript 源码，必须经 Vite 编译。直接双击这个 HTML、或只用静态服务器托管它，脚本会 404，`#root` 为空 → 看起来就是白屏（DevTools 里能看到 `Failed to load resource: 404 src/main.tsx`）。另外用 `file://` 打开构建产物 `dist/index.html` 也会被 Chrome 的 CORS 策略拦住 ES module，同样白屏。
+
+两条防护已落地：
+
+1. **兜底提示**：`index.html` 内置一段轻量脚本，`#root` 长时间为空时显示中文说明卡，列出线上地址、`standalone.html`、`npm run dev`、`npm run build` 四个出口，并把检测到的失败资源写进卡片。线上 `dist/index.html` 也带同一层保护。
+2. **`standalone.html`（单文件版）**：额外做一次 IIFE 构建，把所有动态 import 与 CSS 内联进一个 HTML（约 959 KB）。**双击即可用**：不需要 npm、不需要服务器、不受 `file://` 的 module CORS 限制，组件、取色、两个课时与 3D 虚拟实验全部可用。复制这一个文件到任何目录都能跑，是成本最低的迁移方式。
+
+```bash
+npm run build:standalone   # 由源码重新生成 standalone.html
+```
+
+CI 每次会重新生成并与提交版本做 `git diff --exit-code`，防止单文件版与源码漂移；`validate.mjs` 另断言它零外链、含完整内联代码。
+
+## 八、如实说明
 
 - 3D 装置是**教学示意用的简化模型**（蜡块场景为透明管 + 小球 + 轨道，渡河场景为锥体船 + 平面河面，关联场景为滑轮/绳/直角槽 + 小球），用于替代动手观察，不宣称与真实实验器材一致；物理量与 2D 视图同源。
 - `three` 用官方 `0.180.0` **全量发行版**（1117 个文件，含 WebGPU / TSL / 375 个 `examples/jsm` addons），从 npm 镜像安装，不是精简子集；当前课件只 import 主模块与 `OrbitControls`，其余模块保留给后续课时扩充用。
