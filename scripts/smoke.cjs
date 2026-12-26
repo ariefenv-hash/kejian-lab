@@ -86,6 +86,22 @@ const path = require('node:path');
   await page.locator('[data-act="switch-scene"]').click();
   await page.waitForTimeout(500);
   ck(await page.locator('.lab-canvas').getAttribute('data-scene') === 'river', '课时 A 切到渡河模型');
+  // 切换 3D 模型后，把时间轴拖到后段，船必须始终落在水池可航行区内
+  await page.locator('[role="switch"]').first().click();
+  await page.waitForTimeout(1400);
+  const boatA = await page.locator('[data-three]').getAttribute('data-boat');
+  const tr = await page.locator('[data-player] [role="slider"]').boundingBox();
+  if (tr) await page.mouse.click(tr.x + tr.width * .88, tr.y + tr.height / 2);
+  await page.waitForTimeout(700);
+  const boatB = await page.locator('[data-three]').getAttribute('data-boat');
+  const inside = v => {
+    if (!v) return false;
+    const [x, z] = v.split(',').map(Number);
+    return Number.isFinite(x) && Number.isFinite(z) && Math.abs(x) <= 24 && Math.abs(z) <= 15;
+  };
+  ck(inside(boatA) && inside(boatB), '3D 渡河模型切换与时间轴后段：船不越出水池', JSON.stringify({ boatA, boatB }));
+  await page.locator('[data-three]').screenshot({ path: path.join(__dirname, '..', 'docs', 'preview-3d-river.png') });
+  await page.locator('[role="switch"]').first().click();
   await page.screenshot({ path: path.join(__dirname, '..', 'docs', 'preview-home.png'), fullPage: true });
 
   const before = await page.locator('[data-act="toggle-play"]').innerText();

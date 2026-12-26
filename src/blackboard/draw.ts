@@ -100,7 +100,7 @@ export class LabelQueue {
 export interface Band { top: number; bottom: number; dockLeft: number }
 
 export function makeBand(W: number, H: number): Band {
-  return { top: 58, bottom: H - 38, dockLeft: W - 122 };
+  return { top: 58, bottom: H - 38, dockLeft: Math.max(160, W - 96) };
 }
 
 /** 信息条：把公式、摘要、河宽等统一放进半透明底板，不再压在网格与图形上。 */
@@ -125,39 +125,36 @@ export function noteBand(g: Ctx, str: string, W: number, H: number, pal: Pal, ba
 }
 
 /**
- * 停靠标签列：矢量标签不再贴箭头端，改为右侧一列固定泊位 + 细引导线。
- * 按锚点 y 排序逐个下移避让，彻底把“挤成一团”的箭头附近清干净。
+ * 轻量标签列：矢量标签不再贴箭头端、也不再用长虚线横穿画面，
+ * 改为右侧一列小字 + 短色条；对应关系靠颜色（与箭头同色），接近原资料的疏朗标注。
+ * 整列按锚点平均高度居中堆叠，底部留给题图角标。
  */
 export class DockLabels {
   items: LabelItem[] = [];
   push(str: string, x: number, y: number, col: string) {
-    this.items.push({ str, x, y, col, dir: [1, 0], size: 12, prio: 0 });
+    this.items.push({ str, x, y, col, dir: [1, 0], size: 11.5, prio: 0 });
   }
   flush(g: Ctx, W: number, pal: Pal, band: Band) {
-    const colW = 108, x = Math.max(band.dockLeft, W - colW - 8);
-    const h = 25, gap = 6, top = band.top + 8, bottom = band.bottom - 42; // 底部留给题图角标
+    const colW = 86, x = Math.max(band.dockLeft, W - colW - 6);
+    const h = 19, gap = 5, top = band.top + 10, bottom = band.bottom - 42;
     const maxN = Math.max(1, Math.floor((bottom - top + gap) / (h + gap)));
     const sorted = [...this.items].sort((a, b) => a.y - b.y).slice(0, maxN);
     if (!sorted.length) return;
     const anchor = sorted.reduce((s, it) => s + it.y, 0) / sorted.length;
     const total = sorted.length * h + (sorted.length - 1) * gap;
     const y0 = Math.max(top, Math.min(bottom - total, anchor - total / 2));
+    g.save();
+    g.font = '600 11.5px "WenQuanYi Micro Hei", system-ui, sans-serif';
+    g.textAlign = 'left'; g.textBaseline = 'middle';
     sorted.forEach((it, i) => {
       const y = y0 + i * (h + gap);
-      g.save();
-      // 引导线：锚点 → 标签左端
-      g.globalAlpha = .42; g.strokeStyle = it.col; g.lineWidth = 1; g.setLineDash([3, 3]);
-      g.beginPath(); g.moveTo(it.x, it.y); g.lineTo(x - 5, y + h / 2); g.stroke(); g.setLineDash([]);
+      // 短色条代替胶囊底板与长引导线
+      g.fillStyle = it.col; g.beginPath(); g.roundRect(x + 1, y + 4, 3, h - 8, 1.5); g.fill();
+      g.fillStyle = pal.fg; g.globalAlpha = .86;
+      g.fillText(it.str, x + 9, y + h / 2 + .5, colW - 12);
       g.globalAlpha = 1;
-      // 底板 + 色条
-      g.fillStyle = pal.plate; g.beginPath(); g.roundRect(x, y, colW, h, 8); g.fill();
-      g.strokeStyle = pal.faint; g.lineWidth = 1; g.stroke();
-      g.fillStyle = it.col; g.beginPath(); g.roundRect(x + 3, y + 4, 4, h - 8, 2); g.fill();
-      g.fillStyle = it.col; g.font = '600 12px "WenQuanYi Micro Hei", system-ui, sans-serif';
-      g.textAlign = 'left'; g.textBaseline = 'middle';
-      g.fillText(it.str, x + 13, y + h / 2 + .5);
-      g.restore();
     });
+    g.restore();
   }
 }
 

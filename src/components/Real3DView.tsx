@@ -125,7 +125,7 @@ export const Real3DView: React.FC<Props> = ({ scene, wax, river, link, theme }) 
 
     el.appendChild(renderer.domElement);
     setReady(true);
-    let raf = 0;
+    let raf = 0, frame = 0;
     const resize = () => {
       const w = Math.max(320, el.clientWidth), h = Math.max(260, el.clientHeight);
       renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix();
@@ -133,11 +133,13 @@ export const Real3DView: React.FC<Props> = ({ scene, wax, river, link, theme }) 
     const ro = new ResizeObserver(resize); ro.observe(el); resize();
 
     const tick = () => {
+      frame++;
       const { scene, wax, river, link } = data.current;
       waxGroup.visible = scene === 'wax';
       riverGroup.visible = scene === 'river';
       ropeGroup.visible = scene === 'rope';
       rodGroup.visible = scene === 'rod';
+      if (scene !== 'river' && el.dataset.boat) delete el.dataset.boat;
 
       const lp: LinkParams = link ?? { drive: 4, angleDeg: 35, t: 0 };
       const set = (a: THREE.ArrowHelper, x: number, z: number, k: number) => {
@@ -165,14 +167,24 @@ export const Real3DView: React.FC<Props> = ({ scene, wax, river, link, theme }) 
         p0.set(-12, 0.95, 0); p1.set(tubeX, 0.95, 0);
       } else if (scene === 'river') {
         const q = riverState(river);
-        const px = q.px * 0.55 - 12, pz = q.py * 0.55 - 14;
+        // 物理位移（m）→ 世界坐标：整条河宽映射到水池可航行深度 30，
+        // 岸在 z=±21（内边 ±19.5）、水池边 z=±20，故起点 +15（近岸，画面下方）、终点 -15（对岸），
+        // 与 q.vy 映射到的 -z 渡河方向一致；船体半长 2.7 之外仍留约 1.8 余量。
+        // x 方向用同一尺度并夹在 ±24（水池边 ±30），任何时刻船都不会越出水池。
+        const w2w = 30 / Math.max(river.width, 1);
+        const px = Math.max(-24, Math.min(24, -12 + q.px * w2w));
+        const pz = Math.max(-15, Math.min(15, 15 - q.py * w2w));
         boat.visible = true;
         boat.position.set(px, 0.9, pz);
         boat.rotation.y = Math.atan2(q.bx, q.by);
+        if (frame % 12 === 0) el.dataset.boat = `${px.toFixed(2)},${pz.toFixed(2)}`;
         origin.set(px, 1.5, pz);
-        set(arrowSum, q.vx, q.vy, 3.4);
-        set(arrowBoat, q.bx, q.by, 3.4); set(arrowWater, river.current, 0, 3.4);
-        p0.set(-12, 0.95, -14); p1.set(px, 0.95, pz);
+        // 三支箭头也按水池尺度限长，避免从船头一路伸到岸外
+        const vmax = Math.max(Math.hypot(q.vx, q.vy), river.boatSpeed, river.current, 1);
+        const k = Math.min(3.4, 9 / vmax);
+        set(arrowSum, q.vx, q.vy, k);
+        set(arrowBoat, q.bx, q.by, k); set(arrowWater, river.current, 0, k);
+        p0.set(-12, 0.95, 15); p1.set(px, 0.95, pz);
       } else if (scene === 'rope') {
         const s = ropeState(lp);
         // 滑轮固定，绳端在水平面上被拉向滑轮

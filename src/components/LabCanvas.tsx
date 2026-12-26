@@ -12,8 +12,8 @@ export type Scene = 'wax' | 'river' | 'rope' | 'rod';
 
 /** 显示选项：频闪位置 / 分运动 / 速度合成 / 数值 / 先预测。 */
 export interface DisplayFlags { strobe: boolean; proj: boolean; vec: boolean; num: boolean; pred: boolean }
-/** 默认只开两层，避免公式、投影、编号、矢量标签同时铺满画面；五个开关仍可手动全开。 */
-export const DEFAULT_DISPLAY: DisplayFlags = { strobe: true, proj: false, vec: true, num: false, pred: false };
+/** 默认只开「速度合成」一层：轨迹 + 矢量 + 轻量标签列；其余四层按需叠加，避免小画布拥挤。 */
+export const DEFAULT_DISPLAY: DisplayFlags = { strobe: false, proj: false, vec: true, num: false, pred: false };
 
 interface Props {
   scene: Scene;
@@ -67,11 +67,7 @@ export const LabCanvas: React.FC<Props> = ({ scene, wax, river, link, theme, dis
       g.clearRect(0, 0, w, h);
       g.fillStyle = pal.bg; g.fillRect(0, 0, w, h);
 
-      // 主体区网格（信息条与提示条不再压网格）
-      g.strokeStyle = pal.faint; g.lineWidth = 1; g.globalAlpha = .26;
-      for (let x = 34; x < w; x += 40) { g.beginPath(); g.moveTo(x, band.top); g.lineTo(x, band.bottom); g.stroke(); }
-      for (let y = band.top; y < band.bottom; y += 40) { g.beginPath(); g.moveTo(0, y); g.lineTo(w, y); g.stroke(); }
-      g.globalAlpha = 1;
+      // 主体区不再铺满网格：原资料的疏朗来自纯色水面 + 稀疏虚线，靠留白而非纹理
       infoBand(g, w, pal, band);
 
       const pad = 30;
@@ -136,34 +132,35 @@ export const LabCanvas: React.FC<Props> = ({ scene, wax, river, link, theme, dis
           halo(g, `合速度 ${s.speed.toFixed(2)} m/s · 夹角 ${s.angleDeg.toFixed(0)}°`, pad, 19, 13, pal.fg, 'left', pal.plate);
           halo(g, `t = ${s.now.toFixed(2)} s / ${s.totalTime.toFixed(2)} s`, pad, 42, 12.5, pal.muted, 'left', pal.plate);
         }
-        noteBand(g, D.pred ? '先预测：合运动是直线还是曲线？' : '拖动滑块改变量 · 双击画面全屏',
-          w, h, pal, band);
+        if (D.pred) noteBand(g, '先预测：合运动是直线还是曲线？', w, h, pal, band);
 
       } else if (scene === 'river') {
         const s = riverState(river);
         const top = band.top + 12, bottom = band.bottom - 16;
         const scale = (bottom - top) / Math.max(river.width, 1);
         const ox = Math.max(pad + 14, (band.dockLeft - pad) * .26);
-        // 河水 + 水流纹（只在主体区）
+        // 河水 + 稀疏水平虚线（原资料式：纯色水面，不用满屏锯齿波纹）
         g.fillStyle = pal.blue; g.globalAlpha = .13; g.fillRect(0, top, w, bottom - top); g.globalAlpha = 1;
         g.strokeStyle = pal.blue; g.lineWidth = 2;
         for (const y of [top, bottom]) { g.beginPath(); g.moveTo(0, y); g.lineTo(band.dockLeft, y); g.stroke(); }
-        g.globalAlpha = .26; g.lineWidth = 1.5;
-        for (let y = top + 24; y < bottom; y += 34) {
-          g.beginPath(); g.moveTo(0, y);
-          for (let x = 0; x < band.dockLeft; x += 22) g.lineTo(x, y + ((x / 22) % 2 ? 3 : -3));
-          g.stroke();
+        g.globalAlpha = .24; g.lineWidth = 1.2; g.setLineDash([7, 9]);
+        const rows = Math.max(3, Math.round((bottom - top) / 70));
+        for (let i = 1; i <= rows; i++) {
+          const y = top + i * (bottom - top) / (rows + 1);
+          g.beginPath(); g.moveTo(0, y); g.lineTo(band.dockLeft, y); g.stroke();
+        }
+        g.setLineDash([]); g.globalAlpha = 1;
+        // 两岸刻度（稀释到 80px 一组，只留短刻）
+        g.strokeStyle = pal.fg; g.lineWidth = 1; g.globalAlpha = .6;
+        for (let x = 40; x < band.dockLeft; x += 80) {
+          g.beginPath(); g.moveTo(x, top - 5); g.lineTo(x, top); g.moveTo(x, bottom); g.lineTo(x, bottom + 5); g.stroke();
         }
         g.globalAlpha = 1;
-        g.strokeStyle = pal.fg; g.lineWidth = 1.2;
-        for (let x = 20; x < band.dockLeft; x += 40) {
-          g.beginPath(); g.moveTo(x, top - 6); g.lineTo(x, top); g.moveTo(x, bottom); g.lineTo(x, bottom + 6); g.stroke();
-        }
         if (w > 520) halo(g, 'd = ' + river.width + ' m', w - 12, 19, 12, pal.muted, 'right', pal.plate);
         // 轨迹、频闪：x 方向单独限幅，终点不进入停靠标签列
         const sx = scale * Math.min(1, (band.dockLeft - ox - 26) / Math.max(Math.abs(s.drift), 1));
-        g.setLineDash([6, 6]); g.strokeStyle = pal.red; g.lineWidth = 2.4;
-        g.beginPath(); g.moveTo(ox, bottom); g.lineTo(ox + s.px * sx, bottom - s.py * scale); g.stroke(); g.setLineDash([]);
+        g.strokeStyle = pal.red; g.lineWidth = 1.8;
+        g.beginPath(); g.moveTo(ox, bottom); g.lineTo(ox + s.px * sx, bottom - s.py * scale); g.stroke();
         const pts = [];
         for (let k = 1; k <= 6; k++) {
           const f = k / 6;
@@ -175,10 +172,11 @@ export const LabCanvas: React.FC<Props> = ({ scene, wax, river, link, theme, dis
         // 矢量合成：长度按主体区高度缩放，标签全部停靠
         if (D.vec) {
           const vmax = Math.max(Math.abs(s.vx), Math.abs(s.vy), river.boatSpeed, river.current, 1);
-          const k = Math.min(54, (bottom - top) * .32 / vmax);
-          const ex = Math.min(band.dockLeft - 18, bx + s.vx * k), ey = by - s.vy * k;
-          const e2x = Math.min(band.dockLeft - 18, bx + s.bx * k), e2y = by - s.by * k;
-          const e3x = Math.min(band.dockLeft - 18, bx + river.current * k);
+          const k = Math.min(64, (bottom - top) * .38 / vmax);
+          const lim = band.dockLeft - 12;
+          const ex = Math.min(lim, bx + s.vx * k), ey = by - s.vy * k;
+          const e2x = Math.min(lim, bx + s.bx * k), e2y = by - s.by * k;
+          const e3x = Math.min(lim, bx + river.current * k);
           if (D.proj) para(g, bx, by, [e2x - bx, e2y - by], [e3x - bx, 0], pal.faint);
           A(bx, by, ex, ey, pal.green, undefined, { w: 3.6 });
           A(bx, by, e2x, e2y, pal.blue, undefined, { dash: [7, 5] });
@@ -196,17 +194,16 @@ export const LabCanvas: React.FC<Props> = ({ scene, wax, river, link, theme, dis
           const r = Math.min(44, (bottom - top) * .24);
           const cx = Math.max(pad + r + 16, band.dockLeft - r - 34), cy = top + r + 22;
           vectorCircle(g, cx, cy, r, pal, { tangent: true });
-          dock.push('v船 ⊥ v合（相切）', cx, cy - r, pal.cyan);
+          dock.push('v船 ⊥ v合', cx, cy - r, pal.cyan);
         }
         if (D.num) {
           formula(g, 't = @f{d}{v船·cosθ} = ' + s.time.toFixed(1) + ' s', pad, 19, 16, pal.fg);
           formula(g, 'x = v合·t = ' + s.drift.toFixed(1) + ' m', pad, 42, 16, pal.fg);
         } else {
-          halo(g, `渡河 ${s.time.toFixed(1)} s · 漂移 ${s.drift.toFixed(1)} m`, pad, 19, 13, pal.fg, 'left', pal.plate);
-          halo(g, `最短时间 ${s.minTime.toFixed(1)} s · 最短位移 ${s.minDistance.toFixed(1)} m`, pad, 42, 12.5, pal.muted, 'left', pal.plate);
+          halo(g, `渡河 ${s.time.toFixed(1)} s · 漂移 ${s.drift.toFixed(1)} m · 最短位移 ${s.minDistance.toFixed(1)} m`,
+            pad, 30, 12.5, pal.fg, 'left', pal.plate);
         }
-        noteBand(g, D.pred ? '先预测：船头朝哪里，位移最短？' : '矢量关系看停靠标签 · 双击画面全屏',
-          w, h, pal, band);
+        if (D.pred) noteBand(g, '先预测：船头朝哪里，位移最短？', w, h, pal, band);
 
       } else {
         // 关联速度示意
@@ -270,8 +267,7 @@ export const LabCanvas: React.FC<Props> = ({ scene, wax, river, link, theme, dis
           if (D.num) formula(g, 'vA = vB·tanθ = ' + s.actual.toFixed(2) + ' m/s', pad, 42, 15, pal.fg);
           if (critical) angleArc(g, bx, by, Math.PI, Math.PI - Math.PI / 4, 74, pal.gold);
         }
-        noteBand(g, D.pred ? '先预测：哪个速度才是「合速度」？' : '沿绳（杆）分量相等 · 双击画面全屏',
-          w, h, pal, band);
+        if (D.pred) noteBand(g, '先预测：哪个速度才是「合速度」？', w, h, pal, band);
       }
 
       q.flush(g, w, h, band);
@@ -281,9 +277,9 @@ export const LabCanvas: React.FC<Props> = ({ scene, wax, river, link, theme, dis
         const e = reduce ? 1 : enterProgress(now - anim.figureAt, MOTION.medium);
         g.save(); g.globalAlpha = e;
         g.fillStyle = pal.plate; g.strokeStyle = pal.faint; g.lineWidth = 1;
-        g.beginPath(); g.roundRect(band.dockLeft + 4, band.bottom - 34 + (1 - e) * 10, 112, 30, 9); g.fill(); g.stroke();
-        g.fillStyle = pal.fg; g.font = '600 11px "WenQuanYi Micro Hei", system-ui, sans-serif';
-        g.textAlign = 'center'; g.fillText('题图 · ' + figure.slice(0, 7), band.dockLeft + 60, band.bottom - 19 + (1 - e) * 10);
+        g.beginPath(); g.roundRect(band.dockLeft + 6, band.bottom - 34 + (1 - e) * 10, 84, 30, 9); g.fill(); g.stroke();
+        g.fillStyle = pal.fg; g.font = '600 10.5px "WenQuanYi Micro Hei", system-ui, sans-serif';
+        g.textAlign = 'center'; g.fillText('题图 · ' + figure.slice(0, 6), band.dockLeft + 48, band.bottom - 19 + (1 - e) * 10, 76);
         g.restore();
       }
       // 场景切换：用底色做 320ms 淡入，节奏与 CSS 过渡同曲线

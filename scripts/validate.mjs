@@ -164,11 +164,29 @@ const canvas2 = read('src/components/LabCanvas.tsx');
 const draw2 = read('src/blackboard/draw.ts');
 check(/makeBand|infoBand|noteBand|DockLabels/.test(canvas2), '画布三分区与停靠标签列已接入');
 check(/class DockLabels/.test(draw2) && /导出|引导线/.test(draw2), '停靠标签含引导线与泊位底板');
-check(/strobe: true, proj: false, vec: true, num: false, pred: false/.test(canvas2),
-  '显示选项默认只开两层，五个开关仍可手动全开');
+check(/strobe: false, proj: false, vec: true, num: false, pred: false/.test(canvas2),
+  '显示选项默认只开一层，五个开关仍可手动全开');
 check(/gap > 22/.test(draw2), '频闪编号按点间距自适应，密集轨迹不叠字');
 check(/dock\.push\('v 合/.test(canvas2) && /dock\.push\('v 船/.test(canvas2) && /dock\.push\('v 水/.test(canvas2),
-  '三支矢量标签全部走停靠列，不再贴箭头端');check(!/<script[^>]+src=|<link[^>]+href="(?!data:)/.test(standalone),
+  '三支矢量标签全部走轻量标签列，不再贴箭头端');
+
+// 9. 3D 船不超界 + 二次稀释拥挤（回应「切换 3D 船超界」「仍然拥挤」）
+const three = read('src/components/Real3DView.tsx');
+check(/const w2w = 30 \/ Math\.max\(river\.width, 1\)/.test(three) &&
+      /Math\.max\(-15, Math\.min\(15, 15 - q\.py \* w2w\)\)/.test(three) &&
+      /Math\.max\(-24, Math\.min\(24, -12 \+ q\.px \* w2w\)\)/.test(three),
+  '3D 渡河：河宽映射到水池可航行区并双向夹限，船体不会越出水池');
+check(!/q\.px \* 0\.55 - 12/.test(three) && /p0\.set\(-12, 0\.95, 15\)/.test(three),
+  '3D 轨迹起点与新映射对齐（近岸出发），旧线性尺度已移除');
+check(/const k = Math\.min\(3\.4, 9 \/ vmax\)/.test(three), '3D 三支箭头按水池尺度限长');
+check(!/for \(let x = 34; x < w; x \+= 40\)/.test(canvas2) &&
+      /rows = Math\.max\(3, Math\.round\(\(bottom - top\) \/ 70\)\)/.test(canvas2),
+  '2D 去掉满屏网格，水面改稀疏水平虚线');
+check(!/setLineDash\(\[3, 3\]\)/.test(draw2) && /短色条代替胶囊底板与长引导线/.test(draw2) &&
+      /const colW = 86,/.test(draw2),
+  '轻量标签列：无长引导虚线、无胶囊底板，仅短色条 + 小字');
+check(/if \(D\.pred\) noteBand/.test(canvas2) && (canvas2.match(/if \(D\.pred\) noteBand/g) || []).length === 3,
+  '底部提示条只在「先预测」开启时出现，默认不占一行');check(!/<script[^>]+src=|<link[^>]+href="(?!data:)/.test(standalone),
   'standalone.html 零外部脚本与样式（file:// 可直接打开）');
 check(/<style>/.test(standalone) && /id="root"/.test(standalone), '单文件版内联样式与挂载点齐备');
 
