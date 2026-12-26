@@ -58,7 +58,7 @@ kejian-lab/
 ├── scripts/
 │   ├── validate.mjs       目录 / 契约 / 版权处置 / 3D 就绪 / 部署缓存安全 / 组件引用校验
 │   ├── smoke.cjs           真 Chrome 端到端冒烟
-│   └── check-cache-safety.mjs  部署后校验：各版 index.html 引用的资源仍可访问
+│   └── check-cache-safety.mjs  部署后校验：线上首页 = 本次发布产物（硬判据）
 ├── docs/                  冒烟截图与说明
 └── .github/workflows/ci.yml  校验 → 构建 → 冒烟 → 部署 gh-pages
 ```
@@ -85,7 +85,9 @@ NODE_PATH=<playwright 安装目录>/node_modules CHROME_PATH=/usr/bin/google-chr
   node scripts/smoke.cjs http://127.0.0.1:8765
 ```
 
-CI 每次 push / PR 跑 `verify → build → 单文件同步校验 + 线上入口自包含化 → smoke`，通过后部署到 `gh-pages` 分支（Pages 源即该分支，`enable_jekyll: false` 生成 `.nojekyll`）；部署用 `keep_files: true` **保留历史 bundle**，并在部署后跑 `check-cache-safety.mjs`，避免缓存旧 `index.html` 时因旧 js 被删而 404 白屏。冒烟覆盖：首页搜索与标签、**两个课时**的六环节与三场景切换、2D 画布、**3D 真实渲染与 WebGL**、实验田竖柄无原生 range、练习即时反馈（3 + 12 题）、10 套方案与明暗重算、关于页口径、390px 零横向溢出、**单文件版 file:// 直开与开发入口白屏兜底**，以及零 pageerror / 零 HTTP≥400。
+CI 每次 push / PR 跑 `verify → build → 单文件同步校验 + 线上入口自包含化 → smoke`，通过后走**官方 Pages Actions 发布流**（`configure-pages@v5` / `upload-pages-artifact@v3` / `deploy-pages@v4`）部署 `dist/`。
+
+> **部署口径（重要）**：早期用 `peaceiris/actions-gh-pages` 以 `GITHUB_TOKEN` 推 `gh-pages` 分支，这种 push **不会产生 `pages-build-deployment`**，导致线上一直停在 `ce247d1` 的开发入口 `index.html`（引用 `/src/main.tsx`）而白屏，CI 却全绿。现改为 OIDC + artifact 的官方发布流，并在部署后跑 `check-cache-safety.mjs`，以「线上首页与 `dist/index.html` 逐字节一致、不含 `/src/main.tsx`、零外链」为硬判据。`gh-pages` 分支仅作为历史归档保留，不再承担发布。冒烟覆盖：首页搜索与标签、**两个课时**的六环节与三场景切换、2D 画布、**3D 真实渲染与 WebGL**、实验田竖柄无原生 range、练习即时反馈（3 + 12 题）、10 套方案与明暗重算、关于页口径、390px 零横向溢出、**单文件版 file:// 直开与开发入口白屏兜底**，以及零 pageerror / 零 HTTP≥400。
 
 ## 七、白屏排查与单文件版
 

@@ -6,12 +6,23 @@ on:
   pull_request:
   workflow_dispatch:
 
+# 官方 Pages Actions 发布流所需权限（deploy-pages 通过 OIDC + artifact 部署，
+# 不再用 GITHUB_TOKEN 推 gh-pages 分支；后者产生的 push 不会触发 pages-build-deployment）
 permissions:
-  contents: write
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
 
 jobs:
   verify:
     runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -49,20 +60,24 @@ jobs:
           echo "Chrome: $CHROME"
           CHROME_PATH="$CHROME" node scripts/smoke.cjs http://127.0.0.1:8765
 
-      - name: 部署 gh-pages
+      - name: 配置 Pages
         if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-        uses: peaceiris/actions-gh-pages@v4
-        with:
-          github_token: ${{ secrets.GITHUB_TOKEN }}
-          publish_dir: ./dist
-          publish_branch: gh-pages
-          enable_jekyll: false
-          # 保留上一版及更早的 bundle。GitHub Pages 的 index.html 有约 10 分钟缓存，
-          # 若部署时删掉旧 bundle，缓存旧 index.html 的客户端会请求已被删除的旧 hash
-          # 而 404 白屏。keep_files 让旧版仍能跑起来，缓存自然过期后切到新版。
-          keep_files: true
+        uses: actions/configure-pages@v5
 
-      - name: 部署后缓存安全检查（防旧 index.html 白屏）
+      - name: 上传 Pages 产物
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: ./dist
+
+      - name: 部署到 GitHub Pages
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        id: deployment
+        uses: actions/deploy-pages@v4
+
+      # 硬判据：线上首页必须就是刚发布的 dist/index.html。
+      # 只查 gh-pages 分支的 git tree 会漏掉「Pages 部署源/部署事件没更新」这类漂移。
+      - name: 部署后线上首页一致性校验（防白屏）
         if: github.event_name == 'push' && github.ref == 'refs/heads/main'
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

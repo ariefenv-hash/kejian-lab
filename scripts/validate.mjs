@@ -71,7 +71,14 @@ check(/physics/.test(read('src/components/LabCanvas.tsx')), '2D 与 3D 共用物
 
 // 3.5 部署缓存安全：index.html 有缓存期，旧 bundle 不能被部署清空
 const ci = read('.github/workflows/ci.yml');
-check(/keep_files:\s*true/.test(ci), 'gh-pages 部署保留旧 bundle（防缓存旧 index.html 白屏）');
+check(/actions\/configure-pages@v5/.test(ci) && /actions\/upload-pages-artifact@v3/.test(ci) && /actions\/deploy-pages@v4/.test(ci),
+  'CI 使用官方 Pages Actions 发布流（configure/upload/deploy-pages）');
+check(/pages:\s*write/.test(ci) && /id-token:\s*write/.test(ci) && !/peaceiris\/actions-gh-pages/.test(ci),
+  'Pages 权限齐备且不再用 GITHUB_TOKEN 推 gh-pages 分支');
+check(/部署后线上首页一致性校验/.test(ci) && /check-cache-safety\.mjs/.test(ci), '部署后跑线上首页一致性校验');
+check(/dist\/index\.html/.test(read('scripts/check-cache-safety.mjs')) &&
+      /\/src\/main\.tsx/.test(read('scripts/check-cache-safety.mjs')),
+  '线上校验以「首页 = 本次发布产物」为硬判据，并能识别开发入口白屏');
 check(/base:\s*['"]\.\/['"]/.test(read('vite.config.ts')), 'Vite 使用相对 base（子路径可用）');
 const distHtml = exists('dist/index.html') ? read('dist/index.html') : '';
 if (distHtml) check(!/(?:src|href)="\/assets\//.test(distHtml), '构建产物入口无绝对路径资源引用');
