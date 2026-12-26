@@ -60,6 +60,13 @@ jobs:
           echo "Chrome: $CHROME"
           CHROME_PATH="$CHROME" node scripts/smoke.cjs http://127.0.0.1:8765
 
+      - name: 演示模型矩阵巡检（场景 × 参数两端 × 五层全开 × 2D/3D × 明暗 × 视口）
+        env:
+          NODE_PATH: /tmp/kj-ci/node_modules
+        run: |
+          CHROME=$(command -v google-chrome || command -v google-chrome-stable || command -v chromium)
+          CHROME_PATH="$CHROME" node scripts/verify-scenes.cjs http://127.0.0.1:8765
+
       - name: 配置 Pages
         if: github.event_name == 'push' && github.ref == 'refs/heads/main'
         uses: actions/configure-pages@v5

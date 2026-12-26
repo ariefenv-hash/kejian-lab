@@ -4,6 +4,7 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import type { M3ThemeTokens } from '../drop-in/aosp/dynamicColor';
 import { riverState, ropeState, rodState, waxState, type LinkParams, type RiverParams, type WaxParams } from '../physics';
 import type { Scene } from './LabCanvas';
+import { actorInside, boundsText, clampActor, SCENE_SPECS, type SceneId } from '../sceneContract';
 
 interface Props {
   scene: Scene;
@@ -135,11 +136,14 @@ export const Real3DView: React.FC<Props> = ({ scene, wax, river, link, theme }) 
     const tick = () => {
       frame++;
       const { scene, wax, river, link } = data.current;
+      const sid = scene as SceneId;
+      const spec = SCENE_SPECS[sid];
       waxGroup.visible = scene === 'wax';
       riverGroup.visible = scene === 'river';
       ropeGroup.visible = scene === 'rope';
       rodGroup.visible = scene === 'rod';
       if (scene !== 'river' && el.dataset.boat) delete el.dataset.boat;
+      let actorX = 0, actorZ = 0;
 
       const lp: LinkParams = link ?? { drive: 4, angleDeg: 35, t: 0 };
       const set = (a: THREE.ArrowHelper, x: number, z: number, k: number) => {
@@ -158,51 +162,56 @@ export const Real3DView: React.FC<Props> = ({ scene, wax, river, link, theme }) 
 
       if (scene === 'wax') {
         const q = waxState(wax);
-        const tubeX = q.x * 0.8 - 12;
+        const [tx] = clampActor('wax', q.x * (spec.world.span ?? 8) / 8 - 12, 0);
+        const tubeX = tx;
         tube.position.x = tubeX;
+        actorX = tubeX;
         waxBlock.position.set(tubeX, 0.9 + q.y * 0.85, 0);
         origin.set(tubeX, waxBlock.position.y + 0.4, 0);
-        set(arrowSum, wax.vx, wax.vy, 8);
-        set(arrowBoat, wax.vx, 0, 8); set(arrowWater, 0, wax.vy, 8);
+        set(arrowSum, wax.vx, wax.vy, spec.world.scaleMax ?? 8);
+        set(arrowBoat, wax.vx, 0, spec.world.scaleMax ?? 8); set(arrowWater, 0, wax.vy, spec.world.scaleMax ?? 8);
         p0.set(-12, 0.95, 0); p1.set(tubeX, 0.95, 0);
       } else if (scene === 'river') {
         const q = riverState(river);
-        // 物理位移（m）→ 世界坐标：整条河宽映射到水池可航行深度 30，
-        // 岸在 z=±21（内边 ±19.5）、水池边 z=±20，故起点 +15（近岸，画面下方）、终点 -15（对岸），
-        // 与 q.vy 映射到的 -z 渡河方向一致；船体半长 2.7 之外仍留约 1.8 余量。
-        // x 方向用同一尺度并夹在 ±24（水池边 ±30），任何时刻船都不会越出水池。
-        const w2w = 30 / Math.max(river.width, 1);
-        const px = Math.max(-24, Math.min(24, -12 + q.px * w2w));
-        const pz = Math.max(-15, Math.min(15, 15 - q.py * w2w));
+        // 物理位移（m）→ 世界坐标：边界与跨度统一从 sceneContract 读，
+        // 与 2D 全开态、矩阵巡检共用同一份真值，杜绝各写一套魔法数导致越界。
+        const W = spec.world;
+        const w2w = (W.span ?? 24.6) / Math.max(river.width, 1);
+        const [px, pz] = clampActor('river', -12 + q.px * w2w, (W.halfZ - W.actorRadius) - q.py * w2w);
         boat.visible = true;
         boat.position.set(px, 0.9, pz);
         boat.rotation.y = Math.atan2(q.bx, q.by);
+        actorX = px; actorZ = pz;
         if (frame % 12 === 0) el.dataset.boat = `${px.toFixed(2)},${pz.toFixed(2)}`;
         origin.set(px, 1.5, pz);
-        // 三支箭头也按水池尺度限长，避免从船头一路伸到岸外
         const vmax = Math.max(Math.hypot(q.vx, q.vy), river.boatSpeed, river.current, 1);
-        const k = Math.min(3.4, 9 / vmax);
+        const k = Math.min(W.scaleMax ?? 3.4, (W.arrowSpan ?? 9) / vmax);
         set(arrowSum, q.vx, q.vy, k);
         set(arrowBoat, q.bx, q.by, k); set(arrowWater, river.current, 0, k);
-        p0.set(-12, 0.95, 15); p1.set(px, 0.95, pz);
+        p0.set(-12, 0.95, W.halfZ - W.actorRadius); p1.set(px, 0.95, pz);
       } else if (scene === 'rope') {
         const s = ropeState(lp);
         // 滑轮固定，绳端在水平面上被拉向滑轮
-        const len = 14 * s.cos;
-        cart.position.set(10 - len, 0.8, 0);
+        const len = (spec.world.span ?? 14) * s.cos;
+        const [cx] = clampActor('rope', 10 - len, 0);
+        cart.position.set(cx, 0.8, 0);
+        actorX = cx;
         ropeLine.geometry.setFromPoints([new THREE.Vector3(10, 8, 0), new THREE.Vector3(cart.position.x, 1.2, 0)]);
         origin.set(cart.position.x, 2.2, 0);
         // 实际速度水平向右（朝滑轮），沿绳分量 = 绳速
-        set(arrowSum, s.actual, 0, 1.5);
-        set(arrowBoat, s.along * s.cos, s.along * s.sin, 1.5);
-        set(arrowWater, -s.perp * s.sin, s.perp * s.cos, 1.5);
+        const rk = spec.world.scaleMax ?? 1.5;
+        set(arrowSum, s.actual, 0, rk);
+        set(arrowBoat, s.along * s.cos, s.along * s.sin, rk);
+        set(arrowWater, -s.perp * s.sin, s.perp * s.cos, rk);
         p0.set(-6, 0.95, 0); p1.copy(cart.position).setY(0.95);
       } else {
         const s = rodState(lp);
-        const L = 16;
+        const L = spec.world.span ?? 16;
         // A 沿竖直槽，B 沿水平槽；杆与竖直方向夹角 θ
         ballA.position.set(-8.4, L * s.cos, 0);
-        ballB.position.set(-8.4 + L * s.sin, 1.1, 0);
+        const [bx3] = clampActor('rod', -8.4 + L * s.sin, 0);
+        ballB.position.set(bx3, 1.1, 0);
+        actorX = bx3;
         const mid = ballA.position.clone().add(ballB.position).multiplyScalar(0.5);
         rod.position.copy(mid);
         rod.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), ballB.position.clone().sub(ballA.position).normalize());
@@ -212,6 +221,13 @@ export const Real3DView: React.FC<Props> = ({ scene, wax, river, link, theme }) 
         setDir(arrowBoat, ballB.position.clone().add(new THREE.Vector3(0, 1.4, 0)), new THREE.Vector3(1, 0, 0), 1.4 * lp.drive + 1);
         arrowWater.visible = false;
         p0.copy(ballA.position); p1.copy(ballB.position);
+      }
+      // 统一契约自检：主体坐标、声明边界、是否在界内（矩阵巡检读这三个属性）
+      if (frame % 12 === 0) {
+        el.dataset.scene = sid;
+        el.dataset.actor = `${actorX.toFixed(2)},${actorZ.toFixed(2)}`;
+        el.dataset.bounds = boundsText(sid);
+        el.dataset.inside = actorInside(sid, actorX, actorZ) ? '1' : '0';
       }
       trailGeo.setFromPoints([p0, p1]);
       trail.computeLineDistances();

@@ -6,9 +6,10 @@ import {
   makeBand, noteBand, para, palette, pulley, rodRig, strobe, vectorCircle, type Ctx, type PanelRow,
 } from '../blackboard/draw';
 import { enterProgress, MOTION } from '../blackboard/motion';
+import { SCENE_IDS, SCENE_SPECS } from '../sceneContract';
 
 /** 2D 示意场景：蜡块 / 渡河 / 绳关联 / 杆关联。 */
-export type Scene = 'wax' | 'river' | 'rope' | 'rod';
+export type Scene = import('../sceneContract').SceneId;
 
 /** 显示选项：频闪位置 / 分运动 / 速度合成 / 数值 / 先预测。 */
 export interface DisplayFlags { strobe: boolean; proj: boolean; vec: boolean; num: boolean; pred: boolean }
@@ -340,6 +341,11 @@ export const LabCanvas: React.FC<Props> = ({ scene, wax, river, link, theme, dis
       cv.dataset.panelDrawn = String(panelDrawn);
       cv.dataset.strobePts = String(strobePts);
       cv.dataset.projOn = D.proj ? '1' : '0';
+      // 在场元素计数：频闪点 / 投影 / 速度矢量 / 数值公式 / 预测 / 面板行数
+      cv.dataset.elements = [strobePts, D.proj ? 1 : 0, D.vec ? 1 : 0,
+        D.num ? 1 : 0, D.pred ? 1 : 0, panel.rows.length].join(',');
+      cv.dataset.contract = SCENE_IDS.join(',');
+      cv.dataset.principle = SCENE_SPECS[scene].principle;
       cv.dataset.panelMode = full ? 'panel' : 'light';
       // 题图角标：停靠列底部，不压几何与提示条
       if (figure) {

@@ -172,13 +172,14 @@ check(/tag\('v 合（对地）'/.test(canvas2) && /tag\('v 船（相对水）'/.
 
 // 9. 3D 船不超界 + 二次稀释拥挤（回应「切换 3D 船超界」「仍然拥挤」）
 const three = read('src/components/Real3DView.tsx');
-check(/const w2w = 30 \/ Math\.max\(river\.width, 1\)/.test(three) &&
-      /Math\.max\(-15, Math\.min\(15, 15 - q\.py \* w2w\)\)/.test(three) &&
-      /Math\.max\(-24, Math\.min\(24, -12 \+ q\.px \* w2w\)\)/.test(three),
-  '3D 渡河：河宽映射到水池可航行区并双向夹限，船体不会越出水池');
-check(!/q\.px \* 0\.55 - 12/.test(three) && /p0\.set\(-12, 0\.95, 15\)/.test(three),
+check(/const w2w = \(W\.span \?\? 24\.6\) \/ Math\.max\(river\.width, 1\)/.test(three) &&
+      /clampActor\('river', -12 \+ q\.px \* w2w/.test(three),
+  '3D 渡河：跨度与夹限统一从场景契约读，不再各写魔法数');
+check(!/q\.px \* 0\.55 - 12/.test(three) &&
+      /p0\.set\(-12, 0\.95, W\.halfZ - W\.actorRadius\)/.test(three),
   '3D 轨迹起点与新映射对齐（近岸出发），旧线性尺度已移除');
-check(/const k = Math\.min\(3\.4, 9 \/ vmax\)/.test(three), '3D 三支箭头按水池尺度限长');
+check(/const k = Math\.min\(W\.scaleMax \?\? 3\.4, \(W\.arrowSpan \?\? 9\) \/ vmax\)/.test(three),
+  '3D 三支箭头按契约声明的跨度限长');
 check(!/for \(let x = 34; x < w; x \+= 40\)/.test(canvas2) &&
       /rows = Math\.max\(3, Math\.round\(\(bottom - top\) \/ 70\)\)/.test(canvas2),
   '2D 去掉满屏网格，水面改稀疏水平虚线');
@@ -192,6 +193,33 @@ check(/if \(D\.pred && !full\) noteBand/.test(canvas2) &&
 check(!/<script[^>]+src=|<link[^>]+href="(?!data:)/.test(standalone),
   'standalone.html 零外部脚本与样式（file:// 可直接打开）');
 check(/<style>/.test(standalone) && /id="root"/.test(standalone), '单文件版内联样式与挂载点齐备');
+
+// 11. 场景契约：新增模型「注册即受检」，不再逐个手调（回答「更多模型如何显示无虞」）
+const contract = read('src/sceneContract.ts');
+const contractIds = ['wax', 'river', 'rope', 'rod'];
+check(/export const SCENE_SPECS: Record<SceneId, SceneSpec>/.test(contract) &&
+      contractIds.every(id => new RegExp(`\\b${id}: \\{`).test(contract)),
+  '四个演示模型均在契约中注册（id / label / principle / params / world / groups）');
+check(contractIds.every(id => new RegExp(`params: \\[`).test(contract)) &&
+      /halfX: number; halfZ: number/.test(contract) && /actorRadius: number/.test(contract),
+  '契约声明参数范围、世界边界与主体尺寸');
+check(/export function clampActor/.test(contract) && /export function actorInside/.test(contract) &&
+      /export function boundsText/.test(contract),
+  '契约提供夹限、在界判据与边界文本，渲染与巡检共用');
+check(/SCENE_SPECS\[scene\]/.test(canvas2) && /SCENE_SPECS\[sid\]/.test(three) &&
+      ['wax', 'river', 'rope'].every(id => new RegExp(`scene === '${id}'`).test(canvas2)) &&
+      contractIds.every(id => new RegExp(`=== '${id}'`).test(three)),
+  '每个注册场景在 2D 与 3D 渲染里都有对应分支/契约引用（防只注册不接线）');
+check(/clampActor\('wax'/.test(three) && /clampActor\('river'/.test(three) &&
+      /clampActor\('rope'/.test(three) && /clampActor\('rod'/.test(three),
+  '四个 3D 场景主体全部走统一夹限，杜绝固定尺度越界复发');
+check(/el\.dataset\.actor/.test(three) && /el\.dataset\.bounds/.test(three) &&
+      /el\.dataset\.inside/.test(three),
+  '3D 暴露主体坐标/声明边界/在界判据，供矩阵巡检逐项核对');
+check(/cv\.dataset\.elements/.test(canvas2) && /cv\.dataset\.contract/.test(canvas2),
+  '2D 暴露在场元素计数与注册清单，供矩阵巡检核对');
+check(exists('scripts/verify-scenes.cjs') && /verify-scenes/.test(read('.github/workflows/ci.yml')),
+  '矩阵巡检脚本存在且已接入 CI');
 
 // 10. 自适应密度：全部打开仍完整且好看（回应「全开不算挤，要保证完整 + 好看」）
 check(/const active = Object\.values\(D\)\.filter\(Boolean\)\.length/.test(canvas2) &&

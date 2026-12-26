@@ -13,7 +13,8 @@
     "lint": "tsc --noEmit",
     "verify:dropin": "node src/drop-in/verify.mjs",
     "verify": "node scripts/validate.mjs && npm run verify:dropin && npm run lint",
-    "smoke": "node scripts/smoke.cjs"
+    "smoke": "node scripts/smoke.cjs",
+    "verify:scenes": "node scripts/verify-scenes.cjs"
   },
   "dependencies": {
     "react": "19.3.1",
