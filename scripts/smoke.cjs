@@ -1,5 +1,5 @@
 /**
- * 端到端冒烟（真 Chrome + Playwright）：首页 → 课时 2D/3D → 练习 → 外观 → 关于。
+ * 端到端冒烟（真 Chrome + Playwright）：首页 → 两个课时的 2D/3D/练习 → 外观 → 关于。
  * 用法：先起静态服务器（默认 8765），再 node scripts/smoke.cjs [baseURL]
  * 依赖：本机 playwright（NODE_PATH 指向已安装目录），CHROME_PATH 可覆盖。
  */
@@ -20,7 +20,9 @@ const path = require('node:path');
   page.on('console', m => { if (m.type() === 'error') errs.push('console: ' + m.text()); });
   page.on('response', r => { if (r.status() >= 400) errs.push('http ' + r.status() + ': ' + r.url()); });
 
-  // 1. 首页
+  const goHome = async () => { await page.locator('[data-act="back-home"]').click(); await page.waitForTimeout(300); };
+
+  // 1. 首页：两课时 + 目录派生
   await page.goto(BASE + '/', { waitUntil: 'load' });
   await page.waitForTimeout(600);
   const home = await page.evaluate(() => ({
@@ -29,17 +31,17 @@ const path = require('node:path');
     chips: document.querySelectorAll('.chip').length,
     stats: [...document.querySelectorAll('.hero-stats span')].map(e => e.textContent.trim()),
   }));
-  ck(home.cards === 1, '首页 1 张课时卡', JSON.stringify(home));
-  ck(home.chips >= 6, '首页标签 chips 由 manifest 派生', String(home.chips));
+  ck(home.cards === 2, '首页 2 张课时卡', JSON.stringify(home));
+  ck(home.chips >= 10, '首页标签 chips 由 manifest 派生', String(home.chips));
   await page.fill('#hSearch', '渡河');
-  ck(await page.locator('.card').count() === 1, '搜索命中');
+  ck(await page.locator('.card').count() === 2, '搜索「渡河」命中两课时');
   await page.fill('#hSearch', '');
   await page.locator('.chip', { hasText: '矢量合成' }).click();
-  ck(await page.locator('.card').count() === 1, '标签筛选命中');
+  ck(await page.locator('.card').count() === 1, '标签「矢量合成」只命中原课时');
   await page.locator('[data-chip="all"]').click();
 
-  // 2. 课时页：六环节 + 2D 示意
-  await page.locator('[data-act="open-lesson"]').first().click();
+  // 2. 课时 A（5.2 运动的合成与分解）：六环节 + 2D 示意
+  await page.locator('[data-lesson="5.2-motion-composition"] [data-act="open-lesson"]').click();
   await page.waitForTimeout(900);
   const lesson = await page.evaluate(() => ({
     hash: location.hash,
@@ -48,12 +50,11 @@ const path = require('node:path');
     canvas: !!document.querySelector('canvas.lab-canvas'),
     scene: document.querySelector('.lab-canvas')?.getAttribute('data-scene'),
     ranges: document.querySelectorAll('input[type="range"]').length,
-    handles: document.querySelectorAll('[data-expressive-handle], .expressive-handle').length,
   }));
-  ck(lesson.hash.includes('5.2-motion-composition'), '进入课时路由', lesson.hash);
-  ck(lesson.tabs === 6, '六环节 tabs', String(lesson.tabs));
-  ck(lesson.canvas && lesson.scene === 'wax', '2D 示意画布就绪', JSON.stringify(lesson));
-  ck(lesson.ranges === 0, '无浏览器原生 range（实验田竖柄）', String(lesson.ranges));
+  ck(lesson.hash.includes('5.2-motion-composition'), '进入课时 A 路由', lesson.hash);
+  ck(lesson.tabs === 6, '课时 A 六环节 tabs', String(lesson.tabs));
+  ck(lesson.canvas && lesson.scene === 'wax', '课时 A 2D 示意画布就绪', JSON.stringify(lesson));
+  ck(lesson.ranges === 0, '课时 A 无浏览器原生 range', String(lesson.ranges));
 
   const sliderGeo = await page.evaluate(() => {
     const el = document.querySelector('.ctrl-sliders [class*="z-30"]');
@@ -62,7 +63,7 @@ const path = require('node:path');
   });
   ck(sliderGeo && sliderGeo.w <= 6 && sliderGeo.h >= 20, '竖柄（4px 宽 × 高手柄，非原生圆点）', JSON.stringify(sliderGeo));
 
-  // 3. 3D 虚拟实验：必须真的加载并渲染（不是降级）
+  // 3. 课时 A 的 3D 虚拟实验
   await page.locator('[role="switch"]').first().click();
   await page.waitForTimeout(1600);
   const three = await page.evaluate(() => {
@@ -79,28 +80,77 @@ const path = require('node:path');
   ck(three.webgl, 'WebGL 可用');
   await page.screenshot({ path: path.join(__dirname, '..', 'docs', 'preview-3d.png') });
 
-  // 切回 2D，换场景
   await page.locator('[role="switch"]').first().click();
   await page.locator('[data-act="switch-scene"]').click();
   await page.waitForTimeout(500);
-  ck(await page.locator('.lab-canvas').getAttribute('data-scene') === 'river', '切到渡河模型');
+  ck(await page.locator('.lab-canvas').getAttribute('data-scene') === 'river', '课时 A 切到渡河模型');
   await page.screenshot({ path: path.join(__dirname, '..', 'docs', 'preview-home.png'), fullPage: true });
 
-  // 4. 探究滑块可拖动
   const before = await page.locator('[data-act="toggle-play"]').innerText();
   await page.locator('[data-act="toggle-play"]').click();
   const after = await page.locator('[data-act="toggle-play"]').innerText();
   ck(before !== after, '播放/暂停可切换', `${before}→${after}`);
 
-  // 5. 课堂练习
   await page.locator('[data-flow-tab="5"]').click();
   await page.waitForTimeout(400);
-  ck(await page.locator('[data-quiz]').count() === 3, '3 道分层练习');
+  ck(await page.locator('[data-quiz]').count() === 3, '课时 A 3 道分层练习');
   await page.locator('[data-act="quiz-0-1"]').click();
   await page.waitForTimeout(300);
-  ck((await page.locator('[data-quiz-result="0"]').innerText()).includes('答对了'), '练习题即时反馈');
+  ck((await page.locator('[data-quiz-result="0"]').innerText()).includes('答对了'), '课时 A 练习即时反馈');
 
-  // 6. 外观：10 方案 + 明暗
+  // 4. 课时 B（专题）：三场景 + 3D + 12 题
+  await goHome();
+  await page.locator('[data-lesson="5.2-topic-river-linkage"] [data-act="open-lesson"]').click();
+  await page.waitForTimeout(900);
+  const topic = await page.evaluate(() => ({
+    hash: location.hash,
+    tabs: document.querySelectorAll('[data-flow-tab]').length,
+    scene: document.querySelector('.lab-canvas')?.getAttribute('data-scene'),
+    ranges: document.querySelectorAll('input[type="range"]').length,
+    sceneBtns: [...document.querySelectorAll('[data-act^="scene-"]')].map(e => e.getAttribute('data-act')),
+  }));
+  ck(topic.hash.includes('5.2-topic-river-linkage'), '进入专题课时路由', topic.hash);
+  ck(topic.tabs === 6 && topic.scene === 'river', '专题课时六环节 + 渡河初始场景', JSON.stringify(topic));
+  ck(topic.ranges === 0, '专题课时无原生 range');
+  ck(topic.sceneBtns.length === 3, '专题三场景按钮齐备', JSON.stringify(topic.sceneBtns));
+
+  await page.locator('[data-act="scene-rope"]').click();
+  await page.waitForTimeout(400);
+  ck(await page.locator('.lab-canvas').getAttribute('data-scene') === 'rope', '切到绳关联示意');
+  await page.locator('[data-act="scene-rod"]').click();
+  await page.waitForTimeout(400);
+  ck(await page.locator('.lab-canvas').getAttribute('data-scene') === 'rod', '切到杆关联示意');
+
+  // 专题课时的 3D 虚拟实验（杆关联装置）
+  await page.locator('[role="switch"]').first().click();
+  await page.waitForTimeout(1600);
+  const topic3d = await page.evaluate(() => {
+    const host = document.querySelector('[data-three]');
+    return { state: host?.getAttribute('data-three'), scene: host?.getAttribute('data-scene'), canvas: !!host?.querySelector('canvas') };
+  });
+  ck(topic3d.state === 'ready' && topic3d.scene === 'rod' && topic3d.canvas, '专题 3D 装置就绪（杆关联）', JSON.stringify(topic3d));
+  await page.screenshot({ path: path.join(__dirname, '..', 'docs', 'preview-topic-3d.png') });
+  await page.locator('[role="switch"]').first().click();
+
+  // 七块新知与五个例题
+  await page.locator('[data-flow-tab="1"]').click();
+  await page.waitForTimeout(300);
+  ck(await page.locator('.jx-block').count() >= 7, '专题新知讲授 ≥7 块');
+  await page.locator('[data-flow-tab="3"]').click();
+  await page.waitForTimeout(300);
+  ck(await page.locator('.jx-block').count() === 5, '专题 5 道例题精讲');
+  await page.locator('[data-flow-tab="4"]').click();
+  await page.waitForTimeout(300);
+  ck((await page.locator('.jx-left').innerText()).includes('矢量圆'), '小结含矢量圆判据');
+
+  await page.locator('[data-flow-tab="5"]').click();
+  await page.waitForTimeout(400);
+  ck(await page.locator('[data-quiz]').count() === 12, '专题 12 道分层练习');
+  await page.locator('[data-act="quiz-2-1"]').click();
+  await page.waitForTimeout(300);
+  ck((await page.locator('[data-quiz-result="2"]').innerText()).includes('答对了'), '专题练习即时反馈');
+
+  // 5. 外观：10 方案 + 明暗
   await page.locator('[data-act="to-appearance"]').click();
   await page.waitForTimeout(400);
   ck(await page.locator('[data-variant]').count() === 10, '10 套色彩方案');
@@ -111,21 +161,21 @@ const path = require('node:path');
   ck(dark.theme === 'dark' && dark.primary !== lightPrimary, '深色切换且取色重算', JSON.stringify({ lightPrimary, dark }));
   await page.locator('[role="switch"]').first().click();
 
-  // 7. 关于页：版权处置与 3D 口径
+  // 6. 关于页：版权处置与 3D 口径
   await page.locator('[data-act="to-about"]').click();
   await page.waitForTimeout(400);
   const about = await page.locator('.about').innerText();
   ck(about.includes('Google') && about.includes('版权处置'), '致谢前置与版权处置说明');
   ck(about.includes('加载不了') && about.includes('实物实验'), '3D 口径澄清：替代的是实物实验');
 
-  // 8. 移动端零横向溢出
+  // 7. 移动端零横向溢出
   await page.setViewportSize({ width: 390, height: 844 });
   await page.locator('[data-act="to-home"]').click();
   await page.waitForTimeout(400);
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
   ck(overflow <= 1, '390px 零横向溢出', String(overflow));
 
-  console.log(JSON.stringify({ home, lesson, three, checks: checks.length, failed: checks.filter(c => !c.ok).map(c => c.name) }, null, 2));
+  console.log(JSON.stringify({ home, lesson, three, topic, topic3d, checks: checks.length, failed: checks.filter(c => !c.ok).map(c => c.name) }, null, 2));
   console.log('errors:', errs.length ? errs : 'none');
   await browser.close();
   process.exit(errs.length || checks.some(c => !c.ok) ? 1 : 0);

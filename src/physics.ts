@@ -101,3 +101,51 @@ export function riverState(p: RiverParams): RiverState {
 
 /** 矢量箭头端点（给 2D / 3D 两种渲染共用的几何输出）。 */
 export function vector2(x: number, y: number) { return { x, y }; }
+
+// ─────────────────────────────────────────────────────────────
+// 关联速度模型（绳关联 / 杆关联）
+//
+// 公共物理结论：不可伸长的绳或杆连接的两端，沿绳（杆）方向的分速度相等；
+// 另一分量对应绕端点的转动效果。要分解的是物体的实际速度（合速度）。
+// ─────────────────────────────────────────────────────────────
+
+export interface LinkParams {
+  /** 主动端（绳端 / 另一小球）速度 m/s */
+  drive: number;
+  /** 绳或杆与参考方向（水平 / 竖直）的夹角，度 */
+  angleDeg: number;
+  /** 归一化播放进度 0..1 */
+  t: number;
+}
+
+export interface LinkState {
+  /** 沿绳（杆）方向的分速度，等于主动端速度 */
+  along: number;
+  /** 垂直于绳（杆）方向的分速度（转动效果） */
+  perp: number;
+  /** 被研究物体的实际速度（合速度） */
+  actual: number;
+  /** 角度的弧度值 */
+  rad: number;
+  /** 该夹角下的余弦 / 正弦，供绘图与文字复用 */
+  cos: number; sin: number;
+}
+
+/** 绳关联：v沿 = v绳 = v物·cosθ ⇒ v物 = v绳 / cosθ。 */
+export function ropeState(p: LinkParams): LinkState {
+  const rad = Math.max(5, Math.min(80, p.angleDeg)) * Math.PI / 180;
+  const cos = Math.cos(rad), sin = Math.sin(rad);
+  const along = p.drive;
+  const actual = along / Math.max(cos, 0.01);
+  return { along, perp: actual * sin, actual, rad, cos, sin };
+}
+
+/** 杆关联：vA·cosθ = vB·sinθ ⇒ vA = vB·tanθ（θ 为杆与竖直方向夹角）。 */
+export function rodState(p: LinkParams): LinkState {
+  const rad = Math.max(5, Math.min(85, p.angleDeg)) * Math.PI / 180;
+  const cos = Math.cos(rad), sin = Math.sin(rad);
+  // 以 B 沿水平槽的 drive 为已知，求 A 沿竖直槽的实际速度
+  const actual = p.drive * Math.tan(rad);
+  return { along: p.drive * sin, perp: actual * sin, actual, rad, cos, sin };
+}
+

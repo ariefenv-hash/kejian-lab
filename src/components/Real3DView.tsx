@@ -2,13 +2,14 @@ import { useEffect, useRef, useState } from 'react';
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import type { M3ThemeTokens } from '../drop-in/aosp/dynamicColor';
-import { riverState, waxState, type RiverParams, type WaxParams } from '../physics';
+import { riverState, ropeState, rodState, waxState, type LinkParams, type RiverParams, type WaxParams } from '../physics';
 import type { Scene } from './LabCanvas';
 
 interface Props {
   scene: Scene;
   wax: WaxParams;
   river: RiverParams;
+  link?: LinkParams;
   theme: M3ThemeTokens;
 }
 
@@ -16,14 +17,14 @@ interface Props {
  * 实物实验替代视图（3D 虚拟实验）
  *
  * 说明：这里解决的不是"网页加载不了 Three.js"——Three.js 正常加载、WebGL 真渲染；
- * 解决的是**课堂里做不了实物实验**（没有水槽、玻璃管、可测速小船）时，
+ * 解决的是**课堂里做不了实物实验**（没有水槽、玻璃管、可测速小船、滑轮与光滑槽）时，
  * 用可旋转、可反复观察的 3D 虚拟装置把动手环节补上。与 2D 示意共用 physics.ts
- * 的同一组参数；两个场景各自有对应装置（蜡块玻璃管 / 渡河小船）。
+ * 的同一组参数；四个场景各自有对应装置。
  */
-export const Real3DView: React.FC<Props> = ({ scene, wax, river, theme }) => {
+export const Real3DView: React.FC<Props> = ({ scene, wax, river, link, theme }) => {
   const host = useRef<HTMLDivElement>(null);
-  const data = useRef({ scene, wax, river, theme });
-  data.current = { scene, wax, river, theme };
+  const data = useRef({ scene, wax, river, link, theme });
+  data.current = { scene, wax, river, link, theme };
   const [ready, setReady] = useState(false);
   const [err, setErr] = useState('');
 
@@ -49,23 +50,18 @@ export const Real3DView: React.FC<Props> = ({ scene, wax, river, theme }) => {
     const sun = new THREE.DirectionalLight(0xffffff, 1.6);
     sun.position.set(18, 32, 20); scene3.add(sun);
     const mkColor = (hex: string) => new THREE.Color(hex);
+    const mat = (hex: string) => new THREE.MeshStandardMaterial({ color: mkColor(hex), roughness: 0.5 });
 
-    // ── 场景 A：蜡块玻璃管（对应"合运动与分运动"实物） ──
+    // ── 场景 A：蜡块玻璃管 ──
     const waxGroup = new THREE.Group();
     const tube = new THREE.Mesh(
       new THREE.CylinderGeometry(1.1, 1.1, 14, 20, 1, true),
       new THREE.MeshPhysicalMaterial({ color: mkColor(theme.primaryContainer), transparent: true, opacity: 0.32, roughness: 0.1, side: THREE.DoubleSide })
     );
     tube.position.set(-12, 7, 0); waxGroup.add(tube);
-    const waxBlock = new THREE.Mesh(
-      new THREE.SphereGeometry(0.75, 20, 14),
-      new THREE.MeshStandardMaterial({ color: mkColor(theme.primary), roughness: 0.35 })
-    );
+    const waxBlock = new THREE.Mesh(new THREE.SphereGeometry(0.75, 20, 14), mat(theme.primary));
     waxGroup.add(waxBlock);
-    const rail = new THREE.Mesh(
-      new THREE.BoxGeometry(34, 0.35, 1.2),
-      new THREE.MeshStandardMaterial({ color: mkColor(theme.outlineVariant) })
-    );
+    const rail = new THREE.Mesh(new THREE.BoxGeometry(34, 0.35, 1.2), mat(theme.outlineVariant));
     rail.position.set(0, 0.1, 0); waxGroup.add(rail);
     scene3.add(waxGroup);
 
@@ -76,24 +72,46 @@ export const Real3DView: React.FC<Props> = ({ scene, wax, river, theme }) => {
       new THREE.MeshStandardMaterial({ color: mkColor(theme.primaryContainer), transparent: true, opacity: 0.85, roughness: 0.45 })
     );
     water.rotation.x = -Math.PI / 2; riverGroup.add(water);
-    const bankMat = new THREE.MeshStandardMaterial({ color: mkColor(theme.surfaceContainerHighest) });
+    const bankMat = mat(theme.surfaceContainerHighest);
     for (const z of [-21, 21]) {
       const bank = new THREE.Mesh(new THREE.BoxGeometry(60, 1.4, 3), bankMat);
       bank.position.set(0, 0.4, z); riverGroup.add(bank);
     }
     const boat = new THREE.Group();
-    const hull = new THREE.Mesh(
-      new THREE.ConeGeometry(2.1, 5.4, 4),
-      new THREE.MeshStandardMaterial({ color: mkColor(theme.tertiary), roughness: 0.5 })
-    );
+    const hull = new THREE.Mesh(new THREE.ConeGeometry(2.1, 5.4, 4), mat(theme.tertiary));
     hull.rotation.x = Math.PI / 2; hull.rotation.z = Math.PI / 4; boat.add(hull);
-    const mast = new THREE.Mesh(
-      new THREE.CylinderGeometry(0.2, 0.2, 3.6, 8),
-      new THREE.MeshStandardMaterial({ color: mkColor(theme.onTertiaryContainer) })
-    );
+    const mast = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.2, 3.6, 8), mat(theme.onTertiaryContainer));
     mast.position.y = 1.8; boat.add(mast);
     riverGroup.add(boat);
     scene3.add(riverGroup);
+
+    // ── 场景 C：绳关联（定滑轮 + 绳 + 被拉小车） ──
+    const ropeGroup = new THREE.Group();
+    const floor = new THREE.Mesh(new THREE.PlaneGeometry(44, 26), mat(theme.outlineVariant));
+    floor.rotation.x = -Math.PI / 2; floor.position.y = -0.05; ropeGroup.add(floor);
+    const pulley = new THREE.Mesh(new THREE.TorusGeometry(1.5, 0.35, 10, 24), mat(theme.primary));
+    pulley.position.set(10, 8, 0); ropeGroup.add(pulley);
+    const ropeLine = new THREE.Line(
+      new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(), new THREE.Vector3()]),
+      new THREE.LineBasicMaterial({ color: mkColor(theme.onSurfaceVariant), linewidth: 2 })
+    );
+    ropeGroup.add(ropeLine);
+    const cart = new THREE.Mesh(new THREE.BoxGeometry(3.2, 1.6, 2.2), mat(theme.tertiary));
+    ropeGroup.add(cart);
+    scene3.add(ropeGroup);
+
+    // ── 场景 D：杆关联（直角光滑槽 + 轻杆 + 两端小球） ──
+    const rodGroup = new THREE.Group();
+    const wall = new THREE.Mesh(new THREE.BoxGeometry(1.2, 26, 6), mat(theme.outlineVariant));
+    wall.position.set(-9, 12, 0); rodGroup.add(wall);
+    const ground = new THREE.Mesh(new THREE.BoxGeometry(36, 1.2, 6), mat(theme.outlineVariant));
+    ground.position.set(9, -0.6, 0); rodGroup.add(ground);
+    const rod = new THREE.Mesh(new THREE.CylinderGeometry(0.45, 0.45, 1, 12), mat(theme.onSurfaceVariant));
+    rodGroup.add(rod);
+    const ballA = new THREE.Mesh(new THREE.SphereGeometry(1.1, 16, 12), mat(theme.primary));
+    const ballB = new THREE.Mesh(new THREE.SphereGeometry(1.1, 16, 12), mat(theme.tertiary));
+    rodGroup.add(ballA, ballB);
+    scene3.add(rodGroup);
 
     // 矢量箭头：合速度 / 分速度（与 2D 三色一致）
     const mkArrow = (color: string) => {
@@ -115,39 +133,74 @@ export const Real3DView: React.FC<Props> = ({ scene, wax, river, theme }) => {
     const ro = new ResizeObserver(resize); ro.observe(el); resize();
 
     const tick = () => {
-      const { scene, wax, river } = data.current;
+      const { scene, wax, river, link } = data.current;
       waxGroup.visible = scene === 'wax';
       riverGroup.visible = scene === 'river';
+      ropeGroup.visible = scene === 'rope';
+      rodGroup.visible = scene === 'rod';
 
-      let px: number, pz: number, py: number, vx: number, vy: number, bx: number, by: number, wx: number;
-      if (scene === 'wax') {
-        const q = waxState(wax);
-        // 玻璃管沿轨道平移，蜡块沿管内上浮：与 2D 同一组位移
-        const tubeX = q.x * 0.8 - 12;
-        tube.position.x = tubeX;
-        waxBlock.position.set(tubeX, 0.9 + q.y * 0.85, 0);
-        px = tubeX; py = waxBlock.position.y + 0.4; pz = 0;
-        vx = wax.vx; vy = wax.vy; bx = wax.vx; by = wax.vy; wx = 0;
-        boat.visible = false;
-      } else {
-        const q = riverState(river);
-        px = q.px * 0.55 - 12; pz = q.py * 0.55 - 14; py = 1.5;
-        vx = q.vx; vy = q.vy; bx = q.bx; by = q.by; wx = river.current;
-        boat.visible = true;
-        boat.position.set(px, 0.9, pz);
-        boat.rotation.y = Math.atan2(bx, by);
-      }
-      const origin = new THREE.Vector3(px, py, pz);
-      const kArrow = scene === 'wax' ? 8 : 3.4;
-      const set = (a: THREE.ArrowHelper, x: number, z: number, k = kArrow) => {
+      const lp: LinkParams = link ?? { drive: 4, angleDeg: 35, t: 0 };
+      const set = (a: THREE.ArrowHelper, x: number, z: number, k: number) => {
         const v = new THREE.Vector3(x * k, 0, -z * k);
         const len = v.length();
         if (len < 0.01) { a.visible = false; return; }
         a.visible = true; a.position.copy(origin); a.setDirection(v.normalize()); a.setLength(len, Math.min(2, len * 0.3), 1.1);
       };
-      set(arrowSum, vx, vy); set(arrowBoat, bx, by); set(arrowWater, wx, 0);
-      const p0 = new THREE.Vector3(scene === 'wax' ? -12 : -12, 0.95, scene === 'wax' ? 0 : -14);
-      const p1 = new THREE.Vector3(px, 0.95, pz);
+      const setDir = (a: THREE.ArrowHelper, o: THREE.Vector3, d: THREE.Vector3, len: number) => {
+        if (len < 0.01) { a.visible = false; return; }
+        a.visible = true; a.position.copy(o); a.setDirection(d.clone().normalize());
+        a.setLength(len, Math.min(2, len * 0.3), 1.1);
+      };
+      const origin = new THREE.Vector3();
+      let p0 = new THREE.Vector3(), p1 = new THREE.Vector3();
+
+      if (scene === 'wax') {
+        const q = waxState(wax);
+        const tubeX = q.x * 0.8 - 12;
+        tube.position.x = tubeX;
+        waxBlock.position.set(tubeX, 0.9 + q.y * 0.85, 0);
+        origin.set(tubeX, waxBlock.position.y + 0.4, 0);
+        set(arrowSum, wax.vx, wax.vy, 8);
+        set(arrowBoat, wax.vx, 0, 8); set(arrowWater, 0, wax.vy, 8);
+        p0.set(-12, 0.95, 0); p1.set(tubeX, 0.95, 0);
+      } else if (scene === 'river') {
+        const q = riverState(river);
+        const px = q.px * 0.55 - 12, pz = q.py * 0.55 - 14;
+        boat.visible = true;
+        boat.position.set(px, 0.9, pz);
+        boat.rotation.y = Math.atan2(q.bx, q.by);
+        origin.set(px, 1.5, pz);
+        set(arrowSum, q.vx, q.vy, 3.4);
+        set(arrowBoat, q.bx, q.by, 3.4); set(arrowWater, river.current, 0, 3.4);
+        p0.set(-12, 0.95, -14); p1.set(px, 0.95, pz);
+      } else if (scene === 'rope') {
+        const s = ropeState(lp);
+        // 滑轮固定，绳端在水平面上被拉向滑轮
+        const len = 14 * s.cos;
+        cart.position.set(10 - len, 0.8, 0);
+        ropeLine.geometry.setFromPoints([new THREE.Vector3(10, 8, 0), new THREE.Vector3(cart.position.x, 1.2, 0)]);
+        origin.set(cart.position.x, 2.2, 0);
+        // 实际速度水平向右（朝滑轮），沿绳分量 = 绳速
+        set(arrowSum, s.actual, 0, 1.5);
+        set(arrowBoat, s.along * s.cos, s.along * s.sin, 1.5);
+        set(arrowWater, -s.perp * s.sin, s.perp * s.cos, 1.5);
+        p0.set(-6, 0.95, 0); p1.copy(cart.position).setY(0.95);
+      } else {
+        const s = rodState(lp);
+        const L = 16;
+        // A 沿竖直槽，B 沿水平槽；杆与竖直方向夹角 θ
+        ballA.position.set(-8.4, L * s.cos, 0);
+        ballB.position.set(-8.4 + L * s.sin, 1.1, 0);
+        const mid = ballA.position.clone().add(ballB.position).multiplyScalar(0.5);
+        rod.position.copy(mid);
+        rod.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), ballB.position.clone().sub(ballA.position).normalize());
+        rod.scale.set(1, ballA.position.distanceTo(ballB.position), 1);
+        // A 沿竖直槽向下、B 沿水平槽向右，箭头沿真实运动方向而非水平面投影
+        setDir(arrowSum, ballA.position.clone().add(new THREE.Vector3(0, 2.4, 0)), new THREE.Vector3(0, -1, 0), 1.4 * s.actual + 1);
+        setDir(arrowBoat, ballB.position.clone().add(new THREE.Vector3(0, 1.4, 0)), new THREE.Vector3(1, 0, 0), 1.4 * lp.drive + 1);
+        arrowWater.visible = false;
+        p0.copy(ballA.position); p1.copy(ballB.position);
+      }
       trailGeo.setFromPoints([p0, p1]);
       trail.computeLineDistances();
       controls.update(); renderer.render(scene3, camera);
@@ -163,6 +216,13 @@ export const Real3DView: React.FC<Props> = ({ scene, wax, river, theme }) => {
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [theme.primary, theme.tertiary, theme.secondary, theme.primaryContainer, theme.surfaceContainerLow, theme.surfaceContainerHighest, theme.onTertiaryContainer, theme.outlineVariant]);
 
+  const legend = (() => {
+    if (scene === 'wax') return [['合速度', theme.primary], ['水平分速度', theme.tertiary], ['竖直分速度', theme.secondary]];
+    if (scene === 'river') return [['合速度', theme.primary], ['船相对水', theme.tertiary], ['水流速度', theme.secondary]];
+    if (scene === 'rope') return [['船的实际速度', theme.primary], ['沿绳分量（＝绳速）', theme.tertiary], ['垂直绳分量（转动）', theme.secondary]];
+    return [['A 球实际速度', theme.primary], ['B 球实际速度', theme.tertiary], ['沿杆分量相等', theme.secondary]];
+  })();
+
   return (
     <div
       ref={host}
@@ -175,9 +235,7 @@ export const Real3DView: React.FC<Props> = ({ scene, wax, river, theme }) => {
       {!ready && <div className="lab-3d-hint">{err ? `3D 初始化失败：${err}` : '正在准备 3D 虚拟实验…'}</div>}
       {ready && (
         <div className="lab-3d-legend" aria-hidden="true">
-          <span><i style={{ background: theme.primary }} />合速度</span>
-          <span><i style={{ background: theme.tertiary }} />{scene === 'wax' ? '竖直分速度' : '船相对水'}</span>
-          <span><i style={{ background: theme.secondary }} />{scene === 'wax' ? '水平分速度' : '水流速度'}</span>
+          {legend.map(([t, c]) => <span key={t}><i style={{ background: c }} />{t}</span>)}
           <em>拖动可旋转 · 滚轮缩放</em>
         </div>
       )}
