@@ -69,6 +69,13 @@ check(/OrbitControls/.test(view), '3D 视图可交互（OrbitControls）');
 check(/data-three/.test(view), '3D 就绪状态可验证');
 check(/physics/.test(read('src/components/LabCanvas.tsx')), '2D 与 3D 共用物理模型');
 
+// 3.5 部署缓存安全：index.html 有缓存期，旧 bundle 不能被部署清空
+const ci = read('.github/workflows/ci.yml');
+check(/keep_files:\s*true/.test(ci), 'gh-pages 部署保留旧 bundle（防缓存旧 index.html 白屏）');
+check(/base:\s*['"]\.\/['"]/.test(read('vite.config.ts')), 'Vite 使用相对 base（子路径可用）');
+const distHtml = exists('dist/index.html') ? read('dist/index.html') : '';
+if (distHtml) check(!/(?:src|href)="\/assets\//.test(distHtml), '构建产物入口无绝对路径资源引用');
+
 // 4. 实验田组件贯彻
 check(exists('src/drop-in/index.ts'), '实验田 drop-in 完整落地');
 const all = sourceFiles.map(f => read(f)).join('\n');

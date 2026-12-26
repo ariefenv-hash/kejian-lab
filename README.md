@@ -56,8 +56,9 @@ kejian-lab/
 │   ├── lesson.tsx         课时装配：环节、参数、控件、演示
 │   └── content.ts         自编教学内容与分层练习
 ├── scripts/
-│   ├── validate.mjs       目录 / 契约 / 版权处置 / 3D 就绪 / 组件引用校验
-│   └── smoke.cjs          真 Chrome 端到端冒烟
+│   ├── validate.mjs       目录 / 契约 / 版权处置 / 3D 就绪 / 部署缓存安全 / 组件引用校验
+│   ├── smoke.cjs           真 Chrome 端到端冒烟
+│   └── check-cache-safety.mjs  部署后校验：各版 index.html 引用的资源仍可访问
 ├── docs/                  冒烟截图与说明
 └── .github/workflows/ci.yml  校验 → 构建 → 冒烟 → 部署 gh-pages
 ```
@@ -84,11 +85,11 @@ NODE_PATH=<playwright 安装目录>/node_modules CHROME_PATH=/usr/bin/google-chr
   node scripts/smoke.cjs http://127.0.0.1:8765
 ```
 
-CI 每次 push / PR 跑 `verify → build → smoke`，通过后部署到 `gh-pages` 分支（Pages 源即该分支，`enable_jekyll: false` 生成 `.nojekyll`）。冒烟覆盖：首页搜索与标签、**两个课时**的六环节与三场景切换、2D 画布、**3D 真实渲染与 WebGL**、实验田竖柄无原生 range、练习即时反馈（3 + 12 题）、10 套方案与明暗重算、关于页口径、390px 零横向溢出，以及零 pageerror / 零 HTTP≥400。
+CI 每次 push / PR 跑 `verify → build → smoke`，通过后部署到 `gh-pages` 分支（Pages 源即该分支，`enable_jekyll: false` 生成 `.nojekyll`）；部署用 `keep_files: true` **保留历史 bundle**，并在部署后跑 `check-cache-safety.mjs`，避免缓存旧 `index.html` 时因旧 js 被删而 404 白屏。冒烟覆盖：首页搜索与标签、**两个课时**的六环节与三场景切换、2D 画布、**3D 真实渲染与 WebGL**、实验田竖柄无原生 range、练习即时反馈（3 + 12 题）、10 套方案与明暗重算、关于页口径、390px 零横向溢出，以及零 pageerror / 零 HTTP≥400。
 
 ## 六、如实说明
 
 - 3D 装置是**教学示意用的简化模型**（蜡块场景为透明管 + 小球 + 轨道，渡河场景为锥体船 + 平面河面，关联场景为滑轮/绳/直角槽 + 小球），用于替代动手观察，不宣称与真实实验器材一致；物理量与 2D 视图同源。
 - `three` 用官方 `0.180.0` **全量发行版**（1117 个文件，含 WebGPU / TSL / 375 个 `examples/jsm` addons），从 npm 镜像安装，不是精简子集；当前课件只 import 主模块与 `OrbitControls`，其余模块保留给后续课时扩充用。
 - 本站不收录教材扫描件、真题原图等第三方素材；基础课时内容自编，专题课时按自用口径摘取典型数值与结论并重写情景题干，授权范围见 [CREDITS.md](CREDITS.md)。
-- 实拍与核查明细见 [docs/实拍与核查说明.md](docs/实拍与核查说明.md)。
+- 实拍与核查明细见 [docs/实拍与核查说明.md](docs/实拍与核查说明.md)；白屏排查与部署缓存安全见 [docs/白屏排查与部署缓存安全.md](docs/白屏排查与部署缓存安全.md)。
