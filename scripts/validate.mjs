@@ -167,8 +167,8 @@ check(/class DockLabels/.test(draw2) && /导出|引导线/.test(draw2), '停靠�
 check(/strobe: false, proj: false, vec: true, num: false, pred: false/.test(canvas2),
   '显示选项默认只开一层，五个开关仍可手动全开');
 check(/gap > 22/.test(draw2), '频闪编号按点间距自适应，密集轨迹不叠字');
-check(/dock\.push\('v 合/.test(canvas2) && /dock\.push\('v 船/.test(canvas2) && /dock\.push\('v 水/.test(canvas2),
-  '三支矢量标签全部走轻量标签列，不再贴箭头端');
+check(/tag\('v 合（对地）'/.test(canvas2) && /tag\('v 船（相对水）'/.test(canvas2) && /tag\('v 水（漂流）'/.test(canvas2),
+  '三支矢量走统一 tag 出口：单层进轻量列、全开进信息面板');
 
 // 9. 3D 船不超界 + 二次稀释拥挤（回应「切换 3D 船超界」「仍然拥挤」）
 const three = read('src/components/Real3DView.tsx');
@@ -183,12 +183,35 @@ check(!/for \(let x = 34; x < w; x \+= 40\)/.test(canvas2) &&
       /rows = Math\.max\(3, Math\.round\(\(bottom - top\) \/ 70\)\)/.test(canvas2),
   '2D 去掉满屏网格，水面改稀疏水平虚线');
 check(!/setLineDash\(\[3, 3\]\)/.test(draw2) && /短色条代替胶囊底板与长引导线/.test(draw2) &&
-      /const colW = 86,/.test(draw2),
-  '轻量标签列：无长引导虚线、无胶囊底板，仅短色条 + 小字');
-check(/if \(D\.pred\) noteBand/.test(canvas2) && (canvas2.match(/if \(D\.pred\) noteBand/g) || []).length === 3,
-  '底部提示条只在「先预测」开启时出现，默认不占一行');check(!/<script[^>]+src=|<link[^>]+href="(?!data:)/.test(standalone),
+      /const colW = band\.dockW - 10/.test(draw2),
+  '轻量标签列：无长引导虚线、无胶囊底板，列宽随分区自适应');
+check(/if \(D\.pred && !full\) noteBand/.test(canvas2) &&
+      (canvas2.match(/if \(D\.pred && !full\) noteBand/g) || []).length === 3 &&
+      /已开启 \$\{active\}\/5 层辅助显示/.test(canvas2),
+  '底部提示条：单层按需，全开态承载层数反馈');
+check(!/<script[^>]+src=|<link[^>]+href="(?!data:)/.test(standalone),
   'standalone.html 零外部脚本与样式（file:// 可直接打开）');
 check(/<style>/.test(standalone) && /id="root"/.test(standalone), '单文件版内联样式与挂载点齐备');
+
+// 10. 自适应密度：全部打开仍完整且好看（回应「全开不算挤，要保证完整 + 好看」）
+check(/const active = Object\.values\(D\)\.filter\(Boolean\)\.length/.test(canvas2) &&
+      /const full = active >= 3/.test(canvas2) && /makeBand\(w, h, active\)/.test(canvas2),
+  '开启层数驱动分区：层数越多信息条越高、信息栏越宽');
+check(/export function makeBand\(W: number, H: number, active = 1\)/.test(draw2) &&
+      /const full = active >= 3/.test(draw2) && /dockW = full \? Math\.min\(184/.test(draw2),
+  'makeBand 按 active 给出 top / bottom / dockW');
+check(/class DockPanel/.test(draw2) && /function miniVector/.test(draw2) && /panel\.mini =/.test(canvas2),
+  '全开态结构化信息面板 + 原资料式矢量图小卡');
+check(/panel\.add\('读数'/.test(canvas2) && /panel\.add\('判据'/.test(canvas2),
+  '读数与判据分流进面板分组，不堆在主体几何上');
+check(/panelDrawn = panel\.flush/.test(canvas2) && /else dock\.flush/.test(canvas2),
+  '单层轻量列 / 全开信息面板双模式切换');
+check(/cv\.dataset\.density/.test(canvas2) && /cv\.dataset\.panelRows/.test(canvas2) &&
+      /cv\.dataset\.panelMode/.test(canvas2),
+  '画布暴露密度、面板行数与模式供浏览器端核验');
+check(/\.lab-canvas\[data-density="5"\] \{ height: clamp\(470px/.test(css) &&
+      (css.match(/\.lab-canvas\[data-density=/g) || []).length >= 5,
+  'CSS 按密度给画布增高：全开态有足够物理空间完整显示');
 
 console.log(`通过 ${oks.length} 项` + (errs.length ? `，失败 ${errs.length} 项` : ''));
 for (const e of errs) console.log('  ✗ ' + e);

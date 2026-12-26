@@ -373,3 +373,15 @@ details[open] .fold-chevron { transform: rotate(180deg); }
   animation: iconPop var(--m3-motion-medium, 320ms) var(--m3-motion-springy, cubic-bezier(.34,1.28,.64,1)) both; }
 .step-check .lab-ico { width: 13px; height: 13px; }
 .drill-hints, .drill-sol, .numq-fb, .quiz-why, .drill-current { animation: foldIn var(--m3-motion-medium, 320ms) var(--m3-motion-emphasized, cubic-bezier(.2,0,0,1)) both; }
+
+/* ═══════════ 自适应密度：层数越多，画布越高（全部打开仍完整） ═══════════ */
+.lab-canvas { transition: height var(--m3-motion-long, 480ms) var(--m3-motion-emphasized, cubic-bezier(.2,0,0,1)); }
+.lab-canvas[data-density="2"] { height: clamp(320px, 48vh, 520px); }
+.lab-canvas[data-density="3"] { height: clamp(390px, 57vh, 640px); }
+.lab-canvas[data-density="4"] { height: clamp(430px, 62vh, 700px); }
+.lab-canvas[data-density="5"] { height: clamp(470px, 68vh, 780px); }
+@media (max-width: 900px) {
+  .lab-canvas[data-density="3"] { height: clamp(360px, 52vh, 560px); }
+  .lab-canvas[data-density="4"] { height: clamp(390px, 56vh, 600px); }
+  .lab-canvas[data-density="5"] { height: clamp(420px, 60vh, 660px); }
+}

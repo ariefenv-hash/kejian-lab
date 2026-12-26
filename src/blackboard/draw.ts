@@ -96,11 +96,19 @@ export class LabelQueue {
   }
 }
 
-/** 画布分区：顶部信息条 / 主体几何区 / 底部提示条；右侧留停靠标签列。 */
-export interface Band { top: number; bottom: number; dockLeft: number }
+/** 画布分区：顶部信息条 / 主体几何区 / 底部提示条；右侧留信息栏。 */
+export interface Band { top: number; bottom: number; dockLeft: number; dockW: number; active: number }
 
-export function makeBand(W: number, H: number): Band {
-  return { top: 58, bottom: H - 38, dockLeft: Math.max(160, W - 96) };
+/**
+ * 自适应密度：开启的辅助显示层数越多，信息条越高、右侧信息栏越宽，
+ * 主体几何区反而因画布整体变高而更舒展——保证「全部打开」也完整、不挤。
+ */
+export function makeBand(W: number, H: number, active = 1): Band {
+  const full = active >= 3;
+  const top = full ? 76 : active === 2 ? 62 : 48;
+  const bottom = H - (active >= 4 ? 42 : 38);
+  const dockW = full ? Math.min(184, Math.max(132, W * .26)) : 96;
+  return { top, bottom, dockLeft: Math.max(150, W - dockW), dockW, active };
 }
 
 /** 信息条：把公式、摘要、河宽等统一放进半透明底板，不再压在网格与图形上。 */
@@ -120,7 +128,7 @@ export function noteBand(g: Ctx, str: string, W: number, H: number, pal: Pal, ba
   g.fillStyle = pal.plate; g.globalAlpha = .9; g.fillRect(0, band.bottom, W, H - band.bottom); g.globalAlpha = 1;
   g.strokeStyle = pal.faint; g.lineWidth = 1;
   g.beginPath(); g.moveTo(0, band.bottom + .5); g.lineTo(W, band.bottom + .5); g.stroke();
-  halo(g, str, W / 2, H - 17, 13, pal.gold, 'center', pal.plate);
+  halo(g, str, W / 2, band.bottom + (H - band.bottom) / 2 + .5, 13, pal.gold, 'center', pal.plate);
   g.restore();
 }
 
@@ -135,7 +143,7 @@ export class DockLabels {
     this.items.push({ str, x, y, col, dir: [1, 0], size: 11.5, prio: 0 });
   }
   flush(g: Ctx, W: number, pal: Pal, band: Band) {
-    const colW = 86, x = Math.max(band.dockLeft, W - colW - 6);
+    const colW = band.dockW - 10, x = Math.max(band.dockLeft, W - colW - 6);
     const h = 19, gap = 5, top = band.top + 10, bottom = band.bottom - 42;
     const maxN = Math.max(1, Math.floor((bottom - top + gap) / (h + gap)));
     const sorted = [...this.items].sort((a, b) => a.y - b.y).slice(0, maxN);
@@ -155,6 +163,89 @@ export class DockLabels {
       g.globalAlpha = 1;
     });
     g.restore();
+  }
+}
+
+/** 信息面板条目：分组 + 标签 + 数值 + 对应色（与主体箭头同色）。 */
+export interface PanelRow { group: '矢量' | '读数' | '判据'; label: string; value?: string; col?: string }
+
+/** 轻量三色矢量三角（面板里的「矢量图」卡，对应原资料右侧小图）。 */
+function miniVector(g: Ctx, x: number, y: number, w: number, h: number, v: { a: [number, number]; b: [number, number]; c: [number, number] }, pal: Pal) {
+  const seg = (p: [number, number], q: [number, number], col: string, lw = 2) => {
+    g.strokeStyle = col; g.lineWidth = lw; g.lineCap = 'round';
+    g.beginPath(); g.moveTo(x + (p[0] + 1) * w / 2, y + h - (p[1] + 1) * h / 2);
+    g.lineTo(x + (q[0] + 1) * w / 2, y + h - (q[1] + 1) * h / 2); g.stroke();
+  };
+  seg([0, 0], v.a, pal.green, 2.4);
+  seg([0, 0], v.b, pal.blue);
+  seg(v.b, v.c, pal.cyan);
+  seg([0, 0], v.c, pal.green, 2.4);
+  g.fillStyle = pal.fg;
+  for (const p of [[0, 0], v.a, v.b, v.c]) {
+    g.beginPath(); g.arc(x + (p[0] + 1) * w / 2, y + h - (p[1] + 1) * h / 2, 2.1, 0, Math.PI * 2); g.fill();
+  }
+  g.fillStyle = pal.muted; g.font = '10px "WenQuanYi Micro Hei", system-ui, sans-serif';
+  g.textAlign = 'right'; g.textBaseline = 'top'; g.fillText('矢量图', x + w, y - 2);
+}
+
+/**
+ * 全开态结构化信息面板：所有文字性辅助信息分流到这里（矢量图例、读数、判据），
+ * 主体只画几何。分组小标题 + 色条 + 右对齐数值，行数多时自动收紧行高但不丢条目。
+ */
+export class DockPanel {
+  rows: PanelRow[] = [];
+  mini?: { a: [number, number]; b: [number, number]; c: [number, number] };
+  add(group: PanelRow['group'], label: string, value?: string, col?: string) {
+    this.rows.push({ group, label, value, col });
+  }
+  flush(g: Ctx, W: number, pal: Pal, band: Band): number {
+    if (!this.rows.length && !this.mini) return 0;
+    let drawn = 0;
+    const x = band.dockLeft + 6, w = band.dockW - 12;
+    const top = band.top + 8, bottom = band.bottom - 40;
+    const groups: PanelRow['group'][] = ['矢量', '读数', '判据'];
+    const present = groups.filter(gr => this.rows.some(r => r.group === gr));
+    const titleH = 17, gap = 6;
+    const miniH = this.mini ? 60 : 0;
+    const rowsN = this.rows.length;
+    const avail = bottom - top - miniH - present.length * (titleH + gap) - 8;
+    const rowH = Math.max(14, Math.min(20, Math.floor(avail / Math.max(rowsN, 1))));
+    g.save();
+    // 面板底板
+    g.fillStyle = pal.plate; g.globalAlpha = .97;
+    g.beginPath(); g.roundRect(x, top, w, bottom - top, 12); g.fill(); g.globalAlpha = 1;
+    g.strokeStyle = pal.faint; g.lineWidth = 1; g.stroke();
+    let y = top + 8;
+    if (this.mini) {
+      miniVector(g, x + 10, y + 12, w - 30, 40, this.mini, pal);
+      y += miniH;
+    }
+    for (const gr of present) {
+      // 分组标题
+      g.fillStyle = pal.muted; g.font = '600 10.5px "WenQuanYi Micro Hei", system-ui, sans-serif';
+      g.textAlign = 'left'; g.textBaseline = 'middle';
+      g.fillText(gr, x + 10, y + titleH / 2, w - 20);
+      g.strokeStyle = pal.faint; g.globalAlpha = .7; g.lineWidth = 1;
+      g.beginPath(); g.moveTo(x + 10, y + titleH); g.lineTo(x + w - 10, y + titleH); g.stroke(); g.globalAlpha = 1;
+      y += titleH + 2;
+      for (const r of this.rows.filter(v => v.group === gr)) {
+        if (y + rowH > bottom - 2) break;
+        if (r.col) { g.fillStyle = r.col; g.beginPath(); g.roundRect(x + 10, y + 3, 3, rowH - 6, 1.5); g.fill(); }
+        g.fillStyle = pal.fg; g.globalAlpha = .88;
+        g.font = '600 10.5px "WenQuanYi Micro Hei", system-ui, sans-serif';
+        g.textAlign = 'left'; g.textBaseline = 'middle';
+        g.fillText(r.label, x + (r.col ? 18 : 10), y + rowH / 2, r.value ? w * .58 : w - 20);
+        if (r.value) {
+          g.fillStyle = r.col || pal.fg; g.textAlign = 'right';
+          g.font = '700 10.5px ui-monospace, "WenQuanYi Micro Hei", monospace';
+          g.fillText(r.value, x + w - 10, y + rowH / 2, w * .42);
+        }
+        g.globalAlpha = 1; y += rowH; drawn++;
+      }
+      y += gap;
+    }
+    g.restore();
+    return drawn;
   }
 }
 

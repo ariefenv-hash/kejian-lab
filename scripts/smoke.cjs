@@ -234,6 +234,44 @@ const path = require('node:path');
   await page.waitForTimeout(500);
   await page.screenshot({ path: path.join(__dirname, '..', 'docs', 'preview-enhanced.png'), fullPage: true });
 
+  // 4.6 全开态：五层辅助显示一起打开，仍要完整且好看
+  const singleH = await page.locator('.lab-canvas').evaluate(e => e.getBoundingClientRect().height);
+  for (const k of ['strobe', 'proj', 'vec', 'num', 'pred']) {
+    const chip = page.locator(`[data-display="${k}"]`);
+    if (await chip.getAttribute('aria-pressed') !== 'true') await chip.click();
+  }
+  await page.waitForTimeout(900);
+  // 走到播放中段：频闪点、编号、投影线、平行四边形、角度弧全都在场
+  const tr2 = await page.locator('[data-player] [role="slider"]').boundingBox();
+  if (tr2) await page.mouse.click(tr2.x + tr2.width * .45, tr2.y + tr2.height / 2);
+  await page.waitForTimeout(500);
+  const all = await page.evaluate(() => {
+    const c = document.querySelector('.lab-canvas');
+    return {
+      density: c?.dataset.density, mode: c?.dataset.panelMode,
+      rows: +(c?.dataset.panelRows || 0), drawn: +(c?.dataset.panelDrawn || 0),
+      top: +(c?.dataset.bandTop || 0), dock: +(c?.dataset.bandDock || 0),
+      h: c?.getBoundingClientRect().height || 0,
+      strobe: +(c?.dataset.strobePts || 0), proj: +(c?.dataset.projOn || 0),
+      overflow: document.documentElement.scrollWidth - window.innerWidth,
+    };
+  });
+  ck(all.density === '5' && all.mode === 'panel' && all.rows >= 10,
+    '五层全开进入结构化信息面板', JSON.stringify(all));
+  ck(all.drawn === all.rows && all.rows > 0,
+    '信息面板条目全部绘出，无截断（完整显示）', JSON.stringify({ rows: all.rows, drawn: all.drawn }));
+  ck(all.h > singleH + 60 && all.top >= 70 && all.dock >= 130,
+    '画布自动增高、信息条与信息栏同步放宽', JSON.stringify({ singleH, all }));
+  ck(all.overflow <= 1, '全开态零横向溢出', String(all.overflow));
+  ck(all.strobe >= 3 && all.proj === 1,
+    '全开态播放中段：频闪点/编号/分运动投影均在场', JSON.stringify({ strobe: all.strobe, proj: all.proj }));
+  await page.setViewportSize({ width: 1280, height: 1600 });
+  await page.waitForTimeout(300);
+  await page.screenshot({ path: path.join(__dirname, '..', 'docs', 'preview-all-layers.png') });
+  await page.setViewportSize({ width: 1280, height: 900 });
+  // 恢复单层，后续用例不受影响
+  for (const k of ['strobe', 'proj', 'num', 'pred']) await page.locator(`[data-display="${k}"]`).click();
+
   // 5. 外观：10 方案 + 明暗
   await page.locator('[data-act="to-appearance"]').click();
   await page.waitForTimeout(400);
@@ -296,7 +334,7 @@ const path = require('node:path');
     '开发入口白屏兜底提示可见且给出单文件出口', JSON.stringify(hint).slice(0, 220));
   await ep.close();
 
-  console.log(JSON.stringify({ home, lesson, three, topic, topic3d, sState, hint: hint.visible, checks: checks.length, failed: checks.filter(c => !c.ok).map(c => c.name) }, null, 2));
+  console.log(JSON.stringify({ home, lesson, three, topic, topic3d, allLayers: all, sState, hint: hint.visible, checks: checks.length, failed: checks.filter(c => !c.ok).map(c => c.name) }, null, 2));
   console.log('errors:', errs.length ? errs : 'none');
   await browser.close();
   process.exit(errs.length || checks.some(c => !c.ok) ? 1 : 0);
