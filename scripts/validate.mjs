@@ -348,6 +348,39 @@ check(/const r = el\.getBoundingClientRect\(\), dpr/.test(inkSrc) &&
 check(/全屏.*涂鸦|整屏涂鸦/.test(read('scripts/smoke.cjs')) && /reveal-next/.test(read('scripts/smoke.cjs')),
   '真浏览器冒烟覆盖逐层揭示与全屏涂鸦');
 
+// 16. 小结黑板：更多条目 + 扁平仿真 + 点空白逐条出现 + 占满左右仅本环节
+const bbSrc = read('src/components/BlackboardSummary.tsx');
+const sumA = read('lessons/5.2-motion-composition/content.ts'),
+      sumB = read('lessons/5.2-topic-river-linkage/content.ts');
+const sumCount = t => (t.slice(t.indexOf('sum: ['), t.indexOf('],', t.indexOf('sum: ['))) || '').split('\n').filter(l => l.trim().startsWith("'")).length;
+check(exists('src/components/BlackboardSummary.tsx') && /data-bb-shown/.test(bbSrc) &&
+      /data-bb-blank/.test(bbSrc) && /advance = \(\)/.test(bbSrc),
+  '小结专用黑板组件：点击空白区域逐条推进');
+check(/e\.key === ' ' \|\| e\.key\.toLowerCase\(\) === 'n'/.test(bbSrc) &&
+      /bb-all/.test(bbSrc) && /bb-replay/.test(bbSrc),
+  '黑板支持空格/N 键、全部展开与重新播放');
+check(/@keyframes bbChalk/.test(css) && /\.bb-item\.fresh/.test(css) &&
+      /bbFlat|扁平/.test(read('scripts/smoke.cjs')), '新条目带逐条浮现动效');
+check(sumCount(sumA) >= 8 && sumCount(sumB) >= 10,
+  `小结内容扩充：基础 ${sumCount(sumA)} 条 / 专题 ${sumCount(sumB)} 条`);
+check(/background: color-mix\(in srgb, var\(--m3-on-surface\) 90%, var\(--m3-primary\) 10%\)/.test(css) &&
+      !/wood|chalk-texture|url\(/.test(css.slice(css.indexOf('.bb-board'))),
+  '仿真黑板仍为扁平主题：深色面由 M3 变量派生，无纹理与拟物素材');
+check(/stage === 4\s*\? <BlackboardSummary/.test(frameSrc),
+  '仅小结环节切换到黑板表现形式');
+check(/\[data-stage="4"\] \.lesson-body \{ grid-template-columns: minmax\(0, 1fr\)/.test(css) &&
+      /\[data-stage="4"\] \.jx-right \{ grid-column: 1; grid-row: 2/.test(css),
+  '小结环节占满左右，演示区退到下方');
+check(!/data-stage="5"\] \.lesson-body/.test(css) &&
+      /\.lesson-body \{ display: grid; grid-template-columns: minmax\(280px, 1fr\) minmax\(420px, 1\.25fr\)/.test(css),
+  '无 stage5 覆盖规则：切到下一环节自然回到两列半屏分布');
+check(/\[data-stage="4"\] \.penbar-float \{ display: none/.test(css) &&
+      /\.is-fullscreen \[data-stage="4"\] \.penbar-float \{ display: flex/.test(css),
+  '小结环节画笔层仍仅供全屏涂鸦，非全屏不叠在黑板上');
+check(/preview-blackboard\.png/.test(read('scripts/smoke.cjs')) &&
+      /切到下一环节重新回到左右半屏分布/.test(read('scripts/smoke.cjs')),
+  '真浏览器冒烟覆盖黑板逐条、全宽与恢复半屏');
+
 console.log(`通过 ${oks.length} 项` + (errs.length ? `，失败 ${errs.length} 项` : ''));
 for (const e of errs) console.log('  ✗ ' + e);
 if (!errs.length) console.log('  ✓ 目录、课时契约、版权处置、3D 就绪、实验田组件全部通过');

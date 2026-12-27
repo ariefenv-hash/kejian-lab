@@ -187,13 +187,61 @@ const path = require('node:path');
     '例题按「题干 → 分步解析 → 答案」的层次先后出现', exKeys);
   await page.locator('[data-act="reveal-all"]').click();
   ck(await page.locator('[data-reveal-key^="ex-4"]').count() === 3, '展开后可看到第 5 题全部三层');
+  // 课堂小结：仿真黑板（扁平主题）· 占满左右 · 点空白逐条出现
   await page.locator('[data-flow-tab="4"]').click();
-  await page.waitForTimeout(300);
-  ck(+(await rf.getAttribute('data-reveal-shown')) === 1, '切换环节后逐层揭示重置');
-  await page.locator('[data-act="reveal-all"]').click();
+  await page.waitForTimeout(350);
+  const bb = page.locator('[data-bb]');
+  const bbTotal = +(await bb.getAttribute('data-bb-total'));
+  ck(bbTotal >= 14 && +(await bb.getAttribute('data-bb-shown')) === 1 &&
+     await page.locator('[data-bb-item]').count() === 1,
+    `小结扩充到 ${bbTotal} 条，黑板默认只出现第 1 条`, { bbTotal });
+  const bbWidth = await page.evaluate(() => {
+    const b = document.querySelector('.bb-board').getBoundingClientRect(),
+      body = document.querySelector('.lesson-body').getBoundingClientRect(),
+      left = document.querySelector('.jx-left').getBoundingClientRect(),
+      right = document.querySelector('.jx-right').getBoundingClientRect();
+    return { board: Math.round(b.width), body: Math.round(body.width), left: Math.round(left.width),
+      rightY: Math.round(right.y), boardBottom: Math.round(b.bottom),
+      cols: getComputedStyle(document.querySelector('.lesson-body')).gridTemplateColumns };
+  });
+  ck(Math.abs(bbWidth.left - bbWidth.body) <= 2 && bbWidth.cols.split(' ').length === 1 &&
+     bbWidth.rightY >= bbWidth.boardBottom - 8,
+    '小结黑板占满左右（单列全宽），演示区退到下方不再分半屏', bbWidth);
+  // 严格点击「空白区域」推进
+  await page.locator('[data-bb-blank]').click();
+  ck(+(await bb.getAttribute('data-bb-shown')) === 2 && await page.locator('[data-bb-item]').count() === 2,
+    '点击空白区域出现第 2 条');
+  await page.locator('[data-bb-blank]').click();
+  ck(+(await bb.getAttribute('data-bb-shown')) === 3, '再次点击空白出现第 3 条');
+  await page.keyboard.press('Space');
+  ck(+(await bb.getAttribute('data-bb-shown')) === 4, '空格键也可逐条推进');
+  const bbFlat = await page.evaluate(() => {
+    const b = document.querySelector('.bb-board'), cs = getComputedStyle(b);
+    return { bg: cs.backgroundColor, shadow: cs.boxShadow, img: cs.backgroundImage, radius: cs.borderRadius };
+  });
+  ck(bbFlat.img === 'none' && (bbFlat.shadow === 'none' || bbFlat.shadow === '') && bbFlat.radius !== '0px',
+    '黑板为扁平主题：无纹理、无拟物阴影，仅 M3 圆角与派生色', bbFlat);
+  await page.locator('[data-act="bb-all"]').click();
+  ck(+(await bb.getAttribute('data-bb-shown')) === bbTotal && await page.locator('[data-bb-item]').count() === bbTotal,
+    '全部展开呈现所有小结条目');
   ck((await page.locator('.jx-left').innerText()).includes('矢量圆'), '小结含矢量圆判据');
+  await page.locator('[data-act="bb-replay"]').click();
+  ck(+(await bb.getAttribute('data-bb-shown')) === 1, '重新播放回到第 1 条');
+  await page.waitForTimeout(450);
+  await page.screenshot({ path: path.join(__dirname, '..', 'docs', 'preview-blackboard.png') });
 
+  // 切到下一环节：恢复两列半屏分布
   await page.locator('[data-flow-tab="5"]').click();
+  await page.waitForTimeout(350);
+  const back = await page.evaluate(() => {
+    const cs = getComputedStyle(document.querySelector('.lesson-body'));
+    const l = document.querySelector('.jx-left').getBoundingClientRect(),
+      r = document.querySelector('.jx-right').getBoundingClientRect();
+    return { cols: cs.gridTemplateColumns, sameRow: Math.abs(l.y - r.y) <= 4, bb: !!document.querySelector('[data-bb]') };
+  });
+  ck(back.cols.split(' ').length === 2 && back.sameRow && !back.bb,
+    '切到下一环节重新回到左右半屏分布，黑板卸载', back);
+
   await page.waitForTimeout(400);
   ck(await page.locator('[data-quiz]').count() === 1 && await page.locator('[data-quiz-nav-item]').count() === 12,
     '专题一次只呈现一题，12 个题号可切换', JSON.stringify({ cards: await page.locator('[data-quiz]').count(), nav: await page.locator('[data-quiz-nav-item]').count() }));

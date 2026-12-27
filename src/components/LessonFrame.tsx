@@ -4,6 +4,7 @@ import type { LessonContent } from '../lessonTypes';
 import { M3Button } from './Controls';
 import { InkLayer } from './InkLayer';
 import { RevealFlow, type RevealLayer } from './RevealFlow';
+import { BlackboardSummary } from './BlackboardSummary';
 import { LabIcon } from './LabIcons';
 
 export const FLOW = ['目标·导入', '新知讲授', '探究演示', '例题精讲', '课堂小结', '课堂练习'] as const;
@@ -86,8 +87,11 @@ export const LessonFrame: React.FC<Props> = ({
       ];
     }
   })();
-  const left = <RevealFlow key={stage} layers={layers} theme={theme} stage={stage}
-    label={stage === 5 ? '课堂练习' : FLOW[stage]} />;
+  // 小结环节改用「仿真黑板」：占满左右，点击空白逐条呈现；切到下一环节自动回半屏
+  const left = stage === 4
+    ? <BlackboardSummary sum={c.sum} warn={c.warn} label={FLOW[4]} />
+    : <RevealFlow key={stage} layers={layers} theme={theme} stage={stage}
+        label={stage === 5 ? '课堂练习' : FLOW[stage]} />;
 
   return (
     <div className="lesson" data-stage={stage} data-flow={FLOW[stage]}
