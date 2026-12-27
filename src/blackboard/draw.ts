@@ -3,9 +3,10 @@
  *
  * 把「板书」该有的东西补齐：坐标轴与刻度、带描边底衬的矢量箭头、标签自动避让、
  * 角度弧、平行四边形辅助线、频闪点与分运动投影、矢量圆与切线、精细器材图画，
- * 以及 canvas 上的轻量公式排版。所有颜色取自实验田 M3 tokens，明暗自动跟随。
+ * 以及 canvas 文字的 LaTeX 降级排版。所有颜色取自实验田 M3 tokens，明暗自动跟随。
  */
 import type { M3ThemeTokens } from '../drop-in/aosp/dynamicColor';
+import { latexText } from './latexText';
 
 export interface Pal {
   bg: string; surface: string; faint: string; line: string; fg: string; muted: string;
@@ -26,6 +27,7 @@ export type Ctx = CanvasRenderingContext2D;
 
 /** 描边光晕：让文字/箭头压在网格与图形上仍清晰（对应原资料的 halo 思路）。 */
 export function halo(g: Ctx, str: string, x: number, y: number, size = 15, color = '', align: CanvasTextAlign = 'center', plate?: string) {
+  str = latexText(str); // 全站文字以 LaTeX 书写，canvas 侧降级成 Unicode
   g.save();
   g.font = `700 ${size}px "WenQuanYi Micro Hei", system-ui, sans-serif`;
   g.textAlign = align; g.textBaseline = 'middle';
@@ -64,7 +66,7 @@ export class LabelQueue {
   items: LabelItem[] = [];
   placed: { x: number; y: number; w: number; h: number }[] = [];
   push(str: string, x: number, y: number, col: string, dir: [number, number] = [0, -1], size = 14, prio = 0) {
-    this.items.push({ str, x, y, col, dir, size, prio });
+    this.items.push({ str: latexText(str), x, y, col, dir, size, prio });
   }
   flush(g: Ctx, W: number, H: number, band?: Band) {
     this.items.sort((a, b) => b.prio - a.prio);
@@ -140,7 +142,7 @@ export function noteBand(g: Ctx, str: string, W: number, H: number, pal: Pal, ba
 export class DockLabels {
   items: LabelItem[] = [];
   push(str: string, x: number, y: number, col: string) {
-    this.items.push({ str, x, y, col, dir: [1, 0], size: 11.5, prio: 0 });
+    this.items.push({ str: latexText(str), x, y, col, dir: [1, 0], size: 11.5, prio: 0 });
   }
   flush(g: Ctx, W: number, pal: Pal, band: Band) {
     const colW = band.dockW - 10, x = Math.max(band.dockLeft, W - colW - 6);
@@ -204,7 +206,7 @@ export class DockPanel {
   rows: PanelRow[] = [];
   mini?: { a: [number, number]; b: [number, number]; c: [number, number] };
   add(group: PanelRow['group'], label: string, value?: string, col?: string) {
-    this.rows.push({ group, label, value, col });
+    this.rows.push({ group: latexText(group) as PanelRow['group'], label: latexText(label), value: value !== undefined ? latexText(value) : undefined, col });
   }
   flush(g: Ctx, W: number, pal: Pal, band: Band): number {
     if (!this.rows.length && !this.mini) return 0;
@@ -459,42 +461,3 @@ export function rodRig(g: Ctx, ox: number, oy: number, L: number, pal: Pal, a: [
   g.restore();
 }
 
-/** canvas 上的轻量公式：分数 / 根号 / 下标 / 上标 / 关键高亮。 */
-export function formula(g: Ctx, s: string, x: number, y: number, size: number, col: string) {
-  g.save(); g.font = `600 ${size}px "STIX Two Text", "Times New Roman", "WenQuanYi Micro Hei", serif`;
-  g.textBaseline = 'middle'; g.textAlign = 'left';
-  let cur = x;
-  const parts = s.split(/(\@f\{[^{}]*\}\{[^{}]*\}|\@s\{[^{}]*\}|\@k\{[^{}]*\}|[_^]\{?[^{} ]*\}?)/g).filter(Boolean);
-  for (const p of parts) {
-    let m: RegExpMatchArray | null;
-    if ((m = p.match(/^@f\{([^{}]*)\}\{([^{}]*)\}$/))) {
-      const w = Math.max(g.measureText(m[1]).width, g.measureText(m[2]).width) + 8;
-      g.fillStyle = col; g.textAlign = 'center';
-      g.fillText(m[1], cur + w / 2, y - size * .48);
-      g.strokeStyle = col; g.lineWidth = 1.4;
-      g.beginPath(); g.moveTo(cur + 2, y); g.lineTo(cur + w - 2, y); g.stroke();
-      g.fillText(m[2], cur + w / 2, y + size * .58);
-      cur += w + 4; g.textAlign = 'left';
-    } else if ((m = p.match(/^@s\{([^{}]*)\}$/))) {
-      const w = g.measureText(m[1]).width + 12;
-      g.fillStyle = col; g.fillText('√', cur, y);
-      g.strokeStyle = col; g.lineWidth = 1.2;
-      g.beginPath(); g.moveTo(cur + size * .7, y - size * .48); g.lineTo(cur + w, y - size * .48); g.stroke();
-      g.fillText(m[1], cur + size * .75, y); cur += w + 4;
-    } else if ((m = p.match(/^@k\{([^{}]*)\}$/))) {
-      g.fillStyle = pal_key(g, col); g.fillText(m[1], cur, y); cur += g.measureText(m[1]).width + 2; g.fillStyle = col;
-    } else if ((m = p.match(/^_([^{}]+)$/))) {
-      g.font = `600 ${size * .72}px serif`; g.fillText(m[1], cur, y + size * .32); cur += g.measureText(m[1]).width;
-      g.font = `600 ${size}px "STIX Two Text", "Times New Roman", serif`;
-    } else if ((m = p.match(/^\^([^{}]+)$/))) {
-      g.font = `600 ${size * .72}px serif`; g.fillText(m[1], cur, y - size * .34); cur += g.measureText(m[1]).width;
-      g.font = `600 ${size}px "STIX Two Text", "Times New Roman", serif`;
-    } else {
-      const txt = p.replace(/\{|\}/g, '');
-      g.fillText(txt, cur, y); cur += g.measureText(txt).width;
-    }
-  }
-  g.restore();
-  return cur - x;
-}
-const pal_key = (_g: Ctx, col: string) => col;

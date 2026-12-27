@@ -65,9 +65,9 @@ const Lesson: React.FC<LessonProps> = ({ theme }) => {
 
   const critItems = scene === 'wax'
     ? [{ v: 45, label: 'vₓ = vᵧ（45°）', tip: '两分速度相等' }, { v: 90, label: '只看竖直', tip: '水平分速度为零' }]
-    : [{ v: 90, label: 'θ = 90° 时间最短', tip: '船头垂直河岸' },
-       ...(rs.canGoStraight ? [{ v: Math.round(rs.straightHeadingDeg * 10) / 10, label: 'θ 使位移最短', tip: '合速度垂直河岸（偏上游）' }]
-         : [{ v: 0, label: 'v船 < v水 相切', tip: '矢量圆切线' }])];
+    : [{ v: 90, label: '$\\theta=90^\\circ$ 时间最短', tip: '船头垂直河岸' },
+       ...(rs.canGoStraight ? [{ v: Math.round(rs.straightHeadingDeg * 10) / 10, label: '$\\theta$ 使位移最短', tip: '合速度垂直河岸（偏上游）' }]
+         : [{ v: 0, label: '$v_{\\text{船}}<v_{\\text{水}}$ 相切', tip: '矢量圆切线' }])];
 
   const controls = <>
     <div className="ctrl-row">
@@ -102,17 +102,17 @@ const Lesson: React.FC<LessonProps> = ({ theme }) => {
     </div>
     <StatusBox
       html={scene === 'wax'
-        ? `$v_合 = @s{v_x^2+v_y^2} = ${ws.speed.toFixed(2)} @r{m/s}$，方向 $tanθ = @f{v_y}{v_x}$`
-        : `$t = @f{d}{v_船 cosθ} = ${rs.time.toFixed(1)} @r{s}$，漂移 $x = ${rs.drift.toFixed(1)} @r{m}$`}
+        ? `$v_{\\text{合}} = \\sqrt{v_x^2+v_y^2} = ${ws.speed.toFixed(2)}\\,\\mathrm{m/s}$，方向 $\\tan\\theta = \\frac{v_y}{v_x}$`
+        : `$t = \\frac{d}{v_{\\text{船}}\\cos\\theta} = ${rs.time.toFixed(1)}\\,\\mathrm{s}$，漂移 $x = ${rs.drift.toFixed(1)}\\,\\mathrm{m}$`}
       keyLine={scene === 'wax' ? '两分运动互不干扰、同时进行；合运动仍是匀速直线。'
         : rs.canGoStraight ? '船速大于水速：可让合速度垂直河岸，位移最短即河宽。' : '船速小于水速：合速度沿矢量圆切线时位移最短。'} />
     <FoldCard title="解题步骤 / 读数表">
       <StepsList items={['确定研究对象与参考系', '分清合速度与分速度', '画平行四边形或矢量圆', '代入结论式并核对单位']}
         current={Math.min(3, Math.floor(P.timeSec / Math.max(P.duration / 4, .01)))} />
       <ReadTable head={['量', '数值', '单位']} rows={scene === 'wax'
-        ? [['vₓ', wax.vx.toFixed(2), 'm/s'], ['vᵧ', wax.vy.toFixed(2), 'm/s'], ['v合', ws.speed.toFixed(2), 'm/s'], ['θ', ws.angleDeg.toFixed(0), '°']]
-        : [['v船', river.boatSpeed.toFixed(1), 'm/s'], ['v水', river.current.toFixed(1), 'm/s'],
-           ['t', rs.time.toFixed(1), 's'], ['漂移', rs.drift.toFixed(1), 'm']]} highlight={3} />
+        ? [['$v_x$', wax.vx.toFixed(2), '$\\mathrm{m/s}$'], ['$v_y$', wax.vy.toFixed(2), '$\\mathrm{m/s}$'], ['$v_{\\text{合}}$', ws.speed.toFixed(2), '$\\mathrm{m/s}$'], ['$\\theta$', ws.angleDeg.toFixed(0), '$^\\circ$']]
+        : [['$v_{\\text{船}}$', river.boatSpeed.toFixed(1), '$\\mathrm{m/s}$'], ['$v_{\\text{水}}$', river.current.toFixed(1), '$\\mathrm{m/s}$'],
+           ['$t$', rs.time.toFixed(1), '$\\mathrm{s}$'], ['漂移 $x$', rs.drift.toFixed(1), '$\\mathrm{m}$']]} highlight={3} />
     </FoldCard>
   </>;
 

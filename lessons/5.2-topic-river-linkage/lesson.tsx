@@ -71,10 +71,10 @@ const Lesson: React.FC<LessonProps> = ({ theme }) => {
     onStep={P.stepOnce} onReset={P.reset} onSpeed={P.setSpeed} />;
 
   const critItems = scene === 'river'
-    ? [{ v: 90, label: 'θ = 90° 时间最短', tip: '船头垂直河岸' },
-       ...(rs.canGoStraight ? [{ v: Math.round(rs.straightHeadingDeg * 10) / 10, label: 'θ 位移最短', tip: '合速度垂直河岸（偏上游）' }]
-         : [{ v: 0, label: 'v船 < v水 相切', tip: '矢量圆切线' }])]
-    : [{ v: 45, label: 'θ = 45°', tip: '沿绳/杆分量与合速度成等腰关系' }];
+    ? [{ v: 90, label: '$\\theta=90^\\circ$ 时间最短', tip: '船头垂直河岸' },
+       ...(rs.canGoStraight ? [{ v: Math.round(rs.straightHeadingDeg * 10) / 10, label: '$\\theta$ 位移最短', tip: '合速度垂直河岸（偏上游）' }]
+         : [{ v: 0, label: '$v_{\\text{船}}<v_{\\text{水}}$ 相切', tip: '矢量圆切线' }])]
+    : [{ v: 45, label: '$\\theta=45^\\circ$', tip: '沿绳/杆分量与合速度成等腰关系' }];
 
   const controls = <>
     <div className="ctrl-row">
@@ -109,10 +109,10 @@ const Lesson: React.FC<LessonProps> = ({ theme }) => {
     </div>
     <StatusBox
       html={scene === 'river'
-        ? `$v_合 = v_船 + v_水$，$t = @f{d}{v_船 cosθ} = ${rs.time.toFixed(1)} @r{s}$，最短位移 ${rs.minDistance.toFixed(1)} $@r{m}$`
+        ? `$v_{\\text{合}} = v_{\\text{船}} + v_{\\text{水}}$，$t = \\frac{d}{v_{\\text{船}}\\cos\\theta} = ${rs.time.toFixed(1)}\\,\\mathrm{s}$，最短位移 $${rs.minDistance.toFixed(1)}\\,\\mathrm{m}$`
         : scene === 'rope'
-          ? `$v_物 = @f{v_绳}{cosθ} = ${ls.actual.toFixed(2)} @r{m/s}$，$v_⊥ = v_物 sinθ$`
-          : `$v_A cosθ = v_B sinθ  ⇒  v_A = v_B tanθ = ${ls.actual.toFixed(2)} @r{m/s}$`}
+          ? `$v_{\\text{物}} = \\frac{v_{\\text{绳}}}{\\cos\\theta} = ${ls.actual.toFixed(2)}\\,\\mathrm{m/s}$，$v_{\\perp} = v_{\\text{物}}\\sin\\theta$`
+          : `$v_A\\cos\\theta = v_B\\sin\\theta \\Rightarrow v_A = v_B\\tan\\theta = ${ls.actual.toFixed(2)}\\,\\mathrm{m/s}$`}
       keyLine={scene === 'river'
         ? (rs.canGoStraight ? '能垂直到达：合速度垂直河岸时位移最短，等于河宽。' : '船速小于水速：合速度沿矢量圆切线时位移最短。')
         : '要分解的是物体的实际速度；沿绳（杆）方向的分速度两端相等。'} />
@@ -120,10 +120,10 @@ const Lesson: React.FC<LessonProps> = ({ theme }) => {
       <StepsList items={['确定合速度（实际运动方向）', '沿绳/杆与垂直方向分解', '用沿杆分量相等列式', '代入数值并核对单位']}
         current={Math.min(3, Math.floor(P.timeSec / Math.max(P.duration / 4, .01)))} />
       <ReadTable head={['量', '数值', '单位']} rows={scene === 'river'
-        ? [['v船', river.boatSpeed.toFixed(1), 'm/s'], ['v水', river.current.toFixed(1), 'm/s'],
-           ['t', rs.time.toFixed(1), 's'], ['最短位移', rs.minDistance.toFixed(1), 'm']]
-        : [['vB/绳', link.drive.toFixed(1), 'm/s'], ['θ', link.angleDeg, '°'],
-           ['沿分量', ls.along.toFixed(2), 'm/s'], ['实际速度', ls.actual.toFixed(2), 'm/s']]} highlight={3} />
+        ? [['$v_{\\text{船}}$', river.boatSpeed.toFixed(1), '$\\mathrm{m/s}$'], ['$v_{\\text{水}}$', river.current.toFixed(1), '$\\mathrm{m/s}$'],
+           ['$t$', rs.time.toFixed(1), '$\\mathrm{s}$'], ['最短位移 $x_{\\min}$', rs.minDistance.toFixed(1), '$\\mathrm{m}$']]
+        : [['$v_B/v_{\\text{绳}}$', link.drive.toFixed(1), '$\\mathrm{m/s}$'], ['$\\theta$', link.angleDeg, '$^\\circ$'],
+           ['沿分量 $v_{\\text{沿}}$', ls.along.toFixed(2), '$\\mathrm{m/s}$'], ['实际速度 $v_{\\text{物}}$', ls.actual.toFixed(2), '$\\mathrm{m/s}$']]} highlight={3} />
     </FoldCard>
   </>;
 

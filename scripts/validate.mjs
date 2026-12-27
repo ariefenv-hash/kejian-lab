@@ -123,8 +123,8 @@ for (const [f, re, m] of [
   [canvas, /boat\(/, '精细器材图画（小船/小车/滑轮/直角槽）'],
   [canvas, /LabelQueue/, '标签自动避让'],
   [bb, /export function halo/, 'halo 描边底衬'],
-  [bb, /export function formula/, 'canvas 轻量公式排版'],
-  [mt, /mathHtml/, 'DOM 轻量公式排版（分数/根号/罗马体/高亮）'],
+  [canvas, /latexHtml/, 'canvas 公式改走 KaTeX HTML 覆盖层'],
+  [mt, /katex\.renderToString/, 'LaTeX 引擎：KaTeX 官方实现'],
   [consoleUi, /LabPlayer/, '播放器（播放/单步/回到开始/倍速/刻度）'],
   [consoleUi, /DisplayChips/, '显示选项 chips'],
   [consoleUi, /PresetSeg/, '典型情景预设'],
@@ -167,8 +167,8 @@ check(/class DockLabels/.test(draw2) && /导出|引导线/.test(draw2), '停靠�
 check(/strobe: false, proj: false, vec: true, num: false, pred: false/.test(canvas2),
   '显示选项默认只开一层，五个开关仍可手动全开');
 check(/gap > 22/.test(draw2), '频闪编号按点间距自适应，密集轨迹不叠字');
-check(/tag\('v 合（对地）'/.test(canvas2) && /tag\('v 船（相对水）'/.test(canvas2) && /tag\('v 水（漂流）'/.test(canvas2),
-  '三支矢量走统一 tag 出口：单层进轻量列、全开进信息面板');
+check(/tag\('\$v_\{\\\\text\{合\}\}\$（对地）'/.test(canvas2) && /tag\('\$v_\{\\\\text\{船\}\}\$（相对水）'/.test(canvas2) && /tag\('\$v_\{\\\\text\{水\}\}\$（漂流）'/.test(canvas2),
+  '三支矢量走统一 tag 出口且以 LaTeX 书写：单层进轻量列、全开进信息面板');
 
 // 9. 3D 船不超界 + 二次稀释拥挤（回应「切换 3D 船超界」「仍然拥挤」）
 const three = read('src/components/Real3DView.tsx');
@@ -380,6 +380,52 @@ check(/\[data-stage="4"\] \.penbar-float \{ display: none/.test(css) &&
 check(/preview-blackboard\.png/.test(read('scripts/smoke.cjs')) &&
       /切到下一环节重新回到左右半屏分布/.test(read('scripts/smoke.cjs')),
   '真浏览器冒烟覆盖黑板逐条、全宽与恢复半屏');
+
+// 17. 贯彻 LaTeX：引擎、字体、语法、渲染出口全链一致
+const mtSrc = read('src/blackboard/mathText.ts');
+check(!!pkg.dependencies?.katex, 'package.json 声明 katex 官方实现');
+check(/katex\.renderToString/.test(mtSrc) && /strict: 'ignore'/.test(mtSrc) &&
+      /\$([^$]*)\$/.test(mt.replace(/\\\$/g, '')), 'mathText 由 KaTeX 渲染 $...$ 行内公式');
+check(exists('src/components/MathText.tsx') && /mathHtml/.test(read('src/components/MathText.tsx')),
+  '统一 MathText 文本出口');
+const textFiles = ['src/components/LessonFrame.tsx','src/components/BlackboardSummary.tsx',
+  'src/components/DrillPanel.tsx','src/components/RevealFlow.tsx','src/components/LabConsole.tsx'];
+check(textFiles.every(f => /MathText|mathHtml|latexHtml/.test(read(f))),
+  '讲解/黑板/练习/层次/控制台全部走 LaTeX 出口');
+check(/latexHtml/.test(read('src/components/LabCanvas.tsx')) && /data-canvas-math/.test(read('src/components/LabCanvas.tsx')) &&
+      !/formula\(g,/.test(read('src/components/LabCanvas.tsx')) && !/export function formula/.test(read('src/blackboard/draw.ts')),
+  'canvas 公式改走 KaTeX 覆盖层，自绘 formula() 已拆除');
+check(exists('src/blackboard/katex-inline.css') && !/url\((?!data:)/.test(read('src/blackboard/katex-inline.css')) &&
+      /@import "\.\/blackboard\/katex-inline\.css"/.test(css),
+  '20 个 woff2 字体以 data: 内联并引入，单文件版零外链');
+const allText = ['lessons/5.2-motion-composition/content.ts','lessons/5.2-topic-river-linkage/content.ts',
+  ...textFiles].map(read).join('\n');
+check(!/@[fsokr]\{/.test(allText) && /\\\\text\{/.test(allText) && /\\\\cos|\\\\sqrt|\\\\frac/.test(allText),
+  '内容层标准 LaTeX（\\text / \\cos 等且反斜杠已转义），自编微型标记清零');
+check(/verify:latex/.test(read('package.json')) && /verify:katex-css/.test(read('package.json')) &&
+      exists('scripts/verify-latex.mjs'), 'KaTeX 片段与字体漂移校验接进 npm run verify');
+check(/贯彻 LaTeX|KaTeX 全量渲染/.test(read('scripts/smoke.cjs')) && /verify-scenes|矩阵/.test(read('scripts/verify-scenes.cjs')),
+  '真浏览器冒烟覆盖 KaTeX 渲染、零错误、零外部字体请求');
+
+// 18. 所有地方尽可能 LaTeX：canvas 文字出口、DOM 数字、降级层
+check(exists('src/blackboard/latexText.ts') && /export function latexText/.test(read('src/blackboard/latexText.ts')),
+  'canvas 侧 LaTeX→Unicode 降级函数存在');
+check(/import \{ latexText \} from '\.\/latexText'/.test(read('src/blackboard/draw.ts')) &&
+      (read('src/blackboard/draw.ts').match(/latexText\(/g) || []).length >= 5,
+  'halo / 标签队列 / 停靠列 / 信息面板全部过 LaTeX 降级');
+check(/\\\\text\{/.test(read('src/components/LabCanvas.tsx')) &&
+      /\\\\mathrm\{/.test(read('src/components/LabCanvas.tsx')) &&
+      !/tag\('vₓ|tag\('vᵧ|tag\('v 合/.test(read('src/components/LabCanvas.tsx')),
+  'canvas 标注源串统一 LaTeX，无裸记号残留');
+check(/MathText text=\{`\$t=/.test(read('src/components/LabConsole.tsx')) &&
+      /\\times/.test(read('src/components/LabConsole.tsx')),
+  '播放器时间与倍速按钮也走 LaTeX');
+check(/\\mathrm\{\$\{n\.unit\}\}/.test(read('src/components/DrillPanel.tsx')) &&
+      /\$v_x\$|\$v_\{\\text\{船\}\}\$/.test(read('lessons/5.2-motion-composition/lesson.tsx')),
+  '数值题单位与读数表量名/单位 LaTeX 化');
+check(/canvas 降级单测/.test(read('scripts/verify-latex.mjs')) &&
+      /LabCanvas\.tsx/.test(read('scripts/verify-latex.mjs')),
+  '片段校验覆盖 canvas 源串与降级单测');
 
 console.log(`通过 ${oks.length} 项` + (errs.length ? `，失败 ${errs.length} 项` : ''));
 for (const e of errs) console.log('  ✗ ' + e);

@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { M3Button } from './Controls';
 import { FoldCard } from './LabConsole';
+import { MathText } from './MathText';
 import type { QuizItem } from '../lessonTypes';
 import type { M3ThemeTokens } from '../drop-in/aosp/dynamicColor';
 
@@ -8,8 +9,8 @@ interface NumQ { q: string; answer: number; unit: string; tol?: number; why: str
 
 /** 数值小题：容差判定 + 回车提交（自编，不依赖原生 range）。 */
 const NUM_QUESTIONS: NumQ[] = [
-  { q: '河宽 200 m，船在静水中 5 m/s，船头正对对岸，求最短渡河时间。', answer: 40, unit: 's', tol: .01, why: 't = d / v船 = 200 / 5 = 40 s，与水流速度无关。' },
-  { q: '绳端以 4 m/s 收绳，绳与水平面夹角 60°，求船的实际速度。', answer: 8, unit: 'm/s', tol: .01, why: 'v物 = v绳 / cos60° = 4 / 0.5 = 8 m/s。' },
+  { q: '河宽 200 m，船在静水中 5 m/s，船头正对对岸，求最短渡河时间。', answer: 40, unit: 's', tol: .01, why: '$t_{\\min}=d/v_{\\text{船}}=200/5=40\\,\\mathrm{s}$，与水流速度无关。' },
+  { q: '绳端以 4 m/s 收绳，绳与水平面夹角 60°，求船的实际速度。', answer: 8, unit: 'm/s', tol: .01, why: '$v_{\\text{物}}=v_{\\text{绳}}/\\cos 60^{\\circ}=4/0.5=8\\,\\mathrm{m/s}$。' },
 ];
 
 const HINT_STEPS = [
@@ -121,7 +122,7 @@ export const DrillPanel: React.FC<{
       {/* 三段式：① 读题 ② 作答 ③ 反馈/解析 */}
       <div className={`quiz-item drill-card${answered ? ' done' : ''}`} data-quiz={i}>
         <div className="quiz-step">第 {pos + 1} / {queue.length} 层 · {answered ? '③ 反馈与解析' : '① 读题并作答'}</div>
-        <div className="quiz-q"><span className="quiz-lv">{q.level}</span>{q.q}</div>
+        <div className="quiz-q"><span className="quiz-lv">{q.level}</span><MathText text={q.q} /></div>
         {hint > 0 && <div className="drill-hints" data-drill-hints>
           {HINT_STEPS.slice(0, hint).map((h, n) => <p key={n}><b>第 {n + 1} 步</b> {h}</p>)}
         </div>}
@@ -130,13 +131,13 @@ export const DrillPanel: React.FC<{
             <M3Button key={j} act={`quiz-${i}-${j}`} theme={theme}
               variant={answers[i] === j ? (j === q.answer ? 'filled' : 'outlined') : 'tonal'}
               onClick={() => choose(j)}>
-              {String.fromCharCode(65 + j)}. {o}
+              {String.fromCharCode(65 + j)}. <MathText text={o} />
             </M3Button>
           ))}
         </div>
         {(answered || showSol) && (
           <p className={`quiz-why${answers[i] === q.answer ? ' right' : ' wrong'}`} data-quiz-result={i}>
-            {!answered ? '解析 · ' : answers[i] === q.answer ? '答对了 · ' : '再想想 · '}{q.why}
+            {!answered ? '解析 · ' : answers[i] === q.answer ? '答对了 · ' : '再想想 · '}<MathText text={q.why} />
           </p>
         )}
         {justRight && <p className="quiz-next-hint">答对了，点「继续 · 播放下一题」，或按 → 键。</p>}
@@ -152,19 +153,19 @@ export const DrillPanel: React.FC<{
       <FoldCard title="数值填空（带容差判定 · 附加关）">
         {NUM_QUESTIONS.map((n, k) => (
           <div key={k} className="numq" data-numq={k}>
-            <p>{n.q}</p>
+            <p><MathText text={n.q} /></p>
             <div className="numq-row">
               <input className="numq-in" type="text" inputMode="decimal" placeholder="填数值" value={numAnswers[k] ?? ''}
                 disabled={numDone[k]} onChange={e => setNumAnswers(a => ({ ...a, [k]: e.target.value }))}
                 onKeyDown={e => { if (e.key === 'Enter') (e.target as HTMLInputElement).form?.requestSubmit?.(); }} />
-              <span>{n.unit}</span>
+              <span><MathText text={`$\\mathrm{${n.unit}}$`} /></span>
               <M3Button act={`numq-${k}-ok`} theme={theme} variant="filled" onClick={() => {
                 const v = parseFloat((numAnswers[k] || '').replace('−', '-'));
                 if (Number.isFinite(v)) setNumDone(d => ({ ...d, [k]: true }));
               }}>提交</M3Button>
             </div>
             {numDone[k] && <p className="numq-fb" data-numq-result={k}>
-              {Math.abs(parseFloat(numAnswers[k]) - n.answer) <= Math.abs(n.answer) * (n.tol ?? .02) + 1e-9 ? '正确。' : '不对。'}{n.why}
+              {Math.abs(parseFloat(numAnswers[k]) - n.answer) <= Math.abs(n.answer) * (n.tol ?? .02) + 1e-9 ? '正确。' : '不对。'}<MathText text={n.why} />
             </p>}
           </div>
         ))}

@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@import "./blackboard/katex-inline.css";
 
 /* 本站样式层：全部颜色取实验田 --m3-* 变量，不写死色板 */
 :root {
@@ -211,19 +212,7 @@ button { cursor: pointer; }
   .ctrl-sliders { grid-template-columns: 1fr; }
 }
 
-/* ═══════════ 黑板 / 板书增强 ═══════════ */
-.mm { font-family: "STIX Two Text", "Times New Roman", "Songti SC", serif; font-style: italic; white-space: nowrap; }
-.mm i { font-style: italic; }
-.mm-frac { display: inline-flex; flex-direction: column; vertical-align: middle; text-align: center; margin: 0 .12em; font-size: .92em; line-height: 1.2; }
-.mm-n, .mm-d { display: block; padding: 0 .16em; }
-.mm-n { border-bottom: 1px solid currentColor; }
-.mm-sqrt { white-space: nowrap; }
-.mm-rad { border-top: 1px solid currentColor; padding: 0 .12em; }
-.mm-over { border-top: 1px solid currentColor; }
-.mm-key { color: var(--m3-error, #e03131); font-weight: 700; }
-.mm-roman { font-style: normal; }
-.mm-grp { font-style: normal; }
-.mm sub, .mm sup { font-size: .7em; }
+/* 旧自编微型公式排版已由 KaTeX 取代，相关样式全部移除（贯彻 LaTeX） */
 
 /* 画笔层 */
 .ink-wrap { position: relative; border-radius: var(--r-md); }
@@ -565,3 +554,21 @@ details[open] .fold-chevron { transform: rotate(180deg); }
   .bb-board { padding: 14px; min-height: 400px; }
   .bb-item { font-size: 13px; gap: 8px; }
 }
+
+
+/* ═══════════ 贯彻 LaTeX ═══════════ */
+/* KaTeX 输出继承主题色；中文下标由 	ext{} 走中文字体回退 */
+.latex-inline { display: inline-block; vertical-align: baseline; }
+.latex-inline .katex { color: currentColor; font-size: 1.02em;
+  font-family: KaTeX_Main, "WenQuanYi Micro Hei", "Times New Roman", serif; }
+.latex-inline .katex .mord.text, .latex-inline .katex .mathrm, .latex-inline .katex .mtext {
+  font-family: "WenQuanYi Micro Hei", KaTeX_Main, serif; }
+.latex-error { color: var(--m3-error, #b3261e); }
+/* canvas 信息条公式：HTML 覆盖层，位置对应原 formula() 的基线 */
+.lab-canvas-wrap { position: relative; }
+.canvas-math { position: absolute; left: 30px; transform: translateY(-50%);
+  pointer-events: none; z-index: 3; font-size: 15px; line-height: 1.1;
+  color: var(--m3-on-surface); white-space: nowrap; }
+.canvas-math .katex { font-size: 15px; }
+.jx-p .latex-inline, .jx-note .latex-inline, .jx-list .latex-inline,
+.bb-text .latex-inline, .quiz-q .latex-inline, .quiz-why .latex-inline { vertical-align: -.08em; }

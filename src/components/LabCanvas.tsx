@@ -1,11 +1,12 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useMemo, useRef } from 'react';
 import type { M3ThemeTokens } from '../drop-in/aosp/dynamicColor';
 import { riverState, ropeState, rodState, waxState, type LinkParams, type RiverParams, type WaxParams } from '../physics';
 import {
-  angleArc, arrow, axes, boat, cart, DockLabels, DockPanel, formula, halo, infoBand, LabelQueue,
+  angleArc, arrow, axes, boat, cart, DockLabels, DockPanel, halo, infoBand, LabelQueue,
   makeBand, noteBand, para, palette, pulley, rodRig, strobe, vectorCircle, type Ctx, type PanelRow,
 } from '../blackboard/draw';
 import { enterProgress, MOTION } from '../blackboard/motion';
+import { latexHtml } from '../blackboard/mathText';
 import { headingDeg, orient2D, SCENE_IDS, SCENE_SPECS } from '../sceneContract';
 
 /** 2D 示意场景：蜡块 / 渡河 / 绳关联 / 杆关联。 */
@@ -127,26 +128,24 @@ export const LabCanvas: React.FC<Props> = ({ scene, wax, river, link, theme, dis
           A(tubeX, Y(s.y), tubeX, ey, pal.cyan);
           A(tubeX, Y(s.y), ex, ey, pal.green, undefined, { w: 3.6 });
           para(g, tubeX, Y(s.y), [ex - tubeX, 0], [0, ey - Y(s.y)], pal.faint);
-          tag('vₓ 水平分速度', ex, Y(s.y), pal.blue);
-          tag('vᵧ 竖直分速度', tubeX, ey, pal.cyan);
-          tag('v 合速度', ex, ey, pal.green);
+          tag('$v_x$ 水平分速度', ex, Y(s.y), pal.blue);
+          tag('$v_y$ 竖直分速度', tubeX, ey, pal.cyan);
+          tag('$v_{\\text{合}}$ 速度', ex, ey, pal.green);
         }
         g.fillStyle = pal.red; g.strokeStyle = pal.surface; g.lineWidth = 2;
         g.beginPath(); g.arc(tubeX, Y(s.y), 8, 0, Math.PI * 2); g.fill(); g.stroke();
         q.push('蜡块', tubeX + 12, Y(s.y) - 12, pal.fg, [1, -1], 12);
         if (D.num) {
-          formula(g, 'v合 = @s{vₓ²+vᵧ²} = ' + s.speed.toFixed(2) + ' m/s', pad, 19, 16, pal.fg);
-          formula(g, 'tanθ = @f{vᵧ}{vₓ}  ⇒  θ = ' + s.angleDeg.toFixed(0) + '°', pad, 42, 16, pal.fg);
         } else {
-          halo(g, `合速度 ${s.speed.toFixed(2)} m/s · 夹角 ${s.angleDeg.toFixed(0)}°`, pad, 19, 13, pal.fg, 'left', pal.plate);
-          halo(g, `t = ${s.now.toFixed(2)} s / ${s.totalTime.toFixed(2)} s`, pad, 42, 12.5, pal.muted, 'left', pal.plate);
+          halo(g, `$\\text{合速度 } v_{\\text{合}}=${s.speed.toFixed(2)}\\,\\mathrm{m/s}\\quad\\theta=${s.angleDeg.toFixed(0)}^\\circ$`, pad, 19, 13, pal.fg, 'left', pal.plate);
+          halo(g, `$t=${s.now.toFixed(2)}\\,\\mathrm{s} / ${s.totalTime.toFixed(2)}\\,\\mathrm{s}$`, pad, 42, 12.5, pal.muted, 'left', pal.plate);
         }
         if (full) {
-          panel.add('读数', '水平分速度 vₓ', `${wax.vx.toFixed(2)} m/s`);
-          panel.add('读数', '竖直分速度 vᵧ', `${wax.vy.toFixed(2)} m/s`);
-          panel.add('读数', '合速度', `${s.speed.toFixed(2)} m/s`);
-          panel.add('读数', '合速度夹角', `${s.angleDeg.toFixed(0)}°`);
-          panel.add('读数', '运动时间', `${s.totalTime.toFixed(2)} s`);
+          panel.add('读数', '水平分速度 $v_x$', `$${wax.vx.toFixed(2)}\\,\\mathrm{m/s}$`);
+          panel.add('读数', '竖直分速度 $v_y$', `$${wax.vy.toFixed(2)}\\,\\mathrm{m/s}$`);
+          panel.add('读数', '合速度 $v_{\\text{合}}$', `$${s.speed.toFixed(2)}\\,\\mathrm{m/s}$`);
+          panel.add('读数', '合速度夹角 $\\theta$', `$${s.angleDeg.toFixed(0)}^\\circ$`);
+          panel.add('读数', '运动时间 $t$', `$${s.totalTime.toFixed(2)}\\,\\mathrm{s}$`);
           panel.add('判据', '两个分运动', '等时 · 独立', pal.cyan);
           const vm = Math.max(s.speed, 1);
           panel.mini = { a: [wax.vx / vm, 0], b: [0, wax.vy / vm], c: [wax.vx / vm, wax.vy / vm] };
@@ -207,12 +206,12 @@ export const LabCanvas: React.FC<Props> = ({ scene, wax, river, link, theme, dis
           A(bx, by, ex, ey, pal.green, undefined, { w: 3.6 });
           A(bx, by, e2x, e2y, pal.blue, undefined, { dash: [7, 5] });
           A(bx, by, e3x, by, pal.cyan);
-          tag('v 合（对地）', ex, ey, pal.green, `${Math.hypot(s.vx, s.vy).toFixed(2)} m/s`);
-          tag('v 船（相对水）', e2x, e2y, pal.blue, `${river.boatSpeed.toFixed(1)} m/s`);
-          tag('v 水（漂流）', e3x, by, pal.cyan, `${river.current.toFixed(1)} m/s`);
+          tag('$v_{\\text{合}}$（对地）', ex, ey, pal.green, `$${Math.hypot(s.vx, s.vy).toFixed(2)}\\,\\mathrm{m/s}$`);
+          tag('$v_{\\text{船}}$（相对水）', e2x, e2y, pal.blue, `$${river.boatSpeed.toFixed(1)}\\,\\mathrm{m/s}$`);
+          tag('$v_{\\text{水}}$（漂流）', e3x, by, pal.cyan, `$${river.current.toFixed(1)}\\,\\mathrm{m/s}$`);
           if (Math.abs(river.headingDeg) > 1) {
             angleArc(g, bx, by, Math.PI / 2, Math.PI / 2 + headingDeg(s, 'river') * Math.PI / 180, 36, pal.purple);
-            tag('船头偏角 θ', bx + 30, by - 36, pal.purple, `${Math.abs(headingDeg(s, 'river')).toFixed(1)}°`, '读数');
+            tag('船头偏角 $\\theta$', bx + 30, by - 36, pal.purple, `$${Math.abs(headingDeg(s, 'river')).toFixed(1)}^\\circ$`, '读数');
           }
         }
         // 矢量圆 + 切线：放在主体右上空白，避开船与停靠列
@@ -220,26 +219,24 @@ export const LabCanvas: React.FC<Props> = ({ scene, wax, river, link, theme, dis
           const r = Math.min(44, (bottom - top) * .24);
           const cx = Math.min(pad + r + 30, band.dockLeft - r - 20), cy = top + r + 26;
           vectorCircle(g, cx, cy, r, pal, { tangent: true });
-          tag('相切判据', cx, cy - r, pal.cyan, 'v船⊥v合', '判据');
+          tag('相切判据', cx, cy - r, pal.cyan, '$v_{\\text{船}}\\perp v_{\\text{合}}$', '判据');
         }
         if (D.num) {
-          formula(g, 't = @f{d}{v船·cosθ} = ' + s.time.toFixed(1) + ' s', pad, 19, 16, pal.fg);
-          formula(g, 'x = v合·t = ' + s.drift.toFixed(1) + ' m', pad, 42, 16, pal.fg);
-          if (full) halo(g, `河宽 ${river.width} m · 最短时间 ${s.minTime.toFixed(1)} s · 最短位移 ${s.minDistance.toFixed(1)} m`,
+          if (full) halo(g, `$\\text{河宽 } d=${river.width}\\,\\mathrm{m}\\quad t_{\\min}=${s.minTime.toFixed(1)}\\,\\mathrm{s}\\quad x_{\\min}=${s.minDistance.toFixed(1)}\\,\\mathrm{m}$`,
             pad, 64, 11.5, pal.muted, 'left', pal.plate);
         } else {
-          halo(g, `渡河 ${s.time.toFixed(1)} s · 漂移 ${s.drift.toFixed(1)} m · 最短位移 ${s.minDistance.toFixed(1)} m`,
-            pad, full ? 30 : 30, 12.5, pal.fg, 'left', pal.plate);
+          halo(g, `$\\text{渡河 } t=${s.time.toFixed(1)}\\,\\mathrm{s}\\quad x=${s.drift.toFixed(1)}\\,\\mathrm{m}\\quad x_{\\min}=${s.minDistance.toFixed(1)}\\,\\mathrm{m}$`,
+            pad, band.top - 12, 12.5, pal.fg, 'left', pal.plate);
         }
         if (full) {
-          panel.add('读数', '河宽 d', `${river.width} m`);
-          panel.add('读数', '渡河时间 t', `${s.time.toFixed(1)} s`);
-          panel.add('读数', '下游漂移 x', `${s.drift.toFixed(1)} m`);
-          panel.add('读数', '最短时间', `${s.minTime.toFixed(1)} s`);
-          panel.add('读数', '最短位移', `${s.minDistance.toFixed(1)} m`);
-          panel.add('读数', '当前时刻', `${s.now.toFixed(2)} s`);
+          panel.add('读数', '河宽 $d$', `$${river.width}\\,\\mathrm{m}$`);
+          panel.add('读数', '渡河时间 $t$', `$${s.time.toFixed(1)}\\,\\mathrm{s}$`);
+          panel.add('读数', '下游漂移 $x$', `$${s.drift.toFixed(1)}\\,\\mathrm{m}$`);
+          panel.add('读数', '最短时间 $t_{\\min}$', `$${s.minTime.toFixed(1)}\\,\\mathrm{s}$`);
+          panel.add('读数', '最短位移 $x_{\\min}$', `$${s.minDistance.toFixed(1)}\\,\\mathrm{m}$`);
+          panel.add('读数', '当前时刻 $t$', `$${s.now.toFixed(2)}\\,\\mathrm{s}$`);
           panel.add('判据', s.canGoStraight ? '船快于水' : '船慢于水', s.canGoStraight ? '可垂直到岸' : '沿切线取最短', pal.cyan);
-          if (xCompress > 1.02) panel.add('判据', '横向压缩显示', `${xCompress.toFixed(1)} : 1`, pal.muted);
+          if (xCompress > 1.02) panel.add('判据', '横向压缩显示', `$${xCompress.toFixed(1)}:1$`, pal.muted);
           const vmax = Math.max(Math.hypot(s.vx, s.vy), river.boatSpeed, river.current, 1);
           panel.mini = { a: [s.bx / vmax, 0], b: [river.current / vmax, 0], c: [s.vx / vmax, s.vy / vmax] };
         }
@@ -278,11 +275,10 @@ export const LabCanvas: React.FC<Props> = ({ scene, wax, river, link, theme, dis
             A(ox, oy, ox - s.along * k * s.cos, ey, pal.blue);
             A(ox, oy, ox - s.perp * k * s.sin, oy + s.perp * k * s.cos, pal.cyan, undefined, { dash: [6, 4] });
             para(g, ox, oy, [-s.along * k * s.cos, -s.along * k * s.sin], [-s.perp * k * s.sin, s.perp * k * s.cos], pal.faint);
-            tag('v 物（实际）', ex, oy, pal.green);
-            tag('v 沿 ＝ v 绳', ox - s.along * k * s.cos, ey, pal.blue);
-            tag('v ⊥（转动）', ox - s.perp * k * s.sin, oy + s.perp * k * s.cos, pal.cyan);
+            tag('$v_{\\text{物}}$（实际）', ex, oy, pal.green);
+            tag('$v_{\\text{沿}}=v_{\\text{绳}}$', ox - s.along * k * s.cos, ey, pal.blue);
+            tag('$v_{\\perp}$（转动）', ox - s.perp * k * s.sin, oy + s.perp * k * s.cos, pal.cyan);
           }
-          if (D.num) formula(g, 'v物 = @f{v绳}{cosθ} = ' + s.actual.toFixed(2) + ' m/s', pad, 42, 15, pal.fg);
           if (critical) angleArc(g, ox, oy, 0, Math.PI / 4, 70, pal.gold);
         } else {
           const ax = ox, ay = oy - L * s.cos;
@@ -300,19 +296,18 @@ export const LabCanvas: React.FC<Props> = ({ scene, wax, river, link, theme, dis
             A(bx, by, e2x, by, pal.blue);
             A(ax, ay, ax + s.along * k * s.sin, ay + s.along * k * s.cos, pal.cyan, undefined, { dash: [6, 4] });
             A(bx, by, bx - s.along * k * s.sin, by - s.along * k * s.cos, pal.cyan, undefined, { dash: [6, 4] });
-            tag('vA', ax, e1y, pal.green);
-            tag('vB', e2x, by, pal.blue);
+            tag('$v_A$', ax, e1y, pal.green);
+            tag('$v_B$', e2x, by, pal.blue);
             tag('沿杆分量相等', ax + s.along * k * s.sin, ay + s.along * k * s.cos, pal.cyan);
           }
-          if (D.num) formula(g, 'vA = vB·tanθ = ' + s.actual.toFixed(2) + ' m/s', pad, 42, 15, pal.fg);
           if (critical) angleArc(g, bx, by, Math.PI, Math.PI - Math.PI / 4, 74, pal.gold);
         }
         if (full) {
-          panel.add('读数', isRope ? '绳端速度' : 'B 球速度', `${lp.drive.toFixed(1)} m/s`);
-          panel.add('读数', '夹角 θ', `${lp.angleDeg}°`);
-          panel.add('读数', '沿分量', `${s.along.toFixed(2)} m/s`);
-          panel.add('读数', '实际速度', `${s.actual.toFixed(2)} m/s`);
-          panel.add('判据', isRope ? '沿绳分速度相等' : '沿杆分速度相等', 'v沿 = v绳 / vA·cosθ = vB·sinθ', pal.cyan);
+          panel.add('读数', isRope ? '绳端速度 $v_{\\text{绳}}$' : 'B 球速度 $v_B$', `$${lp.drive.toFixed(1)}\\,\\mathrm{m/s}$`);
+          panel.add('读数', '夹角 $\\theta$', `$${lp.angleDeg}^\\circ$`);
+          panel.add('读数', '沿分量 $v_{\\text{沿}}$', `$${s.along.toFixed(2)}\\,\\mathrm{m/s}$`);
+          panel.add('读数', '实际速度 $v_{\\text{物}}$', `$${s.actual.toFixed(2)}\\,\\mathrm{m/s}$`);
+          panel.add('判据', isRope ? '沿绳分速度相等' : '沿杆分速度相等', '$v_{\\text{沿}}=v_{\\text{绳}}\\quad v_A\\cos\\theta=v_B\\sin\\theta$', pal.cyan);
           const vm = Math.max(s.actual, lp.drive, 1);
           panel.mini = isRope
             ? { a: [s.along / vm * s.cos, 0], b: [0, s.along / vm * s.sin], c: [s.along / vm * s.cos, s.along / vm * s.sin] }
@@ -378,5 +373,32 @@ export const LabCanvas: React.FC<Props> = ({ scene, wax, river, link, theme, dis
     return () => cancelAnimationFrame(raf);
   }, []);
 
-  return <canvas ref={ref} className="lab-canvas" data-scene={scene} data-density={String(Object.values(display ?? DEFAULT_DISPLAY).filter(Boolean).length)} aria-label="运动合成分解黑板演示画布" />;
+  /**
+   * 画布信息条的公式改走 LaTeX：canvas 不画字，由同位置的 HTML 覆盖层用 KaTeX 排版。
+   * 这是「实现绕道、视觉一致」——沿用原 formula() 的 x=30 基线，合并到信息条首行。
+   */
+  const mathLines = useMemo(() => {
+    const D = display ?? DEFAULT_DISPLAY;
+    const y = 16; // 信息条首行；摘要条在 band.top-12，互不重叠
+    const lines: { tex: string; y: number }[] = [];
+    if (scene === 'wax') {
+      const s = waxState(wax);
+      lines.push({ y, tex: `v_{\\text{合}}=\\sqrt{v_x^2+v_y^2}=${s.speed.toFixed(2)}\\,\\mathrm{m/s}\\quad\\tan\\theta=\\frac{v_y}{v_x}\\Rightarrow\\theta=${s.angleDeg.toFixed(0)}^{\\circ}` });
+    } else if (scene === 'river') {
+      const s = riverState(river);
+      lines.push({ y, tex: `t=\\frac{d}{v_{\\text{船}}\\cos\\theta}=${s.time.toFixed(1)}\\,\\mathrm{s}\\quad x=v_{\\text{合}}\\,t=${s.drift.toFixed(1)}\\,\\mathrm{m}` });
+    } else if (D.num) {
+      const s = scene === 'rope' ? ropeState(link ?? { drive: 4, angleDeg: 45, t: 0 }) : rodState(link ?? { drive: 4, angleDeg: 45, t: 0 });
+      lines.push({ y, tex: scene === 'rope'
+        ? `v_{\\text{物}}=\\frac{v_{\\text{绳}}}{\\cos\\theta}=${s.actual.toFixed(2)}\\,\\mathrm{m/s}`
+        : `v_A=v_B\\tan\\theta=${s.actual.toFixed(2)}\\,\\mathrm{m/s}` });
+    }
+    return lines;
+  }, [scene, wax, river, link, display]);
+
+  return <div className="lab-canvas-wrap" data-canvas-math={mathLines.length}>
+    <canvas ref={ref} className="lab-canvas" data-scene={scene} data-density={String(Object.values(display ?? DEFAULT_DISPLAY).filter(Boolean).length)} aria-label="运动合成分解黑板演示画布" />
+    {mathLines.map((l, i) => <div key={i} className="canvas-math" data-canvas-math-line={i}
+      style={{ top: l.y }} dangerouslySetInnerHTML={{ __html: latexHtml(l.tex) }} />)}
+  </div>;
 };

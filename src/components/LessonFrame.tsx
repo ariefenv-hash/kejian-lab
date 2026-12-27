@@ -5,6 +5,7 @@ import { M3Button } from './Controls';
 import { InkLayer } from './InkLayer';
 import { RevealFlow, type RevealLayer } from './RevealFlow';
 import { BlackboardSummary } from './BlackboardSummary';
+import { MathText } from './MathText';
 import { LabIcon } from './LabIcons';
 
 export const FLOW = ['目标·导入', '新知讲授', '探究演示', '例题精讲', '课堂小结', '课堂练习'] as const;
@@ -49,38 +50,38 @@ export const LessonFrame: React.FC<Props> = ({
     switch (stage) {
       case 0: return [
         { key: 'goals', title: '学习目标', kind: '分条', content:
-          <ul className="jx-list">{c.goals.map((g, i) => <li key={i}>{g}</li>)}</ul> },
-        { key: 'prior', title: '温故知新', content: <p className="jx-p">{c.prior.join(' · ')}</p> },
-        { key: 'intro', title: '情境引入', content: <p className="jx-p">{c.intro.text}</p> },
+          <ul className="jx-list">{c.goals.map((g, i) => <li key={i}><MathText text={g} /></li>)}</ul> },
+        { key: 'prior', title: '温故知新', content: <p className="jx-p"><MathText text={c.prior.join(' · ')} /></p> },
+        { key: 'intro', title: '情境引入', content: <p className="jx-p"><MathText text={c.intro.text} /></p> },
         { key: 'predict', title: '先想一想', kind: '预测', content:
-          <div className="jx-callout"><b>先想一想：</b>{c.intro.predict}
-            <div className="jx-opts">{c.intro.opts.map((o, i) => <span key={i} className="jx-opt">{String.fromCharCode(65 + i)}. {o}</span>)}</div>
+          <div className="jx-callout"><b>先想一想：</b><MathText text={c.intro.predict} />
+            <div className="jx-opts">{c.intro.opts.map((o, i) => <span key={i} className="jx-opt">{String.fromCharCode(65 + i)}. <MathText text={o} /></span>)}</div>
           </div> },
-        { key: 'reveal', title: '揭晓', content: <p className="jx-reveal">揭晓：{c.intro.reveal}</p> },
+        { key: 'reveal', title: '揭晓', content: <p className="jx-reveal">揭晓：<MathText text={c.intro.reveal} /></p> },
       ];
       case 1: return c.teach.map((t, i) => ({
         key: `teach-${i}`, title: t.h, kind: '新知',
-        content: <><p className="jx-p">{t.t}</p>{t.n && <p className="jx-note">{t.n}</p>}</>,
+        content: <><p className="jx-p"><MathText text={t.t} /></p>{t.n && <p className="jx-note"><MathText text={t.n} /></p>}</>,
       }));
       case 2: return [
         { key: 'how', title: '怎么探究', content:
           <p className="jx-p">拖动实验田滑块改变量，看合速度箭头与轨迹怎么变。示意模式看矢量关系，实物模式看虚拟装置。</p> },
         { key: 'vars', title: '可调变量', kind: '分条', content:
-          <ul className="jx-list">{c.explore.vars.map(v => <li key={v.key}>{v.label}：{v.min}–{v.max} {v.unit}</li>)}</ul> },
+          <ul className="jx-list">{c.explore.vars.map(v => <li key={v.key}><MathText text={`${v.label}：${v.min}–${v.max} ${v.unit}`} /></li>)}</ul> },
         { key: 'control', title: '控制变量', content:
-          <div className="jx-callout"><b>控制变量：</b>{c.explore.note}</div> },
+          <div className="jx-callout"><b>控制变量：</b><MathText text={c.explore.note} /></div> },
       ];
       case 3: return c.examples.flatMap((e, i) => [
-        { key: `ex-${i}-stem`, title: `例 ${i + 1} · 题干`, kind: '题目', content: <p className="jx-p">{e.stem}</p> },
+        { key: `ex-${i}-stem`, title: `例 ${i + 1} · 题干`, kind: '题目', content: <p className="jx-p"><MathText text={e.stem} /></p> },
         { key: `ex-${i}-steps`, title: `例 ${i + 1} · 分步解析`, kind: '分条', content:
-          <ol className="jx-list">{e.steps.map((t, j) => <li key={j}>{t}</li>)}</ol> },
-        { key: `ex-${i}-ans`, title: `例 ${i + 1} · 答案与结论`, content: <p className="jx-note">答：{e.ans}</p> },
+          <ol className="jx-list">{e.steps.map((t, j) => <li key={j}><MathText text={t} /></li>)}</ol> },
+        { key: `ex-${i}-ans`, title: `例 ${i + 1} · 答案与结论`, content: <p className="jx-note">答：<MathText text={e.ans} /></p> },
       ]);
       case 4: return [
         { key: 'sum', title: '课堂小结', kind: '分条', content:
-          <ul className="jx-list">{c.sum.map((t, i) => <li key={i}>{t}</li>)}</ul> },
+          <ul className="jx-list">{c.sum.map((t, i) => <li key={i}><MathText text={t} /></li>)}</ul> },
         { key: 'warn', title: '易错警示', kind: '分条', content:
-          <ul className="jx-list">{c.warn.map((t, i) => <li key={i}>{t}</li>)}</ul> },
+          <ul className="jx-list">{c.warn.map((t, i) => <li key={i}><MathText text={t} /></li>)}</ul> },
       ];
       default: return [
         { key: 'drill', title: '课堂练习 · 逐题递进', kind: '题目', content: quizPanel ?? <h3>课堂练习</h3> },

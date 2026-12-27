@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { LabIcon } from './LabIcons';
+import { MathText } from './MathText';
 
 /**
  * 课堂小结 · 仿真黑板（扁平主题版）
@@ -51,7 +52,7 @@ export const BlackboardSummary: React.FC<{
             data-bb-item={i} data-bb-group={it.group}>
             {(i === 0 || items[i - 1].group !== it.group) && <div className="bb-group">{it.group}</div>}
             <span className="bb-no">{String(i + 1).padStart(2, '0')}</span>
-            <span className="bb-text">{it.text}</span>
+            <span className="bb-text"><MathText text={it.text} /></span>
           </div>
         ))}
         <div className="bb-blank" data-bb-blank>

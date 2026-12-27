@@ -12,11 +12,14 @@
     "preview": "vite preview --port 8765",
     "lint": "tsc --noEmit",
     "verify:dropin": "node src/drop-in/verify.mjs",
-    "verify": "node scripts/validate.mjs && npm run verify:dropin && npm run lint",
+    "verify": "node scripts/validate.mjs && npm run verify:latex && npm run verify:katex-css && npm run verify:dropin && npm run lint",
     "smoke": "node scripts/smoke.cjs",
-    "verify:scenes": "node scripts/verify-scenes.cjs"
+    "verify:scenes": "node scripts/verify-scenes.cjs",
+    "verify:latex": "node scripts/verify-latex.mjs",
+    "verify:katex-css": "node scripts/gen-katex.mjs --check"
   },
   "dependencies": {
+    "katex": "0.16.22",
     "react": "19.3.1",
     "react-dom": "19.3.1",
     "three": "0.180.0"

@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import type { ReactNode } from 'react';
 import { M3Button } from './Controls';
 import { LabIcon } from './LabIcons';
+import { MathText } from './MathText';
 import type { M3ThemeTokens } from '../drop-in/aosp/dynamicColor';
 
 /** 一层内容：一条分条阐述 / 一道题的一个层次（题干、分步解析、答案）。 */
@@ -60,7 +61,7 @@ export const RevealFlow: React.FC<{
             data-reveal-layer={i} data-reveal-key={L.key} aria-label={`第 ${i + 1} 层 ${L.title}`}>
             <div className="reveal-layer-tag">
               <span className="reveal-layer-no">{i + 1}</span>
-              <b>{L.title}</b>{L.kind && <em>{L.kind}</em>}
+              <b><MathText text={L.title} /></b>{L.kind && <em><MathText text={L.kind} /></em>}
             </div>
             <div className="reveal-layer-body">{L.content}</div>
           </section>

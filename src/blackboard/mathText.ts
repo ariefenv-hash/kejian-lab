@@ -1,76 +1,29 @@
 /**
- * 轻量公式排版（自编，不依赖 KaTeX / MathJax）
+ * LaTeX 排版（贯彻）
  *
- * 思路来自原资料的「板书里公式要能排版」，但实现另写：把 $...@f{n}{d}$ 这类
- * 极简标记转成 HTML 片段，用于卡片、状态框、结论与题目。
- * 支持：@f 分数 / @s 根号 / @r 罗马体 / @k 关键高亮 / @o 上划线 /
- *       _下标 ^上标 / θ α β Δ 等希腊字母 / 常见运算符。
+ * 全站公式统一以 LaTeX 书写、由 KaTeX 官方实现渲染，不再使用此前自编的
+ * @f / @s / @r / 上下标微型标记。行内公式用 $...$ 定界，\frac \sqrt \text{}
+ * 等直接用标准语法；中文下标一律写 \text{船} 这类形式。
+ *
+ * KaTeX 的 20 个 woff2 字体由 scripts/gen-katex.mjs 内联成 data: URI，
+ * 因此单文件版 / file:// / 线上首页都不发起字体请求（零外链）。
  */
-export interface MathToken { t: 'text' | 'frac' | 'sqrt' | 'grp' | 'key' | 'roman' | 'over'; v: string; a?: MathToken[]; b?: MathToken[] }
-
-const GREEK: Record<string, string> = {
-  theta: 'θ', alpha: 'α', beta: 'β', gamma: 'γ', delta: 'δ', Delta: 'Δ',
-  pi: 'π', mu: 'μ', lambda: 'λ', omega: 'ω', Omega: 'Ω',
-};
-
-function parse(s: string, i = 0): { nodes: MathToken[]; i: number } {
-  const out: MathToken[] = [];
-  let buf = '';
-  const flush = () => { if (buf) { out.push({ t: 'text', v: buf }); buf = ''; } };
-  while (i < s.length) {
-    const c = s[i];
-    if (c === '}') { i++; break; }
-    if (c === '{') { flush(); const r = parse(s, i + 1); out.push({ t: 'grp', v: '', a: r.nodes }); i = r.i; continue; }
-    if (c === '@') {
-      const k = s[i + 1]; i += 2;
-      if (k === 'f') {
-        flush(); let r = parse(s, i); const n = r.nodes; i = r.i;
-        r = parse(s, i); const d = r.nodes; i = r.i;
-        out.push({ t: 'frac', v: '', a: n, b: d }); continue;
-      }
-      if (k === 's' || k === 'o' || k === 'k' || k === 'r') {
-        flush(); const r = parse(s, i); i = r.i;
-        out.push({ t: k === 's' ? 'sqrt' : k === 'o' ? 'over' : k === 'k' ? 'key' : 'roman', v: '', a: r.nodes });
-        continue;
-      }
-      buf += '@'; continue;
-    }
-    if (c === '_' || c === '^') {
-      flush();
-      const r = s[i + 1] === '{' ? parse(s, i + 2) : { nodes: [{ t: 'text' as const, v: s[i + 1] || '' }], i: i + 2 };
-      out.push({ t: 'grp', v: c === '_' ? 'sub' : 'sup', a: r.nodes }); i = r.i; continue;
-    }
-    buf += c; i++;
-  }
-  flush();
-  return { nodes: out, i };
-}
+import katex from 'katex';
 
 const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 
-function render(nodes: MathToken[]): string {
-  return nodes.map(n => {
-    const inner = n.a ? render(n.a) : esc(n.v);
-    switch (n.t) {
-      case 'frac': return `<span class="mm-frac"><span class="mm-n">${inner}</span><span class="mm-d">${n.b ? render(n.b) : ''}</span></span>`;
-      case 'sqrt': return `<span class="mm-sqrt">√<span class="mm-rad">${inner}</span></span>`;
-      case 'over': return `<span class="mm-over">${inner}</span>`;
-      case 'key': return `<b class="mm-key">${inner}</b>`;
-      case 'roman': return `<span class="mm-roman">${inner}</span>`;
-      case 'grp':
-        if (n.v === 'sub') return `<sub>${inner}</sub>`;
-        if (n.v === 'sup') return `<sup>${inner}</sup>`;
-        return `<span class="mm-grp">${inner}</span>`;
-      default: {
-        let s = esc(n.v);
-        for (const [k, v] of Object.entries(GREEK)) s = s.replace(new RegExp(`\\b${k}\\b`, 'g'), v);
-        return s.replace(/<=/g, '≤').replace(/>=/g, '≥').replace(/->/g, '→').replace(/\*/g, '×');
-      }
-    }
-  }).join('');
+/** 单段 LaTeX → KaTeX HTML（严格模式关掉，让 \text{中文} 正常输出）。 */
+export function latexHtml(tex: string): string {
+  try {
+    return `<span class="latex-inline">${katex.renderToString(tex, {
+      throwOnError: false, strict: 'ignore', output: 'html', trust: false,
+    })}</span>`;
+  } catch {
+    return `<span class="latex-inline latex-error">${esc(tex)}</span>`;
+  }
 }
 
-/** 把含 $...$ 的混合文本转成 HTML（片段内不产生 <script>）。 */
+/** 把含 $...$ 的混合文本转成 HTML：$ 内走 LaTeX，其余按纯文本转义。 */
 export function mathHtml(input: string): string {
   let out = '', i = 0;
   while (i < input.length) {
@@ -79,13 +32,21 @@ export function mathHtml(input: string): string {
     out += esc(input.slice(i, a));
     const b = input.indexOf('$', a + 1);
     if (b < 0) { out += esc(input.slice(a)); break; }
-    out += `<span class="mm">${render(parse(input.slice(a + 1, b)).nodes)}</span>`;
+    out += latexHtml(input.slice(a + 1, b));
     i = b + 1;
   }
   return out;
 }
 
-/** 纯文本（用于 aria-label / 断言文本，不带标记）。 */
+/** 纯文本（aria-label / 断言文本）：去掉 LaTeX 命令，保留可读内容。 */
 export function mathPlain(input: string): string {
-  return input.replace(/\$/g, '').replace(/@[fsokr]\{|\{|\}/g, '').replace(/_|\^/g, '');
+  return input
+    .replace(/\$([^$]*)\$/g, (_, tex: string) => tex
+      .replace(/\\frac\{([^{}]*)\}\{([^{}]*)\}/g, '$1/$2')
+      .replace(/\\sqrt\{([^{}]*)\}/g, '√$1')
+      .replace(/\\text\{([^{}]*)\}/g, '$1')
+      .replace(/\\mathrm\{([^{}]*)\}/g, '$1')
+      .replace(/\\[a-zA-Z]+/g, '')
+      .replace(/[{} _^]/g, ''))
+    .replace(/\$/g, '');
 }

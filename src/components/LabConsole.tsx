@@ -2,6 +2,7 @@ import { useState, type ReactNode } from 'react';
 import { AospExpressiveSlider } from '../drop-in/components/AospExpressiveSlider';
 import { M3Button } from './Controls';
 import { mathHtml } from '../blackboard/mathText';
+import { MathText } from './MathText';
 import type { M3ThemeTokens } from '../drop-in/aosp/dynamicColor';
 import { LabIcon } from './LabIcons';
 import type { DisplayFlags } from './LabCanvas';
@@ -26,7 +27,7 @@ export const LabPlayer: React.FC<{
         <M3Button act="player-reset" variant="outlined" theme={theme} onClick={onReset}>
           <span className="btn-ico-row"><LabIcon name="reset" />回到开始</span>
         </M3Button>
-        <span className="player-time">t = {t.toFixed(2)} / {duration.toFixed(2)} s</span>
+        <span className="player-time"><MathText text={`$t=${t.toFixed(2)} / ${duration.toFixed(2)}\\,\\mathrm{s}$`} /></span>
       </div>
       <div className="player-track">
         <AospExpressiveSlider label="时间轴" value={Math.round(t / Math.max(duration, .001) * 1000)}
@@ -40,7 +41,7 @@ export const LabPlayer: React.FC<{
         <span>倍速</span>
         {[.25, .5, 1, 2].map(v => (
           <button key={v} type="button" data-speed={v} aria-pressed={speed === v}
-            onClick={() => onSpeed(v)}>{v}×</button>
+            onClick={() => onSpeed(v)}><MathText text={`$${v}\\times$`} /></button>
         ))}
       </div>
     </div>
@@ -79,7 +80,7 @@ export const CriticalPills: React.FC<{ items: { v: number; label: string; tip?: 
   <div className="critpills" data-critpills>
     <div className="critbar"><LabIcon name="target" /><i style={{ left: '50%' }} /></div>
     {items.map(c => <button key={c.label} className="cpill" type="button" data-crit={c.v} title={c.tip || c.label}
-      onClick={() => onPick(c.v)}><LabIcon name="target" />{c.label}</button>)}
+      onClick={() => onPick(c.v)}><LabIcon name="target" /><MathText text={c.label} /></button>)}
   </div>
 );
 
@@ -120,7 +121,7 @@ export const ReadTable: React.FC<{ head: string[]; rows: (string | number)[][]; 
   <table className="read-table" data-read-table>
     <thead><tr>{head.map((h, i) => <th key={i}>{h}</th>)}</tr></thead>
     <tbody>{rows.map((r, i) => (
-      <tr key={i} className={highlight === i ? 'hl' : ''}>{r.map((c, j) => <td key={j}>{c}</td>)}</tr>
+      <tr key={i} className={highlight === i ? 'hl' : ''}>{r.map((c, j) => <td key={j}><MathText text={String(c)} /></td>)}</tr>
     ))}</tbody>
   </table>
 );

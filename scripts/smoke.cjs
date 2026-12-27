@@ -282,6 +282,12 @@ const path = require('node:path');
     numq: document.querySelectorAll('[data-numq]').length,
     drillTools: document.querySelectorAll('.drill-tools button').length,
     mm: document.querySelectorAll('.mm').length,
+    katex: document.querySelectorAll('.katex').length,
+    katexErr: document.querySelectorAll('.katex-error, .latex-error').length,
+    frac: document.querySelectorAll('.katex .frac-line').length,
+    sqrt: document.querySelectorAll('.katex .sqrt').length,
+    canvasMath: document.querySelectorAll('.canvas-math').length,
+    latexInline: document.querySelectorAll('.latex-inline').length,
     icons: document.querySelectorAll('[data-penbar] svg[data-icon]').length,
     glyphs: [...document.querySelectorAll('[data-penbar] .pb')].map(e => e.textContent.trim()).filter(Boolean).length,
     motionVar: getComputedStyle(document.documentElement).getPropertyValue('--m3-motion-emphasized').trim(),
@@ -295,7 +301,10 @@ const path = require('node:path');
   ck(enh.status.includes('v') && enh.steps >= 4 && enh.table >= 4, '状态框/解题步骤/读数表齐备', JSON.stringify(enh));
   ck(enh.penbar >= 5 && enh.ink && enh.fs, '画笔工具条/批注层/全屏按钮齐备', JSON.stringify(enh));
   ck(enh.numq >= 2 && enh.drillTools >= 7, '数值填空题与分层练习工具条齐备', JSON.stringify(enh));
-  ck(enh.mm > 0, '公式排版片段已渲染（分数/根号/上下标）', String(enh.mm));
+  ck(enh.mm === 0 && enh.katex > 0 && enh.katexErr === 0,
+    '贯彻 LaTeX：自编公式排版归零，KaTeX 全量渲染且零解析错误',
+    JSON.stringify({ mm: enh.mm, katex: enh.katex, err: enh.katexErr }));
+  ck(enh.frac > 0, 'LaTeX 分式真排版（\frac，非自绘分数线）', String(enh.frac));
   ck(enh.icons >= 6 && enh.glyphs === 0, '工具条 6 枚自绘 SVG 图标、零字符图标', JSON.stringify({ i: enh.icons, g: enh.glyphs }));
   ck(enh.motionVar.includes('cubic-bezier') && enh.statusAnim === 'statusFlash',
     '动效变量由实验田曲线注入，状态闪入动画生效', JSON.stringify({ v: enh.motionVar, s: enh.statusAnim, f: enh.foldAnim }));
@@ -492,6 +501,61 @@ const path = require('node:path');
   ck(hint.visible && hint.text.includes('页面没能启动') && hint.text.includes('standalone.html'),
     '开发入口白屏兜底提示可见且给出单文件出口', JSON.stringify(hint).slice(0, 220));
   await ep.close();
+
+  // 10. LaTeX 贯彻专项（独立页面，不干扰前面环节状态）
+  const lp = await browser.newPage({ viewport: { width: 1280, height: 1000 } });
+  const lErrs = [], lReq = [];
+  lp.on('pageerror', e => lErrs.push(e.message));
+  lp.on('console', m => { if (m.type() === 'error') lErrs.push(m.text()); });
+  lp.on('request', r => { if (r.resourceType() !== 'document' && !/^(data|blob|file):/.test(r.url())) lReq.push(r.url()); });
+  await lp.goto(BASE + '/#/lesson/5.2-topic-river-linkage', { waitUntil: 'load' });
+  await lp.locator('.lab-canvas').first().waitFor();
+  await lp.waitForTimeout(700);
+  await lp.locator('[data-flow-tab="1"]').click();
+  await lp.locator('[data-act="reveal-all"]').click();
+  await lp.waitForTimeout(500);
+  const L = await lp.evaluate(() => ({
+    katex: document.querySelectorAll('.katex').length,
+    err: document.querySelectorAll('.katex-error, .latex-error').length,
+    frac: document.querySelectorAll('.katex .frac-line').length,
+    sqrt: document.querySelectorAll('.katex .sqrt').length,
+    canvasMath: document.querySelectorAll('.canvas-math').length,
+    inline: document.querySelectorAll('.latex-inline').length,
+    mm: document.querySelectorAll('.mm').length,
+    font: document.fonts.check('16px KaTeX_Main'),
+    broken: (/ext[船水合物绳]|perp|mathrm|fracline/.test(document.querySelector('.jx-left')?.innerText || '') ? 1 : 0),
+  }));
+  ck(L.katex >= 8 && L.err === 0 && L.mm === 0,
+    'KaTeX 全量渲染：零解析错误、自编公式层归零', JSON.stringify(L));
+  ck(L.frac >= 2 && L.sqrt >= 1,
+    '\frac 与 \sqrt 由 KaTeX 真排版（含根号）', JSON.stringify({ frac: L.frac, sqrt: L.sqrt }));
+  ck(L.canvasMath >= 1 && L.inline >= 8,
+    'canvas 信息条首行公式改走 KaTeX HTML 覆盖层', JSON.stringify({ canvasMath: L.canvasMath, inline: L.inline }));
+  ck(L.font, 'KaTeX 内联字体已加载（data: URI，无外部字体请求可用）', String(L.font));
+  ck(L.broken === 0, 'LaTeX 反斜杠转义正确：无 \text / \perp 命令碎片漏进版面', String(L.broken));
+  ck(lReq.length === 0, 'LaTeX 排版零新增网络请求（字体全部内联）', lReq.slice(0, 5).join(' | '));
+  ck(lErrs.length === 0, 'LaTeX 专项零 pageerror / console error', lErrs.slice(0, 5).join(' | '));
+  // 「所有地方」：DOM 侧数字/单位出口也走 LaTeX，且无裸记号与命令碎片漏进版面
+  const D = await lp.evaluate(() => ({
+    player: document.querySelectorAll('.player-time .katex').length,
+    speed: document.querySelectorAll('[data-speed] .katex').length,
+    table: document.querySelectorAll('.read-table .katex').length,
+    bare: /vₓ|vᵧ|v 合|v 船|v 水|√\(|ext船|mathrm|\\text\{/.test(document.body.innerText) ? 1 : 0,
+  }));
+  ck(D.player >= 1 && D.speed >= 1, '播放器时间与倍速按钮由 KaTeX 排版', JSON.stringify(D));
+  ck(D.bare === 0, '版面无裸数学记号、无 \\text / \\mathrm 命令碎片', JSON.stringify(D));
+  await lp.locator('.fold-card summary').click();
+  await lp.waitForTimeout(300);
+  const T = await lp.evaluate(() => ({ table: document.querySelectorAll('.read-table .katex').length }));
+  ck(T.table >= 8, '读数表量名/单位均为 LaTeX', JSON.stringify(T));
+  await lp.locator('[data-flow-tab="5"]').click();
+  await lp.locator('.fold-card', { hasText: '数值填空' }).locator('summary').click();
+  await lp.locator('[data-quiz-nav-item="2"]').click();
+  await lp.waitForTimeout(400);
+  const U = await lp.evaluate(() => ({ unit: document.querySelectorAll('.numq .katex').length,
+    quiz: document.querySelectorAll('.quiz-q .katex, .quiz-opts .katex').length }));
+  ck(U.unit >= 2 && U.quiz >= 2, '数值填空单位与练习题干/选项均为 LaTeX', JSON.stringify(U));
+  await lp.close();
 
   console.log(JSON.stringify({ home, lesson, three, topic, topic3d, allLayers: all, sState, hint: hint.visible, checks: checks.length, failed: checks.filter(c => !c.ok).map(c => c.name) }, null, 2));
   console.log('errors:', errs.length ? errs : 'none');
