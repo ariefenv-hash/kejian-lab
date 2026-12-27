@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { M3Button } from './Controls';
 import { FoldCard } from './LabConsole';
 import type { QuizItem } from '../lessonTypes';
@@ -12,10 +12,18 @@ const NUM_QUESTIONS: NumQ[] = [
   { q: '绳端以 4 m/s 收绳，绳与水平面夹角 60°，求船的实际速度。', answer: 8, unit: 'm/s', tol: .01, why: 'v物 = v绳 / cos60° = 4 / 0.5 = 8 m/s。' },
 ];
 
+const HINT_STEPS = [
+  '先判断哪个是合速度、哪个是分速度。',
+  '画出平行四边形或矢量圆，找出几何关系。',
+  '把已知量代入结论式，再核对单位与方向。',
+];
+
 /**
- * 分层练习面板（自编）
- * 保留原有的「一题一卡 + 即时反馈」结构，另加：难度档与自动升级、随机抽题、
- * 提示一步、显示答案并演示、数值填空题、得分与连对统计、题图联动回调。
+ * 分层练习面板（自编 · 逐题递进版）
+ *
+ * 一次只呈现一道题：题号导航 + 进度条 + 上一题/下一题 + 答对后进入下一题，
+ * 三段式「读题 → 作答 → 反馈/解析」，不再把所有题干与答案一次性平铺到底。
+ * 难度档、提示一步、数值填空（折叠）、得分与连对统计、题图联动回调均保留。
  */
 export const DrillPanel: React.FC<{
   items: QuizItem[]; theme: M3ThemeTokens; heading?: string; onFigure?: (s: string) => void;
@@ -25,99 +33,136 @@ export const DrillPanel: React.FC<{
   const [numDone, setNumDone] = useState<Record<number, boolean>>({});
   const [tier, setTier] = useState<'自动' | '基础' | '进阶' | '挑战'>('自动');
   const [hint, setHint] = useState(0);
-  const [revealed, setRevealed] = useState(false);
-  const [order, setOrder] = useState(() => items.map((_, i) => i));
+  const [showSol, setShowSol] = useState(false);
   const [current, setCurrent] = useState(0);
   const [score, setScore] = useState<[number, number]>([0, 0]);
   const [streak, setStreak] = useState(0);
+  const [justRight, setJustRight] = useState(false);
 
-  const right = useMemo(() => Object.entries(answers).filter(([i, j]) => j === items[Number(i)].answer).length, [answers, items]);
   const levelOf = (l: string) => l === '基础' ? 0 : l === '进阶' ? 1 : 2;
-  const shown = tier === '自动' ? items : items.filter(q => q.level === tier);
-  const curIdx = order[current % order.length];
+  /** 难度档过滤后仍按原顺序（由易到难）排列，保证循序递进，不打乱。 */
+  const queue = useMemo(() => (tier === '自动'
+    ? items.map((_, i) => i)
+    : items.map((_, i) => i).filter(i => items[i].level === tier)), [items, tier]);
+  const safeQueue = queue.length ? queue : [0];
+  const pos = Math.min(current, safeQueue.length - 1);
+  const i = safeQueue[pos];
+  const q = items[i];
+  const answered = answers[i] !== undefined;
+  const right = useMemo(() => Object.entries(answers).filter(([k, j]) => j === items[Number(k)].answer).length, [answers, items]);
+  const doneCount = safeQueue.filter(k => answers[k] !== undefined).length;
+  const progress = queue.length ? Math.round(doneCount / queue.length * 100) : 0;
 
-  const choose = (i: number, j: number) => {
-    if (answers[i] !== undefined) return;
-    const ok = j === items[i].answer;
+  const goto = (n: number) => {
+    const p = (n + safeQueue.length) % safeQueue.length;
+    setCurrent(p); setHint(0); setShowSol(false); setJustRight(false);
+    onFigure?.('');
+  };
+  const choose = (j: number) => {
+    if (answered) return;
+    const ok = j === q.answer;
     setAnswers(a => ({ ...a, [i]: j }));
     setScore(([r, n]) => [r + (ok ? 1 : 0), n + 1]);
     setStreak(s => ok ? s + 1 : 0);
-    if (ok && streak + 1 >= 3 && tier === '自动' && levelOf(items[i].level) < 2) setTier('自动');
-    onFigure?.(items[i].level + '·' + items[i].q.slice(0, 8));
+    setJustRight(ok);
+    onFigure?.(q.level + '·' + q.q.slice(0, 8));
   };
-  const nextQ = () => {
-    setCurrent(c => (c + 1) % order.length);
-    setHint(0); setRevealed(false);
-    setOrder(o => [...o].sort(() => Math.random() - .5));
-    onFigure?.('');
-  };
-  const revealAll = () => {
-    setRevealed(true);
-    setAnswers(a => {
-      const n = { ...a };
-      items.forEach((q, i) => { if (n[i] === undefined) n[i] = q.answer; });
-      return n;
-    });
-  };
+  const nextQ = () => goto(pos + 1);
+  const revealAll = () => { setShowSol(true); setHint(3); };
+
+  // 键盘 ← → 切题（输入框内不拦截），提升可操作性
+  useEffect(() => {
+    const on = (e: KeyboardEvent) => {
+      const tag = (e.target as HTMLElement)?.tagName;
+      if (tag === 'INPUT' || tag === 'TEXTAREA') return;
+      if (e.key === 'ArrowRight') goto(pos + 1);
+      if (e.key === 'ArrowLeft') goto(pos - 1);
+    };
+    window.addEventListener('keydown', on);
+    return () => window.removeEventListener('keydown', on);
+  }, [pos, safeQueue.length]);
 
   return (
-    <div className="drill-panel" data-drill-tier={tier}>
+    <div className="drill-panel" data-drill-tier={tier} data-drill-step={answered ? 'feedback' : 'read'} data-drill-current={i}>
       <div className="drill-head">
         <h3>{heading}（{items.length} 题 · 改编与摘取）</h3>
         <span className="drill-score">答对 {right} / {score[1]} · 连对 {streak}</span>
       </div>
+
+      {/* 进度：已答 / 本档总数 */}
+      <div className="drill-progress" role="progressbar" aria-valuenow={progress} aria-valuemin={0} aria-valuemax={100} aria-label="本档答题进度">
+        <i style={{ width: `${progress}%` }} />
+        <span>{doneCount} / {queue.length} 题已作答</span>
+      </div>
+
+      {/* 题号导航：逐个切换，状态一眼可见 */}
+      <div className="quiz-nav" role="tablist" aria-label="题目切换" data-quiz-nav>
+        {safeQueue.map((k, n) => (
+          <button key={k} type="button" role="tab" data-quiz-nav-item={k}
+            aria-selected={n === pos}
+            className={`quiz-nav-dot${n === pos ? ' now' : ''}${answers[k] === items[k].answer ? ' ok' : answers[k] !== undefined ? ' bad' : ''}`}
+            title={`第 ${k + 1} 题（${items[k].level}）`} onClick={() => goto(n)}>
+            {k + 1}
+          </button>
+        ))}
+      </div>
+
       <div className="drill-tools">
         {(['自动', '基础', '进阶', '挑战'] as const).map(t => (
-          <button key={t} type="button" data-tier={t} aria-pressed={tier === t} onClick={() => setTier(t)}>{t}</button>
+          <button key={t} type="button" data-tier={t} aria-pressed={tier === t}
+            onClick={() => { setTier(t); setCurrent(0); setHint(0); setShowSol(false); }}>{t}</button>
         ))}
         <span className="drill-tool-sep" />
         <button type="button" data-act="drill-hint" onClick={() => setHint(h => Math.min(3, h + 1))}>提示一步</button>
-        <button type="button" data-act="drill-sol" onClick={revealAll}>显示答案并演示</button>
+        <button type="button" data-act="drill-sol" onClick={revealAll}>看解析</button>
         <button type="button" data-act="drill-next" onClick={nextQ}>换一题</button>
       </div>
-      {hint > 0 && <div className="drill-hints" data-drill-hints>
-        {['先判断哪个是合速度、哪个是分速度。', '画出平行四边形或矢量圆，找出几何关系。', '把已知量代入结论式，再核对单位与方向。'].slice(0, hint)
-          .map((h, i) => <p key={i}><b>第 {i + 1} 步</b> {h}</p>)}
-      </div>}
-      {revealed && <div className="drill-sol" data-drill-sol>已展示全部答案；画布会跟随当前题目绘制题图角标。</div>}
-      <p className="drill-current-note">当前推荐：第 {curIdx + 1} 题（{items[curIdx]?.level}）· 共 {shown.length} 题符合当前难度档</p>
 
-      {items.map((q, i) => (
-        <div key={i} className={`quiz-item${i === curIdx ? ' drill-current' : ''}`} data-quiz={i}>
-          <div className="quiz-q"><span className="quiz-lv">{q.level}</span>{q.q}</div>
-          <div className="quiz-opts">
-            {q.opts.map((o, j) => (
-              <M3Button key={j} act={`quiz-${i}-${j}`} theme={theme}
-                variant={answers[i] === j ? (j === q.answer ? 'filled' : 'outlined') : 'tonal'}
-                onClick={() => choose(i, j)}>
-                {String.fromCharCode(65 + j)}. {o}
-              </M3Button>
-            ))}
-          </div>
-          {answers[i] !== undefined && (
-            <p className={`quiz-why${answers[i] === q.answer ? ' right' : ' wrong'}`} data-quiz-result={i}>
-              {answers[i] === q.answer ? '答对了 · ' : '再想想 · '}{q.why}
-            </p>
-          )}
+      {/* 三段式：① 读题 ② 作答 ③ 反馈/解析 */}
+      <div className={`quiz-item drill-card${answered ? ' done' : ''}`} data-quiz={i}>
+        <div className="quiz-step">第 {pos + 1} / {queue.length} 题 · {answered ? '③ 反馈与解析' : '① 读题并作答'}</div>
+        <div className="quiz-q"><span className="quiz-lv">{q.level}</span>{q.q}</div>
+        {hint > 0 && <div className="drill-hints" data-drill-hints>
+          {HINT_STEPS.slice(0, hint).map((h, n) => <p key={n}><b>第 {n + 1} 步</b> {h}</p>)}
+        </div>}
+        <div className="quiz-opts">
+          {q.opts.map((o, j) => (
+            <M3Button key={j} act={`quiz-${i}-${j}`} theme={theme}
+              variant={answers[i] === j ? (j === q.answer ? 'filled' : 'outlined') : 'tonal'}
+              onClick={() => choose(j)}>
+              {String.fromCharCode(65 + j)}. {o}
+            </M3Button>
+          ))}
         </div>
-      ))}
+        {(answered || showSol) && (
+          <p className={`quiz-why${answers[i] === q.answer ? ' right' : ' wrong'}`} data-quiz-result={i}>
+            {!answered ? '解析 · ' : answers[i] === q.answer ? '答对了 · ' : '再想想 · '}{q.why}
+          </p>
+        )}
+        {justRight && <p className="quiz-next-hint">答对了，点「下一题」继续，或按 → 键。</p>}
+      </div>
 
-      <FoldCard title="数值填空（带容差判定）">
-        {NUM_QUESTIONS.map((n, i) => (
-          <div key={i} className="numq" data-numq={i}>
+      <div className="drill-pager">
+        <M3Button act="drill-prev" variant="tonal" theme={theme} onClick={() => goto(pos - 1)}>上一题</M3Button>
+        <M3Button act="drill-go-next" variant="filled" theme={theme} onClick={nextQ}>下一题 →</M3Button>
+      </div>
+
+      <FoldCard title="数值填空（带容差判定 · 附加关）">
+        {NUM_QUESTIONS.map((n, k) => (
+          <div key={k} className="numq" data-numq={k}>
             <p>{n.q}</p>
             <div className="numq-row">
-              <input className="numq-in" type="text" inputMode="decimal" placeholder="填数值" value={numAnswers[i] ?? ''}
-                disabled={numDone[i]} onChange={e => setNumAnswers(a => ({ ...a, [i]: e.target.value }))}
+              <input className="numq-in" type="text" inputMode="decimal" placeholder="填数值" value={numAnswers[k] ?? ''}
+                disabled={numDone[k]} onChange={e => setNumAnswers(a => ({ ...a, [k]: e.target.value }))}
                 onKeyDown={e => { if (e.key === 'Enter') (e.target as HTMLInputElement).form?.requestSubmit?.(); }} />
               <span>{n.unit}</span>
-              <M3Button act={`numq-${i}-ok`} theme={theme} variant="filled" onClick={() => {
-                const v = parseFloat((numAnswers[i] || '').replace('−', '-'));
-                if (Number.isFinite(v)) setNumDone(d => ({ ...d, [i]: true }));
+              <M3Button act={`numq-${k}-ok`} theme={theme} variant="filled" onClick={() => {
+                const v = parseFloat((numAnswers[k] || '').replace('−', '-'));
+                if (Number.isFinite(v)) setNumDone(d => ({ ...d, [k]: true }));
               }}>提交</M3Button>
             </div>
-            {numDone[i] && <p className="numq-fb" data-numq-result={i}>
-              {Math.abs(parseFloat(numAnswers[i]) - n.answer) <= Math.abs(n.answer) * (n.tol ?? .02) + 1e-9 ? '正确。' : '不对。'}{n.why}
+            {numDone[k] && <p className="numq-fb" data-numq-result={k}>
+              {Math.abs(parseFloat(numAnswers[k]) - n.answer) <= Math.abs(n.answer) * (n.tol ?? .02) + 1e-9 ? '正确。' : '不对。'}{n.why}
             </p>}
           </div>
         ))}

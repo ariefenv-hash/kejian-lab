@@ -6,6 +6,10 @@ import { riverState, ropeState, rodState, waxState, type LinkParams, type RiverP
 import type { Scene } from './LabCanvas';
 import { actorInside, boundsText, clampActor, SCENE_SPECS, type SceneId } from '../sceneContract';
 
+/** @types/three 0.180.0 缺 extras/core/Shape.d.ts，但运行时 three 有该导出；补最小形态类型。 */
+type ShapeLike = { moveTo(x: number, y: number): void; lineTo(x: number, y: number): void; closePath(): void };
+const ShapeCtor = (THREE as unknown as { Shape: new () => ShapeLike }).Shape;
+
 interface Props {
   scene: Scene;
   wax: WaxParams;
@@ -79,10 +83,30 @@ export const Real3DView: React.FC<Props> = ({ scene, wax, river, link, theme }) 
       bank.position.set(0, 0.4, z); riverGroup.add(bank);
     }
     const boat = new THREE.Group();
-    const hull = new THREE.Mesh(new THREE.ConeGeometry(2.1, 5.4, 4), mat(theme.tertiary));
-    hull.rotation.x = Math.PI / 2; hull.rotation.z = Math.PI / 4; boat.add(hull);
-    const mast = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.2, 3.6, 8), mat(theme.onTertiaryContainer));
-    mast.position.y = 1.8; boat.add(mast);
+    // 窄长多边形船体（尖船首 + 收船尾 + 折角船舷），与 2D 同一形态语义；
+    // 半长 2.7 与 sceneContract 的 actorRadius 一致，挤出厚度给出立体吃水感。
+    const hullShape = new ShapeCtor();
+    hullShape.moveTo(2.7, 0);
+    hullShape.lineTo(1.7, -.78);
+    hullShape.lineTo(-1.9, -.78);
+    hullShape.lineTo(-2.6, -.42);
+    hullShape.lineTo(-2.6, .42);
+    hullShape.lineTo(-1.9, .78);
+    hullShape.lineTo(1.7, .78);
+    hullShape.closePath();
+    const hull = new THREE.Mesh(
+      new THREE.ExtrudeGeometry(hullShape, { depth: .85, bevelEnabled: true, bevelSize: .12, bevelThickness: .12, bevelSegments: 1 }),
+      mat(theme.tertiary));
+    hull.rotation.x = -Math.PI / 2; hull.position.y = .55; boat.add(hull);
+    // 舱室（小方块）+ 桅杆 + 窄梯形帆，避免「一个锥体/三角形」的敷衍简图
+    const cabin = new THREE.Mesh(new THREE.BoxGeometry(1.15, .6, 1.05), mat(theme.primary));
+    cabin.position.set(-.5, 1.2, 0); boat.add(cabin);
+    const mast = new THREE.Mesh(new THREE.CylinderGeometry(.09, .09, 2.6, 8), mat(theme.onTertiaryContainer));
+    mast.position.set(.55, 2.0, 0); boat.add(mast);
+    const sailShape = new ShapeCtor();
+    sailShape.moveTo(0, 0); sailShape.lineTo(0, 2.1); sailShape.lineTo(1.05, 1.75); sailShape.lineTo(.9, .35); sailShape.closePath();
+    const sail = new THREE.Mesh(new THREE.ShapeGeometry(sailShape), mat(theme.tertiaryContainer));
+    sail.position.set(.62, 1.35, .08); boat.add(sail);
     riverGroup.add(boat);
     scene3.add(riverGroup);
 

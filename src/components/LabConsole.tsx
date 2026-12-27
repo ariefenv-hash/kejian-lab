@@ -92,14 +92,28 @@ export const StatusBox: React.FC<{ html: string; keyLine?: string }> = ({ html, 
 );
 
 /* ───────────── 步骤条（带完成态） ───────────── */
-export const StepsList: React.FC<{ items: string[]; current: number }> = ({ items, current }) => (
-  <ol className="steps-list" data-steps>
-    {items.map((s, i) => <li key={i} className={i < current ? 'done' : i === current ? 'now' : ''}>
-      {i < current && <span className="step-check"><LabIcon name="check" /></span>}
-      <span dangerouslySetInnerHTML={{ __html: mathHtml(s) }} />
-    </li>)}
-  </ol>
-);
+/** 解题四步：默认跟随播放进度高亮，也可点击任一步 / 用「下一步」手动循序渐进。 */
+export const StepsList: React.FC<{ items: string[]; current: number }> = ({ items, current }) => {
+  const [manual, setManual] = useState<number | null>(null);
+  const cur = Math.min(items.length - 1, Math.max(0, manual ?? current));
+  return <>
+    <ol className="steps-list" data-steps data-steps-manual={manual === null ? '0' : '1'}>
+      {items.map((s, i) => <li key={i} role="button" tabIndex={0} data-step-item={i}
+        className={i < cur ? 'done' : i === cur ? 'now' : ''}
+        onClick={() => setManual(i)}
+        onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') setManual(i); }}>
+        {i < cur && <span className="step-check"><LabIcon name="check" /></span>}
+        <span dangerouslySetInnerHTML={{ __html: mathHtml(s) }} />
+      </li>)}
+    </ol>
+    <div className="steps-pager">
+      <button type="button" data-act="step-prev" onClick={() => setManual(Math.max(0, cur - 1))}>上一步</button>
+      <span>第 {cur + 1} / {items.length} 步</span>
+      <button type="button" data-act="step-next" onClick={() => setManual(Math.min(items.length - 1, cur + 1))}>下一步</button>
+      {manual !== null && <button type="button" data-act="step-auto" onClick={() => setManual(null)}>跟随播放</button>}
+    </div>
+  </>;
+};
 
 /* ───────────── 读数表（带高亮行） ───────────── */
 export const ReadTable: React.FC<{ head: string[]; rows: (string | number)[][]; highlight?: number }> = ({ head, rows, highlight }) => (

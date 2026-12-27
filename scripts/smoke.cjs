@@ -111,7 +111,8 @@ const path = require('node:path');
 
   await page.locator('[data-flow-tab="5"]').click();
   await page.waitForTimeout(400);
-  ck(await page.locator('[data-quiz]').count() === 3, '课时 A 3 道分层练习');
+  ck(await page.locator('[data-quiz]').count() === 1 && await page.locator('[data-quiz-nav-item]').count() === 3,
+    '课时 A 一次只呈现一题，3 个题号可切换', JSON.stringify({ cards: await page.locator('[data-quiz]').count(), nav: await page.locator('[data-quiz-nav-item]').count() }));
   await page.locator('[data-act="quiz-0-1"]').click();
   await page.waitForTimeout(300);
   ck((await page.locator('[data-quiz-result="0"]').innerText()).includes('答对了'), '课时 A 练习即时反馈');
@@ -163,10 +164,25 @@ const path = require('node:path');
 
   await page.locator('[data-flow-tab="5"]').click();
   await page.waitForTimeout(400);
-  ck(await page.locator('[data-quiz]').count() === 12, '专题 12 道分层练习');
+  ck(await page.locator('[data-quiz]').count() === 1 && await page.locator('[data-quiz-nav-item]').count() === 12,
+    '专题一次只呈现一题，12 个题号可切换', JSON.stringify({ cards: await page.locator('[data-quiz]').count(), nav: await page.locator('[data-quiz-nav-item]').count() }));
+  ck(await page.locator('[data-drill-step]').getAttribute('data-drill-step') === 'read', '逐题三段式起始于「读题并作答」');
+  // 逐个切换：题号导航 → 下一题/上一题 → 键盘 →
+  await page.locator('[data-quiz-nav-item="2"]').click();
+  ck((await page.locator('[data-quiz]').getAttribute('data-quiz')) === '2', '题号导航可跳到指定题');
+  await page.locator('[data-act="drill-prev"]').click();
+  ck((await page.locator('[data-quiz]').getAttribute('data-quiz')) === '1', '上一题按钮生效');
+  await page.locator('[data-act="drill-go-next"]').click();
+  ck((await page.locator('[data-quiz]').getAttribute('data-quiz')) === '2', '下一题按钮生效');
+  await page.locator('[data-act="drill-sol"]').click();
+  ck((await page.locator('[data-quiz-result="2"]').innerText()).includes('解析'), '未作答可先看解析');
+  await page.locator('[data-quiz-nav-item="2"]').click();
   await page.locator('[data-act="quiz-2-1"]').click();
   await page.waitForTimeout(300);
   ck((await page.locator('[data-quiz-result="2"]').innerText()).includes('答对了'), '专题练习即时反馈');
+  ck(await page.locator('[data-drill-step]').getAttribute('data-drill-step') === 'feedback', '作答后进入反馈/解析阶段');
+  await page.keyboard.press('ArrowRight');
+  ck((await page.locator('[data-quiz]').getAttribute('data-quiz')) === '3', '键盘 → 可切到下一题');
 
   // 4.5 原资料特点补齐：播放器 / 显示 chips / 预设 / 临界值 / 状态框 / 步骤读数 / 画笔 / 全屏 / 数值题
   const enh = await page.evaluate(() => ({
@@ -207,6 +223,9 @@ const path = require('node:path');
   // 批注栏默认收起成画布右下角胶囊，展开后位置仍锚定
   const penFloat = page.locator('[data-penbar]');
   ck(await penFloat.getAttribute('data-pen-open') === '0', '批注栏默认收起（不遮挡几何）');
+  const capStyle = await page.locator('[data-act="penbar-toggle"]').evaluate(e => getComputedStyle(e).backgroundColor);
+  ck(/^rgb\(0, 105, 114\)|^rgb\(0, 1[01]\d, 1[01]\d\)/.test(capStyle) || capStyle !== 'rgb(204, 232, 233)',
+    '批注胶囊用高对比主色，不再淡到看不见', capStyle);
   await page.screenshot({ path: path.join(__dirname, '..', 'docs', 'preview-layout.png'), fullPage: true });
   const capBox = await page.locator('[data-act="penbar-toggle"]').boundingBox();
   await page.locator('[data-act="penbar-toggle"]').click();
@@ -260,6 +279,15 @@ const path = require('node:path');
   await page.locator('[data-flow-tab="2"]').click();
   await page.waitForTimeout(500);
   await page.screenshot({ path: path.join(__dirname, '..', 'docs', 'preview-enhanced.png'), fullPage: true });
+
+  // 解题四步可手动循序渐进
+  await page.locator('.fold-card', { hasText: '解题四步' }).locator('summary').click();
+  const stepBefore = await page.locator('.steps-list li.now').getAttribute('data-step-item');
+  await page.locator('[data-act="step-next"]').click();
+  ck(await page.locator('[data-steps]').getAttribute('data-steps-manual') === '1' &&
+     (await page.locator('.steps-list li.now').getAttribute('data-step-item')) !== stepBefore,
+    '解题四步可手动逐步推进', JSON.stringify({ stepBefore }));
+  await page.locator('[data-act="step-auto"]').click();
 
   // 4.6 全开态：五层辅助显示一起打开，仍要完整且好看
   const singleH = await page.locator('.lab-canvas').evaluate(e => e.getBoundingClientRect().height);

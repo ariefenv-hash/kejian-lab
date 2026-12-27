@@ -171,15 +171,23 @@ export interface PanelRow { group: '矢量' | '读数' | '判据'; label: string
 
 /** 轻量三色矢量三角（面板里的「矢量图」卡，对应原资料右侧小图）。 */
 function miniVector(g: Ctx, x: number, y: number, w: number, h: number, v: { a: [number, number]; b: [number, number]; c: [number, number] }, pal: Pal) {
-  const seg = (p: [number, number], q: [number, number], col: string, lw = 2) => {
+  const P = (p: [number, number]): [number, number] => [x + (p[0] + 1) * w / 2, y + h - (p[1] + 1) * h / 2];
+  const seg = (p: [number, number], q: [number, number], col: string, lw = 2, head = false) => {
+    const a = P(p), b = P(q);
     g.strokeStyle = col; g.lineWidth = lw; g.lineCap = 'round';
-    g.beginPath(); g.moveTo(x + (p[0] + 1) * w / 2, y + h - (p[1] + 1) * h / 2);
-    g.lineTo(x + (q[0] + 1) * w / 2, y + h - (q[1] + 1) * h / 2); g.stroke();
+    g.beginPath(); g.moveTo(a[0], a[1]); g.lineTo(b[0], b[1]); g.stroke();
+    if (head) {
+      const th = Math.atan2(b[1] - a[1], b[0] - a[0]), L = 6;
+      g.fillStyle = col; g.beginPath(); g.moveTo(b[0], b[1]);
+      g.lineTo(b[0] - L * Math.cos(th - .38), b[1] - L * Math.sin(th - .38));
+      g.lineTo(b[0] - L * Math.cos(th + .38), b[1] - L * Math.sin(th + .38));
+      g.closePath(); g.fill();
+    }
   };
-  seg([0, 0], v.a, pal.green, 2.4);
-  seg([0, 0], v.b, pal.blue);
-  seg(v.b, v.c, pal.cyan);
-  seg([0, 0], v.c, pal.green, 2.4);
+  seg([0, 0], v.a, pal.green, 2.4, true);
+  seg([0, 0], v.b, pal.blue, 2, true);
+  seg(v.b, v.c, pal.cyan, 1.6);
+  seg([0, 0], v.c, pal.green, 2.4, true);
   g.fillStyle = pal.fg;
   for (const p of [[0, 0], v.a, v.b, v.c]) {
     g.beginPath(); g.arc(x + (p[0] + 1) * w / 2, y + h - (p[1] + 1) * h / 2, 2.1, 0, Math.PI * 2); g.fill();
@@ -366,15 +374,41 @@ export function vectorCircle(g: Ctx, cx: number, cy: number, r: number, pal: Pal
 }
 
 /** 精细器材：小船（带船身、桅杆、水线）。 */
+/**
+ * 精细器材：小船。
+ * 窄长八边形船体（尖船首 / 收船尾 / 折角船舷），不再用「一个三角旗」充数；
+ * 另给舷线、舱室与窄梯形帆，保证是「有简图但不敷衍」的教学示意。
+ */
 export function boat(g: Ctx, x: number, y: number, ang: number, s: number, pal: Pal) {
   g.save(); g.translate(x, y); g.scale(s, s); g.rotate(ang);
-  g.fillStyle = pal.surface; g.strokeStyle = pal.fg; g.lineWidth = 2;
-  g.beginPath(); g.moveTo(-20, 0); g.quadraticCurveTo(0, 16, 20, 0); g.lineTo(16, -8); g.lineTo(-16, -8); g.closePath();
+  // 船体：窄长多边形，船首在 +x（顺航向），宽仅 9 单位
+  g.fillStyle = pal.surface; g.strokeStyle = pal.fg; g.lineWidth = 1.8; g.lineJoin = 'round';
+  g.beginPath();
+  g.moveTo(25, 0);        // 尖船首
+  g.lineTo(17, -5);
+  g.lineTo(-16, -5);
+  g.lineTo(-22, -2.5);    // 收船尾上角
+  g.lineTo(-22, 2.5);
+  g.lineTo(-16, 5);
+  g.lineTo(17, 5);
+  g.closePath(); g.fill(); g.stroke();
+  // 舷线（沿船体中线偏上，显出厚度）
+  g.strokeStyle = pal.faint; g.lineWidth = 1;
+  g.beginPath(); g.moveTo(-20, -2); g.lineTo(20, -2); g.stroke();
+  // 舱室：小的四边形，不是三角形
+  g.fillStyle = pal.blue; g.strokeStyle = pal.fg; g.lineWidth = 1.2;
+  g.beginPath(); g.moveTo(-9, -4); g.lineTo(4, -4); g.lineTo(4, 2); g.lineTo(-9, 2); g.closePath();
   g.fill(); g.stroke();
-  g.fillStyle = pal.blue; g.fillRect(-14, -12, 28, 5);
-  g.strokeStyle = pal.fg; g.lineWidth = 2;
-  g.beginPath(); g.moveTo(0, -12); g.lineTo(0, -38); g.stroke();
-  g.fillStyle = pal.gold; g.beginPath(); g.moveTo(2, -37); g.lineTo(2, -18); g.lineTo(17, -27); g.closePath(); g.fill(); g.stroke();
+  // 桅杆 + 窄梯形帆（四边形，避免「播放/暂停键」既视感）
+  g.strokeStyle = pal.fg; g.lineWidth = 1.6;
+  g.beginPath(); g.moveTo(-2, -5); g.lineTo(-2, -30); g.stroke();
+  g.fillStyle = pal.gold; g.strokeStyle = pal.fg; g.lineWidth = 1.2;
+  g.beginPath();
+  g.moveTo(-1, -29); g.lineTo(-1, -11); g.lineTo(11, -14); g.lineTo(9, -26);
+  g.closePath(); g.fill(); g.stroke();
+  // 船首方向小刻线
+  g.strokeStyle = pal.fg; g.lineWidth = 1;
+  g.beginPath(); g.moveTo(19, -2); g.lineTo(23, 0); g.lineTo(19, 2); g.stroke();
   g.restore();
 }
 

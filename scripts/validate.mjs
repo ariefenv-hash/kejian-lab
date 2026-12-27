@@ -240,6 +240,31 @@ check(/\.demo-controls \{[\s\S]*?display: grid[\s\S]*?border-radius: 16px/.test(
 check(!/\.demo-controls \{ margin-top: 12px; display: flex; flex-direction: column/.test(css),
   '旧的纵向堆叠控件流已移除');
 
+// 13. 逐题递进 + 矢量简图 + 批注栏显著性（回应「题干答案撂一块 / 三角帆像播放键 / 看不到批注栏」）
+check(/data-quiz-nav/.test(drill) && /data-drill-step/.test(drill) &&
+      /data-drill-step=\{answered \? 'feedback' : 'read'\}/.test(drill),
+  '练习改为逐题切换 + 三段式（读题→作答→反馈）');
+check(/items\.map\(\(q, i\) => \(/.test(drill) === false && /\{q\.opts\.map/.test(drill),
+  '不再把所有题目一次平铺到底，只渲染当前一题');
+check(/data-quiz-nav-item/.test(drill) && /drill-prev/.test(drill) && /drill-go-next/.test(drill) &&
+      /ArrowRight/.test(drill) && /drill-progress/.test(read('src/styles.css')),
+  '题号导航 / 上下题 / 键盘切题 / 进度条齐备');
+check(/HINT_STEPS/.test(drill) && /drill-hint/.test(drill) && /看解析/.test(drill),
+  '循序递进：分步提示与按需看解析');
+// 窄长多边形船：8 个顶点、舱室与梯形帆，不再是单个三角帆
+check(/moveTo\(25, 0\)[\s\S]*?lineTo\(17, -5\)[\s\S]*?lineTo\(-16, -5\)[\s\S]*?lineTo\(-22, -2\.5\)/.test(draw2) &&
+      /窄梯形帆|四边形，避免/.test(draw2),
+  '2D 船改为窄长多边形船体 + 舱室 + 梯形帆，撤掉播放键式三角旗');
+check(/ExtrudeGeometry\(hullShape/.test(three) && /ShapeCtor/.test(three) && /sailShape/.test(three),
+  '3D 船同样换为窄长多边形挤出船体与梯形帆');
+check(/head = false[\s\S]*?Math\.atan2\(b\[1\] - a\[1\][\s\S]*?closePath\(\); g\.fill\(\)/.test(draw2),
+  '信息面板矢量图小卡补上箭头端点');
+check(/\.penbar-toggle \{[\s\S]*?background: var\(--m3-primary\)/.test(css),
+  '批注胶囊改用主色实心高对比，稳定角位且一眼可见');
+check(/data-steps-manual/.test(read('src/components/LabConsole.tsx')) &&
+      /step-next/.test(read('src/components/LabConsole.tsx')) && /step-prev/.test(read('src/components/LabConsole.tsx')),
+  '解题四步可手动逐步推进（循序递进与可操作性）');
+
 // 10. 自适应密度：全部打开仍完整且好看（回应「全开不算挤，要保证完整 + 好看」）
 check(/const active = Object\.values\(D\)\.filter\(Boolean\)\.length/.test(canvas2) &&
       /const full = active >= 3/.test(canvas2) && /makeBand\(w, h, active\)/.test(canvas2),
