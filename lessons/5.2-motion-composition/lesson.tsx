@@ -49,7 +49,7 @@ const Lesson: React.FC<LessonProps> = ({ theme }) => {
     setPreset(id); P.reset();
     if (id === 'uu') setWax({ ...DEFAULT_WAX, vx: .8, vy: .8 });
     if (id === 'slow') setWax({ ...DEFAULT_WAX, vx: .3, vy: 1.2 });
-    if (id === 'straight') setRiver({ ...DEFAULT_RIVER, boatSpeed: 5, current: 3, headingDeg: -37 });
+    if (id === 'straight') setRiver({ ...DEFAULT_RIVER, boatSpeed: 5, current: 3, headingDeg: 37 });
     if (id === 'slowboat') setRiver({ ...DEFAULT_RIVER, boatSpeed: 2, current: 5 });
     setScene(id === 'straight' || id === 'slowboat' ? 'river' : 'wax');
   };
@@ -66,7 +66,7 @@ const Lesson: React.FC<LessonProps> = ({ theme }) => {
   const critItems = scene === 'wax'
     ? [{ v: 45, label: 'vₓ = vᵧ（45°）', tip: '两分速度相等' }, { v: 90, label: '只看竖直', tip: '水平分速度为零' }]
     : [{ v: 90, label: 'θ = 90° 时间最短', tip: '船头垂直河岸' },
-       ...(rs.canGoStraight ? [{ v: Math.round(Math.abs(rs.straightHeadingDeg) * 10) / 10, label: 'θ 使位移最短', tip: '合速度垂直河岸' }]
+       ...(rs.canGoStraight ? [{ v: Math.round(rs.straightHeadingDeg * 10) / 10, label: 'θ 使位移最短', tip: '合速度垂直河岸（偏上游）' }]
          : [{ v: 0, label: 'v船 < v水 相切', tip: '矢量圆切线' }])];
 
   const controls = <>

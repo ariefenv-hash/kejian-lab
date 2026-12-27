@@ -184,6 +184,48 @@ async function setSlider(page, locator, frac) {
     '深色/390px 全开态仍完整', m);
   ck(m.overflow <= 1, '深色/390px 零横向溢出', { overflow: m.overflow });
 
+  // ── 朝向映射矩阵（orientation-mapping）──
+  // 直行基准 / 等比偏角 / 左右方向 / 2D 与 3D 一致性，逐格核对渲染层自检数据。
+  await page.setViewportSize({ width: 1280, height: 1000 });
+  await page.goto(`${BASE}/#/lesson/${last.id}`, { waitUntil: 'load' });
+  await page.locator('.lab-canvas').first().waitFor({ timeout: 20000 });
+  await page.waitForTimeout(600);
+  const headSlider = page.locator('.ctrl-sliders [role="slider"]').nth(2);
+  const BASE2D = -Math.PI / 2, BASE3D = Math.PI / 2;
+  let prevSign = 0;
+  for (const frac of [.05, .5, .95]) {
+    await setSlider(page, headSlider, frac);
+    await page.waitForTimeout(240);
+    const o = await page.evaluate(() => {
+      const c = document.querySelector('.lab-canvas');
+      return { heading: +(c.dataset.heading || 0), rot: +(c.dataset.orient2d || 0),
+        base: +(c.dataset.orientBase || 0), source: c.dataset.orientSource || '' };
+    });
+    const d = o.heading * Math.PI / 180;
+    ck(o.source === 'heading' && Math.abs(o.base - BASE2D) < .001,
+      `朝向@${frac} 契约来源为 heading 且基准 = -π/2`, o);
+    ck(Math.abs(o.rot - (o.base - d)) < .001,
+      `朝向@${frac} 2D 等比映射 rot = base - δ（gain=1，不压缩）`, { ...o, expect: o.base - d });
+    ck(Math.abs(o.heading) <= 80.01, `朝向@${frac} 偏角在契约限幅内`, o);
+    if (frac === .5) ck(Math.abs(o.heading) < 1 && Math.abs(o.rot - BASE2D) < .001,
+      '直行态：船首正对对岸（竖直），不倾斜', o);
+    if (o.heading > 1) ck(o.rot < BASE2D, '正偏角（偏上游/左）→ 船体左倾', o);
+    if (o.heading < -1) ck(o.rot > BASE2D, '负偏角（偏下游/右）→ 船体右倾', o);
+    prevSign = o.heading;
+  }
+  // 3D 与 2D 同一偏角、镜像基准
+  await page.locator('[role="switch"]').first().click();
+  await page.waitForTimeout(1300);
+  const o3 = await page.evaluate(() => {
+    const e = document.querySelector('[data-three]'), c = document.querySelector('.lab-canvas');
+    return { rot3: +(e.dataset.orient3d || 0), head3: +(e.dataset.heading || 0),
+      rot2: +(c.dataset.orient2d || 0), head2: +(c.dataset.heading || 0) };
+  });
+  ck(Math.abs(o3.head3 - o3.head2) < .05 && Math.abs(o3.head3 - prevSign) < .05,
+    '3D 与 2D 取到同一偏角', o3);
+  ck(Math.abs(o3.rot3 - (BASE3D + o3.head3 * Math.PI / 180)) < .001,
+    '3D 等比映射 rot = +π/2 + δ，与 2D 镜像一致', o3);
+
   const contractAll = [...allScenes];
   ck(contractAll.length >= 4 && contractAll.every(s => reachable.has(s)),
     '契约中每个注册模型都被某个课时实际接线并巡检覆盖', { contract: contractAll, reachable: [...reachable] });

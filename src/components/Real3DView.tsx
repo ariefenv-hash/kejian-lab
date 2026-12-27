@@ -4,7 +4,7 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import type { M3ThemeTokens } from '../drop-in/aosp/dynamicColor';
 import { riverState, ropeState, rodState, waxState, type LinkParams, type RiverParams, type WaxParams } from '../physics';
 import type { Scene } from './LabCanvas';
-import { actorInside, boundsText, clampActor, SCENE_SPECS, type SceneId } from '../sceneContract';
+import { actorInside, boundsText, clampActor, headingDeg, orient3D, SCENE_SPECS, type SceneId } from '../sceneContract';
 
 interface Props {
   scene: Scene;
@@ -200,7 +200,8 @@ export const Real3DView: React.FC<Props> = ({ scene, wax, river, link, theme }) 
         const [px, pz] = clampActor('river', -12 + q.px * w2w, (W.halfZ - W.actorRadius) - q.py * w2w);
         boat.visible = true;
         boat.position.set(px, 0.9, pz);
-        boat.rotation.y = Math.atan2(q.bx, q.by);
+        // 与 2D 共用同一份姿态映射：直行时船首朝 -z 对岸，偏角等比左/右倾
+        boat.rotation.y = orient3D('river', q);
         actorX = px; actorZ = pz;
         if (frame % 12 === 0) el.dataset.boat = `${px.toFixed(2)},${pz.toFixed(2)}`;
         origin.set(px, 1.5, pz);
@@ -248,6 +249,12 @@ export const Real3DView: React.FC<Props> = ({ scene, wax, river, link, theme }) 
         el.dataset.actor = `${actorX.toFixed(2)},${actorZ.toFixed(2)}`;
         el.dataset.bounds = boundsText(sid);
         el.dataset.inside = actorInside(sid, actorX, actorZ) ? '1' : '0';
+        el.dataset.orientSource = spec.orientation.source;
+        if (spec.orientation.source !== 'none') {
+          const os = riverState(river);
+          el.dataset.orient3d = orient3D(sid, os).toFixed(4);
+          el.dataset.heading = headingDeg(os, sid).toFixed(2);
+        } else { el.dataset.orient3d = 'n/a'; el.dataset.heading = 'n/a'; }
       }
       trailGeo.setFromPoints([p0, p1]);
       trail.computeLineDistances();

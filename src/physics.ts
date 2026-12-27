@@ -41,7 +41,7 @@ export interface RiverParams {
   boatSpeed: number;
   /** 水流速度 m/s（沿 +x） */
   current: number;
-  /** 船头相对"正对岸"方向的偏角，向上游为负、向下游为正（度） */
+  /** 船头相对「正对岸」方向的偏角（度）：正=偏上游(左)，负=偏下游(右)，与 bx=-v·sinθ 一致 */
   headingDeg: number;
   /** 归一化播放进度 0..1 */
   t: number;
@@ -84,8 +84,9 @@ export function riverState(p: RiverParams): RiverState {
   const minTime = p.width / Math.max(p.boatSpeed, 0.01);
   // 能否垂直到达：船速够大时可抵消水流
   const canGoStraight = p.boatSpeed > p.current;
+  // 垂直到达要求 vx = bx + current = 0 ⇒ -v·sinθ = -current ⇒ θ = +asin(current/v)
   const straightHeadingDeg = canGoStraight
-    ? -Math.asin(Math.min(1, p.current / p.boatSpeed)) * 180 / Math.PI
+    ? Math.asin(Math.min(1, p.current / p.boatSpeed)) * 180 / Math.PI
     : 0;
   // 最短位移：能垂直时就是河宽；不能时合速度尽可能贴近垂直方向
   const minDistance = canGoStraight

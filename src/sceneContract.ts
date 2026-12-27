@@ -17,6 +17,29 @@ export interface ParamRange {
   min: number; max: number; step: number; unit: string;
 }
 
+/**
+ * 姿态映射：把「物理量里的方向角」翻译成 2D 画布旋转 / 3D 绕 y 旋转。
+ * 关键点：base 是「直行（偏角 0）」时物件该朝的方向，gain 是偏角放大倍数。
+ * 后续模型只要声明 source + base + gain，就能被静态断言与矩阵巡检覆盖，
+ * 不必在 2D/3D 各写一遍 atan2 与符号。
+ */
+export interface OrientationSpec {
+  /** 用哪个方向作姿态来源：船头(相对水) / 航迹(合速度) / 暂不映射 */
+  source: 'heading' | 'resultant' | 'none';
+  /** 偏角 0 时的 2D 画布角（弧度，画布 y 向下） */
+  base2D: number;
+  /** 偏角 0 时的 3D 绕 y 角（弧度，渡河方向 -z） */
+  base3D: number;
+  /** 偏角增益：1 = 1:1 等比呈现，不压缩、不过冲 */
+  gain: number;
+  /** 偏角上限（度），防病态参数把物件打成横躺 */
+  clampDeg?: number;
+  note: string;
+}
+
+/** 供姿态映射消费的最小状态量（2D/3D/physics 三处同构）。 */
+export interface OrientationVector { bx: number; by: number; vx: number; vy: number }
+
 export interface SceneSpec {
   id: SceneId;
   label: string;
@@ -37,6 +60,8 @@ export interface SceneSpec {
   };
   /** 全开态信息面板的分组（三组固定，保证文字信息有位置） */
   groups: readonly ['矢量', '读数', '判据'];
+  /** 主体物件的姿态映射（直行基准 + 偏角增益） */
+  orientation: OrientationSpec;
 }
 
 const GROUPS = ['矢量', '读数', '判据'] as const;
@@ -53,6 +78,7 @@ export const SCENE_SPECS: Record<SceneId, SceneSpec> = {
     world: { halfX: 17, halfZ: 6, actorRadius: 0.75, span: 8, scaleMax: 8, arrowSpan: 12,
       note: '导轨 34 长、玻璃管 14 高；蜡块球半径 0.75' },
     groups: GROUPS,
+    orientation: { source: 'none', base2D: 0, base3D: 0, gain: 1, note: '蜡块/玻璃管无朝向姿态' },
   },
   river: {
     id: 'river', label: '小船渡河',
@@ -67,6 +93,10 @@ export const SCENE_SPECS: Record<SceneId, SceneSpec> = {
     world: { halfX: 24, halfZ: 15, actorRadius: 2.7, span: 24.6, scaleMax: 3.4, arrowSpan: 9,
       note: '水池 60×40、岸 z=±21；px 夹 ±24、pz 夹 ±12.3（已扣船半长）' },
     groups: GROUPS,
+    // 船身朝船头（相对水速度）方向，不朝航迹；直行时船首正对对岸。
+    // 2D 画布 y 向下 ⇒ 基准 -π/2；3D 渡河方向 -z ⇒ 基准 +π/2；gain=1 等比，偏角不打折。
+    orientation: { source: 'heading', base2D: -Math.PI / 2, base3D: Math.PI / 2, gain: 1, clampDeg: 80,
+      note: '正偏角=船头偏上游(左)，船体等比左倾；负偏角右倾；与滑块 headingDeg 同号' },
   },
   rope: {
     id: 'rope', label: '绳关联',
@@ -78,6 +108,7 @@ export const SCENE_SPECS: Record<SceneId, SceneSpec> = {
     world: { halfX: 18, halfZ: 8, actorRadius: 1.6, span: 14, scaleMax: 1.5, arrowSpan: 7,
       note: '地面 44×26、滑轮 (10,8,0)；小车半宽 1.6' },
     groups: GROUPS,
+    orientation: { source: 'none', base2D: 0, base3D: 0, gain: 1, note: '小车沿水平槽，姿态恒定' },
   },
   rod: {
     id: 'rod', label: '杆关联',
@@ -89,8 +120,40 @@ export const SCENE_SPECS: Record<SceneId, SceneSpec> = {
     world: { halfX: 18, halfZ: 6, actorRadius: 1.1, span: 16, scaleMax: 1.5, arrowSpan: 8,
       note: '竖直槽 x=-9、水平地面 36 宽；球半径 1.1、杆长 16' },
     groups: GROUPS,
+    orientation: { source: 'none', base2D: 0, base3D: 0, gain: 1, note: '两球沿槽，杆由四元数单独定姿' },
   },
 };
+
+/** 从状态量直接取偏角（弧度）：正=偏上游/左，负=偏下游/右，与参数 headingDeg 同号。 */
+export function headingDelta(st: OrientationVector, source: OrientationSpec['source']): number {
+  if (source === 'heading') return Math.atan2(-st.bx, st.by);
+  if (source === 'resultant') return Math.atan2(-st.vx, st.vy);
+  return 0;
+}
+
+/** 统一的偏角限幅（弧度）。 */
+function clampDelta(d: number, spec: OrientationSpec): number {
+  const lim = (spec.clampDeg ?? 90) * Math.PI / 180;
+  return Math.max(-lim, Math.min(lim, d));
+}
+
+/** 2D 画布旋转：直行基准 - 偏角（画布 y 向下，角增为顺时针）。 */
+export function orient2D(id: SceneId, st: OrientationVector): number {
+  const o = SCENE_SPECS[id].orientation;
+  return o.base2D - clampDelta(headingDelta(st, o.source), o) * o.gain;
+}
+
+/** 3D 绕 y 旋转：直行基准 + 偏角（局部 +x 绕 y 转向 -z）。 */
+export function orient3D(id: SceneId, st: OrientationVector): number {
+  const o = SCENE_SPECS[id].orientation;
+  return o.base3D + clampDelta(headingDelta(st, o.source), o) * o.gain;
+}
+
+/** 调试/巡检用：偏角的角度值（度）。 */
+export function headingDeg(st: OrientationVector, id: SceneId): number {
+  return headingDelta(st, SCENE_SPECS[id].orientation.source) * 180 / Math.PI;
+}
+
 
 export const SCENE_IDS = Object.keys(SCENE_SPECS) as SceneId[];
 

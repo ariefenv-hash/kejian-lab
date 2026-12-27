@@ -6,7 +6,7 @@ import {
   makeBand, noteBand, para, palette, pulley, rodRig, strobe, vectorCircle, type Ctx, type PanelRow,
 } from '../blackboard/draw';
 import { enterProgress, MOTION } from '../blackboard/motion';
-import { SCENE_IDS, SCENE_SPECS } from '../sceneContract';
+import { headingDeg, orient2D, SCENE_IDS, SCENE_SPECS } from '../sceneContract';
 
 /** 2D 示意场景：蜡块 / 渡河 / 绳关联 / 杆关联。 */
 export type Scene = import('../sceneContract').SceneId;
@@ -192,7 +192,9 @@ export const LabCanvas: React.FC<Props> = ({ scene, wax, river, link, theme, dis
         }
         if (D.strobe) { strobe(g, pts, pal, { proj: D.proj, num: D.num }); strobePts = pts.length; }
         const bx = ox + s.px * sx, by = bottom - s.py * scale;
-        boat(g, bx, by, Math.atan2(s.bx, s.by) * .35, Math.min(1, scale * 2.2), pal);
+        // 船身姿态来自统一映射：正对对岸=竖直，向上游偏多少度就等比左倾多少度
+        const boatAng = orient2D('river', s);
+        boat(g, bx, by, boatAng, Math.min(1, scale * 2.2), pal);
         // 矢量合成：长度按主体区高度缩放，标签全部停靠
         if (D.vec) {
           const vmax = Math.max(Math.abs(s.vx), Math.abs(s.vy), river.boatSpeed, river.current, 1);
@@ -209,8 +211,8 @@ export const LabCanvas: React.FC<Props> = ({ scene, wax, river, link, theme, dis
           tag('v 船（相对水）', e2x, e2y, pal.blue, `${river.boatSpeed.toFixed(1)} m/s`);
           tag('v 水（漂流）', e3x, by, pal.cyan, `${river.current.toFixed(1)} m/s`);
           if (Math.abs(river.headingDeg) > 1) {
-            angleArc(g, bx, by, Math.PI / 2, Math.PI / 2 - river.headingDeg * Math.PI / 180, 36, pal.purple);
-            tag('船头偏角 θ', bx + 30, by - 36, pal.purple, `${Math.abs(river.headingDeg)}°`, '读数');
+            angleArc(g, bx, by, Math.PI / 2, Math.PI / 2 + headingDeg(s, 'river') * Math.PI / 180, 36, pal.purple);
+            tag('船头偏角 θ', bx + 30, by - 36, pal.purple, `${Math.abs(headingDeg(s, 'river')).toFixed(1)}°`, '读数');
           }
         }
         // 矢量圆 + 切线：放在主体右上空白，避开船与停靠列
@@ -346,6 +348,14 @@ export const LabCanvas: React.FC<Props> = ({ scene, wax, river, link, theme, dis
         D.num ? 1 : 0, D.pred ? 1 : 0, panel.rows.length].join(',');
       cv.dataset.contract = SCENE_IDS.join(',');
       cv.dataset.principle = SCENE_SPECS[scene].principle;
+      // 姿态映射自检：直行基准、偏角、最终 2D 旋转（矩阵巡检按偏角两端核对）
+      cv.dataset.orientBase = SCENE_SPECS[scene].orientation.base2D.toFixed(4);
+      cv.dataset.orientSource = SCENE_SPECS[scene].orientation.source;
+      if (SCENE_SPECS[scene].orientation.source !== 'none') {
+        const os = riverState(river);
+        cv.dataset.heading = headingDeg(os, scene).toFixed(2);
+        cv.dataset.orient2d = orient2D(scene, os).toFixed(4);
+      } else { cv.dataset.heading = 'n/a'; cv.dataset.orient2d = 'n/a'; }
       cv.dataset.panelMode = full ? 'panel' : 'light';
       // 题图角标：停靠列底部，不压几何与提示条
       if (figure) {

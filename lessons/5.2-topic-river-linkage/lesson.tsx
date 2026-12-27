@@ -55,7 +55,7 @@ const Lesson: React.FC<LessonProps> = ({ theme }) => {
   const pickPreset = (id: string) => {
     setPreset(id); P.reset(); setCritical(id === 'slowboat');
     if (id === 'mintime') { setScene('river'); setRiver({ ...DEFAULT_RIVER, headingDeg: 0 }); }
-    if (id === 'straight') { setScene('river'); setRiver({ ...DEFAULT_RIVER, headingDeg: -37 }); }
+    if (id === 'straight') { setScene('river'); setRiver({ ...DEFAULT_RIVER, headingDeg: 37 }); }
     if (id === 'slowboat') { setScene('river'); setRiver({ ...DEFAULT_RIVER, boatSpeed: 2, current: 5 }); }
     if (id === 'rope45') { setScene('rope'); setLink({ ...DEFAULT_LINK, angleDeg: 45 }); }
     if (id === 'rod45') { setScene('rod'); setLink({ ...DEFAULT_LINK, angleDeg: 45 }); }
@@ -72,7 +72,7 @@ const Lesson: React.FC<LessonProps> = ({ theme }) => {
 
   const critItems = scene === 'river'
     ? [{ v: 90, label: 'θ = 90° 时间最短', tip: '船头垂直河岸' },
-       ...(rs.canGoStraight ? [{ v: Math.round(Math.abs(rs.straightHeadingDeg) * 10) / 10, label: 'θ 位移最短', tip: '合速度垂直河岸' }]
+       ...(rs.canGoStraight ? [{ v: Math.round(rs.straightHeadingDeg * 10) / 10, label: 'θ 位移最短', tip: '合速度垂直河岸（偏上游）' }]
          : [{ v: 0, label: 'v船 < v水 相切', tip: '矢量圆切线' }])]
     : [{ v: 45, label: 'θ = 45°', tip: '沿绳/杆分量与合速度成等腰关系' }];
 

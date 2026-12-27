@@ -285,6 +285,36 @@ check(/\.lab-canvas\[data-density="5"\] \{ height: clamp\(470px/.test(css) &&
       (css.match(/\.lab-canvas\[data-density=/g) || []).length >= 5,
   'CSS 按密度给画布增高：全开态有足够物理空间完整显示');
 
+// 14. 姿态映射：直行基准 + 等比偏角，2D/3D 共用一份声明（回应「船的偏转角度呈现」）
+const contract2 = read('src/sceneContract.ts'), phy = read('src/physics.ts');
+check(/export interface OrientationSpec/.test(contract2) &&
+      /export function headingDelta/.test(contract2) &&
+      /export function orient2D/.test(contract2) && /export function orient3D/.test(contract2),
+  '朝向映射统一声明：source / base2D / base3D / gain / clampDeg');
+check(/source: 'heading', base2D: -Math\.PI \/ 2, base3D: Math\.PI \/ 2, gain: 1, clampDeg: 80/.test(contract2),
+  '渡河模型：直行基准 -π/2(2D) / +π/2(3D)，增益 1 等比不压缩');
+check(/orient2D\('river', s\)/.test(canvas2) && /boat\(g, bx, by, boatAng/.test(canvas2),
+  '2D 船体旋转来自统一映射，不再写 .35 压缩系数');
+check(/boat\.rotation\.y = orient3D\('river', q\)/.test(three),
+  '3D 船体旋转来自同一份映射，不再各写 atan2');
+check(!/Math\.atan2\(s\.bx, s\.by\) \* \.35/.test(canvas2) && !/boat\.rotation\.y = Math\.atan2/.test(three),
+  '旧的压缩系数与分离 atan2 已移除');
+check(/cv\.dataset\.orient2d/.test(canvas2) && /el\.dataset\.orient3d/.test(three) &&
+      /cv\.dataset\.heading/.test(canvas2) && /el\.dataset\.heading/.test(three),
+  '2D/3D 暴露偏角与最终旋转自检数据，供矩阵巡检核对');
+// 符号链：正偏角=偏上游(左)，垂直到达偏角必须为正
+check(/正=偏上游\(左\)/.test(phy) &&
+      /Math\.asin\(Math\.min\(1, p\.current \/ p\.boatSpeed\)\) \* 180 \/ Math\.PI/.test(phy) &&
+      !/\?-Math\.asin/.test(phy),
+  'physics 符号链修对：注释、垂直到达偏角与 bx=-v·sinθ 同号');
+check(['lessons/5.2-motion-composition/lesson.tsx','lessons/5.2-topic-river-linkage/lesson.tsx']
+      .every(f => /headingDeg: 37/.test(read(f)) && /straightHeadingDeg \* 10/.test(read(f))),
+  '垂直到达预设 +37°、临界药丸保留符号，与映射同号');
+check(/Math\.PI \/ 2 \+ headingDeg\(s, 'river'\) \* Math\.PI \/ 180/.test(canvas2),
+  '偏角弧与船体同一方向约定（数学角 π/2 + δ）');
+check(/orientation-mapping|朝向映射/.test(read('scripts/verify-scenes.cjs')),
+  '朝向映射已纳入真浏览器矩阵巡检');
+
 console.log(`通过 ${oks.length} 项` + (errs.length ? `，失败 ${errs.length} 项` : ''));
 for (const e of errs) console.log('  ✗ ' + e);
 if (!errs.length) console.log('  ✓ 目录、课时契约、版权处置、3D 就绪、实验田组件全部通过');
