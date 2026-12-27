@@ -221,13 +221,14 @@ check(/cv\.dataset\.elements/.test(canvas2) && /cv\.dataset\.contract/.test(canv
 check(exists('scripts/verify-scenes.cjs') && /verify-scenes/.test(read('.github/workflows/ci.yml')),
   '矩阵巡检脚本存在且已接入 CI');
 
-// 12. 排版稳定：批注栏固定在画布内角位、控件区收成等宽行面板（回应「堆组件杂乱不齐整」）
+// 12. 排版稳定：批注栏固定在视口右下角（全局批注）、控件区收成等宽行面板
 check(/className=\{`penbar-float/.test(inkSrc) && /data-pen-open/.test(inkSrc) &&
       /data-act="penbar-toggle"/.test(inkSrc),
-  '批注栏改为画布内浮动层，可收起成小胶囊');
-check(/\.penbar-float \{[\s\S]*?position: absolute[^}]*right: 10px; bottom: 6px/s.test(css) &&
-      /flex-direction: column-reverse/.test(css),
-  '批注栏锚定角位、展开只向上长，胶囊位置不漂移');
+  '批注栏为视口级浮动层，可收起成小胶囊');
+check(/\.penbar-float \{[\s\S]*?position: fixed; right: 16px; bottom: 16px; z-index: 70/s.test(css) &&
+      /flex-direction: column-reverse/.test(css) &&
+      /\.ink-overlay \{[\s\S]*?position: fixed; inset: 0; width: 100vw; height: 100vh/.test(css),
+  '批注栏锚定视口右下角、画布覆盖全视口，展开只向上长');
 check(/const \[open, setOpen\] = useState\(false\)/.test(inkSrc),
   '批注栏默认收起，只在右下角留一个胶囊');
 check(/\.lesson-body \{[\s\S]*?align-items: stretch/.test(css),
@@ -337,11 +338,12 @@ check(/\.reveal-layer\.fresh :is\(/.test(css) && /nth-child\(8\)/.test(css) && /
 check(/data-reveal-next="1"/.test(read('src/components/DrillPanel.tsx')) &&
       /继续 · 播放下一题/.test(read('src/components/DrillPanel.tsx')),
   '练习面板接入同一「继续播放下一题」语义');
-check(/\.is-fullscreen \.ink-overlay \{ position: fixed/.test(css) && /100vw; height: 100vh/.test(css),
-  '绘画板在全屏时覆盖整个视口（整屏涂鸦）');
-check(/\.is-fullscreen \.penbar-float \{ position: fixed/.test(css) &&
+check(/\.ink-overlay \{[\s\S]*?width: 100vw; height: 100vh/.test(css) &&
+      /\.is-fullscreen \.ink-overlay \{ z-index: 60/.test(css),
+  '绘画板默认覆盖整个视口，全屏时抬高层级（整屏涂鸦）');
+check(/\.is-fullscreen \.penbar-float \{ bottom: 12px/.test(css) &&
       /\.is-fullscreen \.reveal-controls \{[\s\S]*?position: sticky; bottom: 10px; z-index: 65/.test(css),
-  '全屏涂鸦时胶囊固定角位、控制条仍可翻页');
+  '全屏涂鸦时胶囊仍固定角位、控制条仍可翻页');
 check(/const r = el\.getBoundingClientRect\(\), dpr/.test(inkSrc) &&
       /const r = el\.getBoundingClientRect\(\);\n      g\.clearRect/.test(inkSrc),
   '画笔层按画布自身量尺寸，全屏 fixed 下坐标不失真');
@@ -374,9 +376,9 @@ check(/\[data-stage="4"\] \.lesson-body \{ grid-template-columns: minmax\(0, 1fr
 check(!/data-stage="5"\] \.lesson-body/.test(css) &&
       /\.lesson-body \{ display: grid; grid-template-columns: minmax\(280px, 1fr\) minmax\(420px, 1\.25fr\)/.test(css),
   '无 stage5 覆盖规则：切到下一环节自然回到两列半屏分布');
-check(/\[data-stage="4"\] \.penbar-float \{ display: none/.test(css) &&
-      /\.is-fullscreen \[data-stage="4"\] \.penbar-float \{ display: flex/.test(css),
-  '小结环节画笔层仍仅供全屏涂鸦，非全屏不叠在黑板上');
+check(!/\[data-stage="4"\] \.penbar-float \{ display: none/.test(css) &&
+      /\.is-fullscreen \[data-stage="4"\] \.lesson-body/.test(css),
+  '小结环节仍可全局批注（胶囊不随演示区隐藏）');
 check(/preview-blackboard\.png/.test(read('scripts/smoke.cjs')) &&
       /切到下一环节重新回到左右半屏分布/.test(read('scripts/smoke.cjs')),
   '真浏览器冒烟覆盖黑板逐条、全宽与恢复半屏');
@@ -442,6 +444,24 @@ check(exists('scripts/verify-layout.cjs') && /字符级显示|工具条贴视口
   '命令行布局/字符实测脚本含几何断言与截图');
 check(/verify:layout/.test(read('package.json')) && /verify-layout\.cjs/.test(read('.github/workflows/ci.yml')),
   '实测脚本接入 npm 与 CI');
+
+// 20. 红框延长 + 批注全局化
+check(/\.cpill \{[\s\S]*?flex: 0 0 auto; display: inline-flex; align-items: center/.test(css) &&
+      /\.cpill \.latex-inline \{ display: inline-flex/.test(css),
+  '临界红框按内容延长且图标/文字同一行（不再压窄折行、字体偏下）');
+check(/\.cpill \{[\s\S]*?min-height: 26px; height: auto/.test(css),
+  '药丸高度自适应，文字不再溢出红框');
+check(/批注是对整节课的全局批注/.test(read('src/components/LessonFrame.tsx')) &&
+      /<InkLayer[\s\S]*?<div className="lesson-body">/.test(read('src/components/LessonFrame.tsx')),
+  'InkLayer 提到课时顶层，批注不随演示模型卸载');
+check(/window\.addEventListener\('resize', resize\)/.test(read('src/components/InkLayer.tsx')),
+  'fixed 批注画布在视口变化时重设位图');
+check(/\.penbar-float \{ right: 12px; bottom: calc\(124px/.test(css),
+  '窄屏批注胶囊上移到全宽翻页条上方，仍贴右下角');
+check(/全局工具|视口右下角/.test(read('scripts/smoke.cjs')) &&
+      /批注画布覆盖整个视口/.test(read('scripts/verify-layout.cjs')) &&
+      /图标与文字同一行/.test(read('scripts/verify-layout.cjs')),
+  '冒烟与布局实测均覆盖全局批注、图标文字同行');
 
 console.log(`通过 ${oks.length} 项` + (errs.length ? `，失败 ${errs.length} 项` : ''));
 for (const e of errs) console.log('  ✗ ' + e);

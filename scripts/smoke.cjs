@@ -322,17 +322,20 @@ const path = require('node:path');
   ck(capBox && capBox2 && Math.abs(capBox.y - capBox2.y) < 1 && Math.abs(capBox.x - capBox2.x) < 1,
     '展开后胶囊角位不漂移（向上展开）', JSON.stringify({ a: capBox, b: capBox2 }));
   const layout = await page.evaluate(() => {
-    const f = document.querySelector('[data-penbar]');
-    const box = document.querySelector('.demo-box')?.getBoundingClientRect();
+    const f = document.querySelector('[data-penbar]'), ov = document.querySelector('.ink-overlay');
     const r = f?.getBoundingClientRect();
-    return { pos: f ? getComputedStyle(f).position : '', right: box && r ? Math.round(box.right - r.right) : -1,
-      bottom: box && r ? Math.round(box.bottom - r.bottom) : -1,
+    return { pos: f ? getComputedStyle(f).position : '', right: r ? Math.round(innerWidth - r.right) : -1,
+      bottom: r ? Math.round(innerHeight - r.bottom) : -1,
+      ovPos: ov ? getComputedStyle(ov).position : '', ovW: ov ? Math.round(ov.getBoundingClientRect().width) : 0,
+      ovH: ov ? Math.round(ov.getBoundingClientRect().height) : 0, vw: innerWidth, vh: innerHeight,
       ctrlRows: document.querySelectorAll('.demo-controls > *').length,
       leftH: Math.round(document.querySelector('.jx-left')?.getBoundingClientRect().height || 0),
       rightH: Math.round(document.querySelector('.jx-right')?.getBoundingClientRect().height || 0) };
   });
-  ck(layout.pos === 'absolute' && layout.right >= 8 && layout.right <= 14 && layout.bottom >= 3 && layout.bottom <= 12,
-    '批注栏脱离文档流、稳定锚在画布右下角', JSON.stringify(layout));
+  ck(layout.pos === 'fixed' && layout.right >= 10 && layout.right <= 20 && layout.bottom >= 8 && layout.bottom <= 20,
+    '批注栏为全局工具：fixed 稳定锚在视口右下角', JSON.stringify(layout));
+  ck(layout.ovPos === 'fixed' && Math.abs(layout.ovW - layout.vw) <= 2 && Math.abs(layout.ovH - layout.vh) <= 2,
+    '批注画布覆盖整个视口（全局批注，不限演示模型）', JSON.stringify(layout));
   ck(layout.ctrlRows >= 5 && Math.abs(layout.leftH - layout.rightH) <= 2,
     '控件区收成统一行面板，左右两列等高齐整', JSON.stringify(layout));
   // 工具条换侧 / 撤销 / 清空 真交互

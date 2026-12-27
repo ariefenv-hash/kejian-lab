@@ -109,6 +109,8 @@ export const InkLayer: React.FC<{ theme: M3ThemeTokens; children: React.ReactNod
     el.addEventListener('pointerup', up);
     el.addEventListener('pointercancel', up);
     const ro = new ResizeObserver(resize); ro.observe(hostEl); resize();
+    // 批注画布 fixed 覆盖整个视口：宿主尺寸不变时视口变化也要重设位图
+    window.addEventListener('resize', resize);
     const key = (e: KeyboardEvent) => {
       const tag = (e.target as HTMLElement)?.tagName;
       if (tag === 'INPUT' || tag === 'TEXTAREA') return;
@@ -137,7 +139,7 @@ export const InkLayer: React.FC<{ theme: M3ThemeTokens; children: React.ReactNod
     return () => {
       el.removeEventListener('pointerdown', down); el.removeEventListener('pointermove', move);
       el.removeEventListener('pointerup', up); el.removeEventListener('pointercancel', up);
-      window.removeEventListener('keydown', key); ro.disconnect();
+      window.removeEventListener('keydown', key); window.removeEventListener('resize', resize); ro.disconnect();
       window.clearTimeout(straightenTimer.current);
     };
   }, [onFullscreen]);
@@ -155,7 +157,7 @@ export const InkLayer: React.FC<{ theme: M3ThemeTokens; children: React.ReactNod
     <div className="ink-wrap" ref={host} data-ink={mode} data-ink-mode={mode}>
       {children}
       <canvas ref={cv} className={`ink-overlay${mode !== 'pointer' ? ' active' : ''}${mode === 'eraser' ? ' erase' : ''}`} aria-hidden="true" />
-      {/* 批注栏固定在画布内的稳定角位，脱离文档流，不再往下堆组件、也不随宽度换行抖动 */}
+      {/* 批注栏是全局工具：固定在视口右下角，展开只向上长，不随演示模型位置漂移 */}
       <div className={`penbar-float${leftSide ? ' left' : ''}`}
         data-penbar data-pen-side={leftSide ? 'left' : 'right'} data-pen-open={open ? '1' : '0'}>
         <button type="button" className="penbar-toggle" data-act="penbar-toggle"

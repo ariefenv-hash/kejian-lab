@@ -122,16 +122,17 @@ export const LessonFrame: React.FC<Props> = ({
         </div>
       )}
 
-      <div className="lesson-body">
-        <section className="jx-left" aria-label="讲解">{left}</section>
-        <section className="jx-right" aria-label="演示">
-          <InkLayer theme={theme} onFullscreen={() => setFs(v => !v)}>
+      {/* 批注是对整节课的全局批注，层放在课时顶层，不随演示模型卸载 */}
+      <InkLayer theme={theme} onFullscreen={() => setFs(v => !v)}>
+        <div className="lesson-body">
+          <section className="jx-left" aria-label="讲解">{left}</section>
+          <section className="jx-right" aria-label="演示">
             <div className="demo-box" onDoubleClick={() => setFs(v => !v)}>{demo}</div>
-          </InkLayer>
-          {dock && <div className="lesson-dock" data-dock>{dock}</div>}
-          {controls && <div className="demo-controls">{controls}</div>}
-        </section>
-      </div>
+            {dock && <div className="lesson-dock" data-dock>{dock}</div>}
+            {controls && <div className="demo-controls">{controls}</div>}
+          </section>
+        </div>
+      </InkLayer>
     </div>
   );
 };

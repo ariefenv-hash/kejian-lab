@@ -187,6 +187,58 @@ const fs = require('node:fs');
     console.log(`  ${V.tag} 字符样本 ${glyph.length} 个，示例：` +
       glyph.slice(0, 6).map(g => `${g.sel}"${g.text}"[${g.rect.w}x${g.rect.h}@${g.rect.x},${g.rect.y}]`).join(' '));
 
+    // ②c 红框延长后：图标与文字必须在同一行、且都在药丸框内
+    const pill = await page.evaluate(() => {
+      return [...document.querySelectorAll('.cpill')].map(e => {
+        const r = e.getBoundingClientRect(), ico = e.querySelector('.lab-ico'),
+          txt = e.querySelector('.latex-inline');
+        const ir = ico?.getBoundingClientRect(), tr = txt?.getBoundingClientRect();
+        return {
+          text: (e.innerText || '').trim().replace(/\s+/g, ' '),
+          box: { y: Math.round(r.y), b: Math.round(r.bottom), w: Math.round(r.width), h: Math.round(r.height) },
+          ico: ir ? { y: Math.round(ir.y), cy: Math.round(ir.y + ir.height / 2), b: Math.round(ir.bottom) } : null,
+          txt: tr ? { y: Math.round(tr.y), cy: Math.round(tr.y + tr.height / 2), b: Math.round(tr.bottom) } : null,
+          scrollW: e.scrollWidth, clientW: e.clientWidth, scrollH: e.scrollHeight, clientH: e.clientHeight,
+        };
+      });
+    });
+    ck(pill.length > 0 && pill.every(p => p.ico && p.txt && Math.abs(p.ico.cy - p.txt.cy) <= 6),
+      `${V.tag} 临界红框内图标与文字同一行（中心差≤6px）`, pill);
+    ck(pill.every(p => p.txt && p.txt.y >= p.box.y - 1 && p.txt.b <= p.box.b + 1),
+      `${V.tag} 药丸文字完整落在延长后的红框内`, pill);
+    ck(pill.every(p => p.scrollH <= p.clientH + 1 && p.scrollW <= p.clientW + 1),
+      `${V.tag} 红框无内部折行/溢出`, pill);
+    console.log(`  ${V.tag} 药丸：${pill.map(p => `"${p.text}" ${p.box.w}x${p.box.h} 图标cy=${p.ico?.cy} 文字cy=${p.txt?.cy}`).join(' | ')}`);
+
+    // ②d 批注是全局工具：画布覆盖视口、胶囊固定在视口右下角
+    const ink = await page.evaluate(() => {
+      const ov = document.querySelector('.ink-overlay'), f = document.querySelector('[data-penbar]'),
+        bar = document.querySelector('.reveal-controls');
+      const r = f.getBoundingClientRect(), or = ov.getBoundingClientRect(), br = bar?.getBoundingClientRect();
+      return { ovPos: getComputedStyle(ov).position, ovW: Math.round(or.width), ovH: Math.round(or.height),
+        pos: getComputedStyle(f).position, gapR: Math.round(innerWidth - r.right),
+        gapB: Math.round(innerHeight - r.bottom), vw: innerWidth, vh: innerHeight,
+        overlapBar: br ? !(r.right < br.left || r.left > br.right || r.bottom < br.top || r.top > br.bottom) : false,
+        capTop: Math.round(r.y), capBottom: Math.round(r.bottom), z: getComputedStyle(f).zIndex };
+    });
+    ck(ink.ovPos === 'fixed' && Math.abs(ink.ovW - ink.vw) <= 2 && Math.abs(ink.ovH - ink.vh) <= 2,
+      `${V.tag} 批注画布覆盖整个视口（全局批注，不限演示模型）`, ink);
+    ck(ink.pos === 'fixed' && ink.gapR >= 8 && ink.gapR <= 20 && ink.gapB >= 8 && ink.gapB <= 160,
+      `${V.tag} 批注胶囊固定在视口右下区域（窄屏在翻页条上方）`, ink);
+    ck(!ink.overlapBar,
+      `${V.tag} 批注胶囊与底部翻页工具条矩形不相交`, ink);
+    ck(+ink.z >= 55, `${V.tag} 批注工具层级高于底部工具条`, ink.z);
+    // 切到小结环节：演示区卸载，但全局批注仍在
+    await page.locator('[data-flow-tab="4"]').click();
+    await page.waitForTimeout(300);
+    const inkBB = await page.evaluate(() => {
+      const f = document.querySelector('[data-penbar]');
+      return { visible: !!f && getComputedStyle(f).display !== 'none',
+        pos: f ? getComputedStyle(f).position : '', demoHidden: getComputedStyle(document.querySelector('.demo-box')).display === 'none' };
+    });
+    ck(inkBB.visible && inkBB.pos === 'fixed',
+      `${V.tag} 小结环节演示区卸载后批注仍可用（全局而非仅演示模型）`, inkBB);
+
     // ③ 练习环节：drill-pager 也应定死底部，且不与 reveal 条叠成两条
     await page.locator('[data-flow-tab="5"]').click();
     await page.locator('[data-quiz-nav-item="2"]').click();
@@ -228,7 +280,14 @@ const fs = require('node:fs');
       await page.screenshot({ path: redShot, clip: { x: Math.max(0, red.x - 8), y: Math.max(0, red.y - 20), width: Math.min(V.w - Math.max(0, red.x - 8), red.width + 16), height: Math.min(V.h - Math.max(0, red.y - 20), red.height + 40) } });
       report.screenshots.push(path.basename(redShot));
     }
-    report.viewports.push({ tag: V.tag, w: V.w, h: V.h, states, chars, glyph, drill });
+    // ⑤ 批注胶囊特写（视口右下角）
+    const capBox = await page.locator('[data-penbar]').boundingBox();
+    if (capBox) {
+      const capShot = path.join(OUT, `preview-bottombar-pen-${V.w}.png`);
+      await page.screenshot({ path: capShot, clip: { x: Math.max(0, capBox.x - 12), y: Math.max(0, capBox.y - 12), width: Math.min(V.w - Math.max(0, capBox.x - 12), capBox.width + 24), height: Math.min(V.h - Math.max(0, capBox.y - 12), capBox.height + 24) } });
+      report.screenshots.push(path.basename(capShot));
+    }
+    report.viewports.push({ tag: V.tag, w: V.w, h: V.h, states, chars, glyph, pill, ink, inkBB, drill });
     await page.close();
   }
 

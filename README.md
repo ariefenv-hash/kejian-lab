@@ -97,6 +97,10 @@ KaTeX 0.16.22 全量引入，20 个 woff2 字体由 `scripts/gen-katex.mjs` 压�
 
 长内容逐层展开后不用再翻到底点「继续」：逐层控制条与练习翻页条统一 sticky / 窄屏 fixed 全宽定死视口底部，末尾留白保证内容不被压住；顺带修掉 `revealIn` 动画 `both` 留下的 identity transform 劫持 fixed 包含块的真 bug。验收不只跑断言：`scripts/verify-layout.cjs` 在三视口展开全部层，读 DOM 几何 + 34 个文字样本（文本/rect/字号/颜色/裁切/越界）并落 9 张截图，含截图里那块红字区域与状态框。详见 [docs/原资料特点对照.md](docs/原资料特点对照.md) 第十九节、`docs/verify-layout.json`。
 
+### 红框延长与全局批注（补轮）
+
+临界药丸的 target 图标原本挤掉一行、文字偏下溢出红框：红框改为按内容延长 + `inline-flex` 居中，图标与 LaTeX 文字同排（三视口实测中心重合）。批注从「演示模型内浮动」升级为**全局批注**：InkLayer 提到课时顶层，画笔层 `fixed` 覆盖整个视口、胶囊 `fixed` 视口右下角，小结环节仍可用，窄屏避让底部翻页条。截图与命令行几何复核见 [docs/原资料特点对照.md](docs/原资料特点对照.md) 第二十节。
+
 ## 二、3D 到底替代什么（重要）
 
 **不是**「网页加载不了 Three.js」——Three.js 是正常依赖，WebGL 正常渲染，课时页随时可用开关切到实物模式。

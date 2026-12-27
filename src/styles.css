@@ -216,17 +216,21 @@ button { cursor: pointer; }
 
 /* 画笔层 */
 .ink-wrap { position: relative; border-radius: var(--r-md); }
-.ink-overlay { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 12; pointer-events: none; border-radius: var(--r-md); }
+.ink-overlay {
+  /* 全局批注：画布覆盖整个视口，而非只覆盖演示模型 */
+  position: fixed; inset: 0; width: 100vw; height: 100vh;
+  z-index: 12; pointer-events: none; border-radius: 0;
+}
 .ink-overlay.active { pointer-events: auto; touch-action: none; cursor: crosshair; }
 .ink-overlay.erase { cursor: cell; }
-/* 批注工具：画布内右下角稳定浮层（绝对定位，脱离文档流），可收起成小胶囊 */
+/* 批注工具：视口右下角全局浮层（fixed），可收起成小胶囊，展开只向上长 */
 .penbar-float {
-  position: absolute; right: 10px; bottom: 6px; z-index: 14;
+  position: fixed; right: 16px; bottom: 16px; z-index: 70;
   display: flex; flex-direction: column-reverse; align-items: flex-end; gap: 6px;
-  max-width: calc(100% - 20px);
+  max-width: calc(100vw - 24px);
 }
-.penbar-float.left { left: 10px; right: auto; align-items: flex-start; }
-/* 胶囊永远锚在 bottom:10px 的固定角位，展开只向上长，位置不漂移 */
+.penbar-float.left { left: 16px; right: auto; align-items: flex-start; }
+/* 胶囊永远锚在视口右下角，展开只向上长，位置不漂移 */
 .penbar-toggle {
   height: 34px; display: inline-flex; align-items: center; gap: 6px; padding: 0 12px;
   border: 1px solid var(--m3-outline-variant); border-radius: var(--r-full);
@@ -289,7 +293,11 @@ button { cursor: pointer; }
 .critbar { position: relative; width: 100%; height: 9px; }
 .critbar i { position: absolute; top: 0; width: 0; height: 0; border-left: 5px solid transparent;
   border-right: 5px solid transparent; border-bottom: 8px solid var(--m3-error, #e03131); transform: translateX(-5px); }
-.cpill { height: 26px; padding: 0 10px; border-radius: var(--r-full); font-size: 12px; white-space: nowrap;
+.cpill {
+  /* 红框按内容横向延长、不被 flex 压窄：图标与文字才能同排不折行、不偏下 */
+  flex: 0 0 auto; display: inline-flex; align-items: center; gap: 6px;
+  min-height: 26px; height: auto; padding: 3px 12px;
+  border-radius: var(--r-full); font-size: 12px; line-height: 1.35; white-space: nowrap;
   border: 1px solid color-mix(in srgb, var(--m3-error, #e03131) 55%, transparent);
   background: color-mix(in srgb, var(--m3-error, #e03131) 9%, transparent); color: var(--m3-on-surface); }
 .cpill:hover { background: color-mix(in srgb, var(--m3-error, #e03131) 18%, transparent); }
@@ -371,7 +379,8 @@ button { cursor: pointer; }
 .chip2[aria-pressed="true"] { animation: chipIn var(--m3-motion-medium, 320ms) var(--m3-motion-springy, cubic-bezier(.34,1.28,.64,1)) both; }
 @keyframes chipIn { from { transform: translateY(3px) scale(.96); } to { transform: none; } }
 .cpill:hover { transform: translateY(-1px); }
-.cpill .lab-ico { width: 14px; height: 14px; }
+.cpill .lab-ico { width: 14px; height: 14px; flex: none; }
+.cpill .latex-inline { display: inline-flex; align-items: center; vertical-align: middle; }
 .critbar .lab-ico { position: absolute; width: 12px; height: 12px; left: calc(50% - 6px); top: -11px; color: var(--m3-error, #e03131); }
 .seg2-lab, .chips2-lead { display: inline-flex; align-items: center; gap: 4px; font-size: 12px; color: var(--m3-on-surface-variant); }
 .seg2-lab .lab-ico, .chips2-lead .lab-ico { width: 14px; height: 14px; color: var(--m3-primary); }
@@ -484,11 +493,10 @@ details[open] .fold-chevron { transform: rotate(180deg); }
 .reveal-hint { font-size: 11px; color: var(--m3-on-surface-variant); margin-left: auto; }
 [data-reveal-stage="5"] .reveal-hint::after { content: " · 练习由「继续·下一题」逐题播放"; }
 
-/* 全屏涂鸦：画笔层覆盖整个视口，可在讲解与演示之上整屏批注 */
-.is-fullscreen .ink-overlay { position: fixed; inset: 0; width: 100vw; height: 100vh;
-  border-radius: 0; z-index: 60; }
+/* 全屏涂鸦：批注层本就覆盖视口，这里只把层级抬到画笔工具之上 */
+.is-fullscreen .ink-overlay { z-index: 60; }
 .is-fullscreen .ink-overlay.active { background: transparent; }
-.is-fullscreen .penbar-float { position: fixed; right: 16px; bottom: 12px; z-index: 70; }
+.is-fullscreen .penbar-float { bottom: 12px; }
 .is-fullscreen .penbar-float.left { left: 16px; right: auto; }
 /* 全屏涂鸦时仍可翻页：控制条浮在画笔层之上 */
 .is-fullscreen .reveal-controls {
@@ -506,10 +514,8 @@ details[open] .fold-chevron { transform: rotate(180deg); }
 [data-stage="4"] .jx-right .demo-box,
 [data-stage="4"] .jx-right .lesson-dock,
 [data-stage="4"] .jx-right .demo-controls { display: none; }
-/* 小结环节的画笔层仅供全屏涂鸦：非全屏收起胶囊，避免叠在黑板上 */
-[data-stage="4"] .penbar-float { display: none; }
+/* 小结环节同样可全局批注：胶囊是视口级工具，不再随演示区隐藏 */
 .is-fullscreen [data-stage="4"] .lesson-body { grid-template-columns: minmax(0, 1fr); }
-.is-fullscreen [data-stage="4"] .penbar-float { display: flex; }
 
 .bb-board { display: flex; flex-direction: column; min-height: 480px; padding: 18px 20px 14px;
   border-radius: var(--r-md);
@@ -622,4 +628,7 @@ details[open] .fold-chevron { transform: rotate(180deg); }
   }
   .lesson { padding-bottom: 96px; }
   .reveal-layers { padding-bottom: 78px; }
+  /* 底部翻页条全宽 fixed（窄屏两行约 106px），批注胶囊上移到它上方，仍贴右下角 */
+  .penbar-float { right: 12px; bottom: calc(124px + env(safe-area-inset-bottom, 0px)); }
+  .penbar-float.left { left: 12px; right: auto; }
 }

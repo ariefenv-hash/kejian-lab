@@ -130,24 +130,24 @@
             "rect": {
               "x": 38,
               "y": 65,
-              "w": 113,
+              "w": 137,
               "h": 26,
               "b": 91,
-              "r": 151
+              "r": 175
             },
             "color": "rgb(22, 29, 29)",
             "border": "color(srgb 0.878431 0.192157 0.192157 / 0.55)",
             "inParent": true
           },
           {
-            "text": "θ 位移最短",
+            "text": "θ\n 位移最短",
             "rect": {
-              "x": 157,
+              "x": 181,
               "y": 65,
-              "w": 80,
+              "w": 104,
               "h": 26,
               "b": 91,
-              "r": 237
+              "r": 285
             },
             "color": "rgb(22, 29, 29)",
             "border": "color(srgb 0.878431 0.192157 0.192157 / 0.55)",
@@ -227,10 +227,10 @@
           "rect": {
             "x": 38,
             "y": 65,
-            "w": 113,
+            "w": 137,
             "h": 26,
             "b": 91,
-            "r": 151
+            "r": 175
           },
           "parent": {
             "x": 38,
@@ -242,7 +242,7 @@
           "clippedY": false,
           "font": "system-ui, -apple-system, \"Segoe U",
           "size": "12px",
-          "line": "18px",
+          "line": "16.2px",
           "color": "rgb(22, 29, 29)",
           "transparent": false,
           "insideParent": true
@@ -251,12 +251,12 @@
           "sel": ".cpill",
           "text": "θ 位移最短",
           "rect": {
-            "x": 157,
+            "x": 181,
             "y": 65,
-            "w": 80,
+            "w": 104,
             "h": 26,
             "b": 91,
-            "r": 237
+            "r": 285
           },
           "parent": {
             "x": 38,
@@ -268,7 +268,7 @@
           "clippedY": false,
           "font": "system-ui, -apple-system, \"Segoe U",
           "size": "12px",
-          "line": "18px",
+          "line": "16.2px",
           "color": "rgb(22, 29, 29)",
           "transparent": false,
           "insideParent": true
@@ -665,14 +665,14 @@
         },
         {
           "sel": ".player-time",
-          "text": "t=−0.12/40.00s",
+          "text": "t=0.03/40.00s",
           "rect": {
             "x": 38,
             "y": -551,
-            "w": 94,
+            "w": 84,
             "h": 18,
             "b": -533,
-            "r": 132
+            "r": 122
           },
           "parent": {
             "x": 38,
@@ -1106,6 +1106,73 @@
           "insideParent": true
         }
       ],
+      "pill": [
+        {
+          "text": "θ=90 ∘ 时间最短",
+          "box": {
+            "y": 65,
+            "b": 91,
+            "w": 137,
+            "h": 26
+          },
+          "ico": {
+            "y": 71,
+            "cy": 78,
+            "b": 85
+          },
+          "txt": {
+            "y": 70,
+            "cy": 78,
+            "b": 86
+          },
+          "scrollW": 135,
+          "clientW": 135,
+          "scrollH": 24,
+          "clientH": 24
+        },
+        {
+          "text": "θ 位移最短",
+          "box": {
+            "y": 65,
+            "b": 91,
+            "w": 104,
+            "h": 26
+          },
+          "ico": {
+            "y": 71,
+            "cy": 78,
+            "b": 85
+          },
+          "txt": {
+            "y": 70,
+            "cy": 78,
+            "b": 86
+          },
+          "scrollW": 102,
+          "clientW": 102,
+          "scrollH": 24,
+          "clientH": 24
+        }
+      ],
+      "ink": {
+        "ovPos": "fixed",
+        "ovW": 390,
+        "ovH": 844,
+        "pos": "fixed",
+        "gapR": 12,
+        "gapB": 124,
+        "vw": 390,
+        "vh": 844,
+        "overlapBar": false,
+        "capTop": 686,
+        "capBottom": 720,
+        "z": "70"
+      },
+      "inkBB": {
+        "visible": true,
+        "pos": "fixed",
+        "demoHidden": true
+      },
       "drill": {
         "d": {
           "y": 787,
@@ -1256,24 +1323,24 @@
             "rect": {
               "x": 43,
               "y": 228,
-              "w": 113,
+              "w": 137,
               "h": 26,
               "b": 254,
-              "r": 157
+              "r": 181
             },
             "color": "rgb(22, 29, 29)",
             "border": "color(srgb 0.878431 0.192157 0.192157 / 0.55)",
             "inParent": true
           },
           {
-            "text": "θ 位移最短",
+            "text": "θ\n 位移最短",
             "rect": {
-              "x": 163,
+              "x": 187,
               "y": 228,
-              "w": 80,
+              "w": 104,
               "h": 26,
               "b": 254,
-              "r": 243
+              "r": 291
             },
             "color": "rgb(22, 29, 29)",
             "border": "color(srgb 0.878431 0.192157 0.192157 / 0.55)",
@@ -1353,10 +1420,10 @@
           "rect": {
             "x": 43,
             "y": 228,
-            "w": 113,
+            "w": 137,
             "h": 26,
             "b": 254,
-            "r": 157
+            "r": 181
           },
           "parent": {
             "x": 43,
@@ -1368,7 +1435,7 @@
           "clippedY": false,
           "font": "system-ui, -apple-system, \"Segoe U",
           "size": "12px",
-          "line": "18px",
+          "line": "16.2px",
           "color": "rgb(22, 29, 29)",
           "transparent": false,
           "insideParent": true
@@ -1377,12 +1444,12 @@
           "sel": ".cpill",
           "text": "θ 位移最短",
           "rect": {
-            "x": 163,
+            "x": 187,
             "y": 228,
-            "w": 80,
+            "w": 104,
             "h": 26,
             "b": 254,
-            "r": 243
+            "r": 291
           },
           "parent": {
             "x": 43,
@@ -1394,7 +1461,7 @@
           "clippedY": false,
           "font": "system-ui, -apple-system, \"Segoe U",
           "size": "12px",
-          "line": "18px",
+          "line": "16.2px",
           "color": "rgb(22, 29, 29)",
           "transparent": false,
           "insideParent": true
@@ -2232,6 +2299,73 @@
           "insideParent": true
         }
       ],
+      "pill": [
+        {
+          "text": "θ=90 ∘ 时间最短",
+          "box": {
+            "y": 228,
+            "b": 254,
+            "w": 137,
+            "h": 26
+          },
+          "ico": {
+            "y": 234,
+            "cy": 241,
+            "b": 248
+          },
+          "txt": {
+            "y": 233,
+            "cy": 241,
+            "b": 249
+          },
+          "scrollW": 135,
+          "clientW": 135,
+          "scrollH": 24,
+          "clientH": 24
+        },
+        {
+          "text": "θ 位移最短",
+          "box": {
+            "y": 228,
+            "b": 254,
+            "w": 104,
+            "h": 26
+          },
+          "ico": {
+            "y": 234,
+            "cy": 241,
+            "b": 248
+          },
+          "txt": {
+            "y": 233,
+            "cy": 241,
+            "b": 249
+          },
+          "scrollW": 102,
+          "clientW": 102,
+          "scrollH": 24,
+          "clientH": 24
+        }
+      ],
+      "ink": {
+        "ovPos": "fixed",
+        "ovW": 768,
+        "ovH": 1024,
+        "pos": "fixed",
+        "gapR": 12,
+        "gapB": 124,
+        "vw": 768,
+        "vh": 1024,
+        "overlapBar": false,
+        "capTop": 866,
+        "capBottom": 900,
+        "z": "70"
+      },
+      "inkBB": {
+        "visible": true,
+        "pos": "fixed",
+        "demoHidden": true
+      },
       "drill": {
         "d": {
           "y": 967,
@@ -2382,24 +2516,24 @@
             "rect": {
               "x": 608,
               "y": 755,
-              "w": 113,
+              "w": 137,
               "h": 26,
               "b": 781,
-              "r": 722
+              "r": 746
             },
             "color": "rgb(22, 29, 29)",
             "border": "color(srgb 0.878431 0.192157 0.192157 / 0.55)",
             "inParent": true
           },
           {
-            "text": "θ 位移最短",
+            "text": "θ\n 位移最短",
             "rect": {
-              "x": 728,
+              "x": 752,
               "y": 755,
-              "w": 80,
+              "w": 104,
               "h": 26,
               "b": 781,
-              "r": 808
+              "r": 856
             },
             "color": "rgb(22, 29, 29)",
             "border": "color(srgb 0.878431 0.192157 0.192157 / 0.55)",
@@ -2479,10 +2613,10 @@
           "rect": {
             "x": 608,
             "y": 755,
-            "w": 113,
+            "w": 137,
             "h": 26,
             "b": 781,
-            "r": 722
+            "r": 746
           },
           "parent": {
             "x": 608,
@@ -2494,7 +2628,7 @@
           "clippedY": false,
           "font": "system-ui, -apple-system, \"Segoe U",
           "size": "12px",
-          "line": "18px",
+          "line": "16.2px",
           "color": "rgb(22, 29, 29)",
           "transparent": false,
           "insideParent": true
@@ -2503,12 +2637,12 @@
           "sel": ".cpill",
           "text": "θ 位移最短",
           "rect": {
-            "x": 728,
+            "x": 752,
             "y": 755,
-            "w": 80,
+            "w": 104,
             "h": 26,
             "b": 781,
-            "r": 808
+            "r": 856
           },
           "parent": {
             "x": 608,
@@ -2520,7 +2654,7 @@
           "clippedY": false,
           "font": "system-ui, -apple-system, \"Segoe U",
           "size": "12px",
-          "line": "18px",
+          "line": "16.2px",
           "color": "rgb(22, 29, 29)",
           "transparent": false,
           "insideParent": true
@@ -2917,19 +3051,19 @@
         },
         {
           "sel": ".player-time",
-          "text": "t=−0.02/40.00s",
+          "text": "t=0.04/40.00s",
           "rect": {
             "x": 914,
             "y": 397,
-            "w": 94,
+            "w": 84,
             "h": 18,
             "b": 415,
-            "r": 1008
+            "r": 998
           },
           "parent": {
             "x": 608,
             "y": 385,
-            "r": 1008,
+            "r": 998,
             "b": 427
           },
           "clippedX": false,
@@ -3358,6 +3492,73 @@
           "insideParent": true
         }
       ],
+      "pill": [
+        {
+          "text": "θ=90 ∘ 时间最短",
+          "box": {
+            "y": 755,
+            "b": 781,
+            "w": 137,
+            "h": 26
+          },
+          "ico": {
+            "y": 761,
+            "cy": 768,
+            "b": 775
+          },
+          "txt": {
+            "y": 760,
+            "cy": 768,
+            "b": 776
+          },
+          "scrollW": 135,
+          "clientW": 135,
+          "scrollH": 24,
+          "clientH": 24
+        },
+        {
+          "text": "θ 位移最短",
+          "box": {
+            "y": 755,
+            "b": 781,
+            "w": 104,
+            "h": 26
+          },
+          "ico": {
+            "y": 761,
+            "cy": 768,
+            "b": 775
+          },
+          "txt": {
+            "y": 760,
+            "cy": 768,
+            "b": 776
+          },
+          "scrollW": 102,
+          "clientW": 102,
+          "scrollH": 24,
+          "clientH": 24
+        }
+      ],
+      "ink": {
+        "ovPos": "fixed",
+        "ovW": 1280,
+        "ovH": 1000,
+        "pos": "fixed",
+        "gapR": 16,
+        "gapB": 16,
+        "vw": 1280,
+        "vh": 1000,
+        "overlapBar": false,
+        "capTop": 950,
+        "capBottom": 984,
+        "z": "70"
+      },
+      "inkBB": {
+        "visible": true,
+        "pos": "fixed",
+        "demoHidden": true
+      },
       "drill": {
         "d": {
           "y": 677,
@@ -3379,17 +3580,20 @@
       }
     }
   ],
-  "checks": 105,
+  "checks": 129,
   "failed": [],
   "screenshots": [
     "preview-bottombar-390.png",
     "preview-bottombar-bar-390.png",
     "preview-bottombar-red-390.png",
+    "preview-bottombar-pen-390.png",
     "preview-bottombar-768.png",
     "preview-bottombar-bar-768.png",
     "preview-bottombar-red-768.png",
+    "preview-bottombar-pen-768.png",
     "preview-bottombar-1280.png",
     "preview-bottombar-bar-1280.png",
-    "preview-bottombar-red-1280.png"
+    "preview-bottombar-red-1280.png",
+    "preview-bottombar-pen-1280.png"
   ]
 }
