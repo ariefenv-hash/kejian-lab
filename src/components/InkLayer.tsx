@@ -40,7 +40,8 @@ export const InkLayer: React.FC<{ theme: M3ThemeTokens; children: React.ReactNod
     const g = el.getContext('2d');
     if (!g) return;
     const resize = () => {
-      const r = hostEl.getBoundingClientRect(), dpr = Math.min(devicePixelRatio || 1, 2);
+      // 以画布自身为准：全屏时 overlay 变 fixed 覆盖视口，宿主尺寸不再等于画布尺寸
+      const r = el.getBoundingClientRect(), dpr = Math.min(devicePixelRatio || 1, 2);
       el.width = Math.round(r.width * dpr); el.height = Math.round(r.height * dpr);
       g.setTransform(dpr, 0, 0, dpr, 0, 0); redraw();
     };
@@ -54,7 +55,7 @@ export const InkLayer: React.FC<{ theme: M3ThemeTokens; children: React.ReactNod
       g.stroke(); g.restore();
     };
     const redraw = () => {
-      const r = hostEl.getBoundingClientRect();
+      const r = el.getBoundingClientRect();
       g.clearRect(0, 0, r.width, r.height);
       st.current.strokes.forEach(stroke); if (st.current.cur) stroke(st.current.cur);
     };
@@ -151,7 +152,7 @@ export const InkLayer: React.FC<{ theme: M3ThemeTokens; children: React.ReactNod
   );
 
   return (
-    <div className="ink-wrap" ref={host} data-ink={mode}>
+    <div className="ink-wrap" ref={host} data-ink={mode} data-ink-mode={mode}>
       {children}
       <canvas ref={cv} className={`ink-overlay${mode !== 'pointer' ? ' active' : ''}${mode === 'eraser' ? ' erase' : ''}`} aria-hidden="true" />
       {/* 批注栏固定在画布内的稳定角位，脱离文档流，不再往下堆组件、也不随宽度换行抖动 */}

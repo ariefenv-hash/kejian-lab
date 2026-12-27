@@ -454,3 +454,54 @@ details[open] .fold-chevron { transform: rotate(180deg); }
 .steps-pager button { border: 1px solid var(--m3-outline-variant); background: transparent; color: inherit;
   border-radius: 8px; padding: 4px 10px; font-size: 11.5px; }
 .steps-pager button:hover { background: var(--m3-secondary-container); color: var(--m3-on-secondary-container); }
+
+
+/* ═══════════ 逐层揭示：分条阐述 / 题目的层次与先后出现 ═══════════ */
+.reveal-flow { display: flex; flex-direction: column; min-height: 100%; }
+.reveal-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
+.reveal-label { font-size: 11.5px; font-weight: 700; letter-spacing: .03em; color: var(--m3-primary); }
+.reveal-count { font-size: 11.5px; font-variant-numeric: tabular-nums; color: var(--m3-on-surface-variant); }
+.reveal-progress { height: 5px; border-radius: var(--r-full); background: var(--m3-surface-container-highest); overflow: hidden; margin-bottom: 14px; }
+.reveal-progress i { display: block; height: 100%; border-radius: var(--r-full); background: var(--m3-primary);
+  transition: width var(--m3-motion-medium, 320ms) var(--m3-motion-emphasized, cubic-bezier(.2,0,0,1)); }
+.reveal-layers { display: flex; flex-direction: column; gap: 14px; flex: 1; }
+.reveal-layer { border-left: 2px solid var(--m3-outline-variant); padding-left: 12px; }
+.reveal-layer.fresh { border-left-color: var(--m3-primary); }
+.reveal-layer-tag { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 7px; }
+.reveal-layer-no { width: 20px; height: 20px; border-radius: 50%; display: grid; place-items: center;
+  background: var(--m3-surface-container-highest); color: var(--m3-primary); font-size: 11px; font-weight: 700; }
+.reveal-layer.fresh .reveal-layer-no { background: var(--m3-primary); color: var(--m3-on-primary); }
+.reveal-layer-tag b { font-size: 13.5px; color: var(--m3-primary); }
+.reveal-layer-tag em { font-style: normal; font-size: 10.5px; padding: 2px 8px; border-radius: var(--r-full);
+  background: var(--m3-tertiary-container); color: var(--m3-on-tertiary-container); }
+.reveal-layer-body > * { margin-top: 0; }
+/* 层内条目按先后依次浮现：第 1 条 → 第 8 条，形成「层 → 条目」两级层次 */
+.reveal-layer.fresh :is(.reveal-layer-body > *, .reveal-layer-body > ul > li, .reveal-layer-body > ol > li) {
+  animation: revealIn var(--m3-motion-medium, 320ms) var(--m3-motion-emphasized, cubic-bezier(.2,0,0,1)) both;
+}
+@keyframes revealIn { from { opacity: 0; transform: translateY(7px); } to { opacity: 1; transform: none; } }
+.reveal-layer.fresh :is(.reveal-layer-body > *, .reveal-layer-body > ul > li, .reveal-layer-body > ol > li):nth-child(2) { animation-delay: 70ms; }
+.reveal-layer.fresh :is(.reveal-layer-body > *, .reveal-layer-body > ul > li, .reveal-layer-body > ol > li):nth-child(3) { animation-delay: 140ms; }
+.reveal-layer.fresh :is(.reveal-layer-body > *, .reveal-layer-body > ul > li, .reveal-layer-body > ol > li):nth-child(4) { animation-delay: 210ms; }
+.reveal-layer.fresh :is(.reveal-layer-body > *, .reveal-layer-body > ul > li, .reveal-layer-body > ol > li):nth-child(5) { animation-delay: 280ms; }
+.reveal-layer.fresh :is(.reveal-layer-body > *, .reveal-layer-body > ul > li, .reveal-layer-body > ol > li):nth-child(6) { animation-delay: 350ms; }
+.reveal-layer.fresh :is(.reveal-layer-body > *, .reveal-layer-body > ul > li, .reveal-layer-body > ol > li):nth-child(7) { animation-delay: 420ms; }
+.reveal-layer.fresh :is(.reveal-layer-body > *, .reveal-layer-body > ul > li, .reveal-layer-body > ol > li):nth-child(8) { animation-delay: 490ms; }
+.reveal-layer.fresh :is(.reveal-layer-body > *, .reveal-layer-body > ul > li, .reveal-layer-body > ol > li):nth-child(9) { animation-delay: 560ms; }
+.reveal-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 7px;
+  margin-top: 16px; padding-top: 12px; border-top: 1px solid var(--m3-outline-variant); }
+.reveal-hint { font-size: 11px; color: var(--m3-on-surface-variant); margin-left: auto; }
+[data-reveal-stage="5"] .reveal-hint::after { content: " · 练习由「继续·下一题」逐题播放"; }
+
+/* 全屏涂鸦：画笔层覆盖整个视口，可在讲解与演示之上整屏批注 */
+.is-fullscreen .ink-overlay { position: fixed; inset: 0; width: 100vw; height: 100vh;
+  border-radius: 0; z-index: 60; }
+.is-fullscreen .ink-overlay.active { background: transparent; }
+.is-fullscreen .penbar-float { position: fixed; right: 16px; bottom: 12px; z-index: 70; }
+.is-fullscreen .penbar-float.left { left: 16px; right: auto; }
+/* 全屏涂鸦时仍可翻页：控制条浮在画笔层之上 */
+.is-fullscreen .reveal-controls {
+  position: sticky; bottom: 10px; z-index: 65;
+  background: color-mix(in srgb, var(--m3-surface-container-low) 92%, transparent);
+  border-radius: 14px; padding: 10px; margin-top: auto;
+}

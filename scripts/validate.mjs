@@ -315,6 +315,39 @@ check(/Math\.PI \/ 2 \+ headingDeg\(s, 'river'\) \* Math\.PI \/ 180/.test(canvas
 check(/orientation-mapping|朝向映射/.test(read('scripts/verify-scenes.cjs')),
   '朝向映射已纳入真浏览器矩阵巡检');
 
+// 15. 逐层揭示 + 全屏涂鸦（回应「分条/题目要层次与先后出现 · 绘画板用于全屏涂鸦」）
+const frameSrc = read('src/components/LessonFrame.tsx'), rev = read('src/components/RevealFlow.tsx');
+check(exists('src/components/RevealFlow.tsx') && /export interface RevealLayer/.test(rev) &&
+      /data-reveal-shown/.test(rev) && /reveal-next/.test(rev),
+  '统一逐层揭示组件：层契约 + 继续播放 + 进度数据');
+check(/reveal-prev/.test(rev) && /reveal-all/.test(rev) && /reveal-restart/.test(rev) &&
+      /e\.key\.toLowerCase\(\) === 'n'/.test(rev),
+  '上一步 / 全部展开 / 从头播放 / N 键齐备');
+check(/const layers: RevealLayer\[\]/.test(frameSrc) && /RevealFlow key=\{stage\}/.test(frameSrc),
+  '六个环节统一走 layers，切环节用 key 重置');
+check(/case 0: return \[/.test(frameSrc) && /case 1: return c\.teach\.map/.test(frameSrc) &&
+      /case 2: return \[/.test(frameSrc) && /case 3: return c\.examples\.flatMap/.test(frameSrc) &&
+      /case 4: return \[/.test(frameSrc) && /default: return \[/.test(frameSrc),
+  '目标·导入 / 新知 / 探究 / 例题 / 小结 / 练习 全部拆层');
+check(/例 \$\{i \+ 1\} · 题干/.test(frameSrc) && /例 \$\{i \+ 1\} · 分步解析/.test(frameSrc) &&
+      /例 \$\{i \+ 1\} · 答案与结论/.test(frameSrc),
+  '每道例题按「题干 → 分步解析 → 答案」三层先后出现');
+check(/\.reveal-layer\.fresh :is\(/.test(css) && /nth-child\(8\)/.test(css) && /@keyframes revealIn/.test(css),
+  '层内条目依次浮现（递增 animation-delay）');
+check(/data-reveal-next="1"/.test(read('src/components/DrillPanel.tsx')) &&
+      /继续 · 播放下一题/.test(read('src/components/DrillPanel.tsx')),
+  '练习面板接入同一「继续播放下一题」语义');
+check(/\.is-fullscreen \.ink-overlay \{ position: fixed/.test(css) && /100vw; height: 100vh/.test(css),
+  '绘画板在全屏时覆盖整个视口（整屏涂鸦）');
+check(/\.is-fullscreen \.penbar-float \{ position: fixed/.test(css) &&
+      /\.is-fullscreen \.reveal-controls \{[\s\S]*?position: sticky; bottom: 10px; z-index: 65/.test(css),
+  '全屏涂鸦时胶囊固定角位、控制条仍可翻页');
+check(/const r = el\.getBoundingClientRect\(\), dpr/.test(inkSrc) &&
+      /const r = el\.getBoundingClientRect\(\);\n      g\.clearRect/.test(inkSrc),
+  '画笔层按画布自身量尺寸，全屏 fixed 下坐标不失真');
+check(/全屏.*涂鸦|整屏涂鸦/.test(read('scripts/smoke.cjs')) && /reveal-next/.test(read('scripts/smoke.cjs')),
+  '真浏览器冒烟覆盖逐层揭示与全屏涂鸦');
+
 console.log(`通过 ${oks.length} 项` + (errs.length ? `，失败 ${errs.length} 项` : ''));
 for (const e of errs) console.log('  ✗ ' + e);
 if (!errs.length) console.log('  ✓ 目录、课时契约、版权处置、3D 就绪、实验田组件全部通过');

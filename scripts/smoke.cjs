@@ -151,15 +151,46 @@ const path = require('node:path');
   await page.screenshot({ path: path.join(__dirname, '..', 'docs', 'preview-topic-3d.png') });
   await page.locator('[role="switch"]').first().click();
 
-  // 七块新知与五个例题
+  // 七块新知与五个例题：现在按「层」逐层播放，而非一次平铺
   await page.locator('[data-flow-tab="1"]').click();
   await page.waitForTimeout(300);
-  ck(await page.locator('.jx-block').count() >= 7, '专题新知讲授 ≥7 块');
+  const rf = page.locator('[data-reveal]');
+  const total1 = +(await rf.getAttribute('data-reveal-total'));
+  ck(total1 >= 7 && +(await rf.getAttribute('data-reveal-shown')) === 1 &&
+     await page.locator('[data-reveal-layer]').count() === 1,
+    `新知讲授拆成 ${total1} 层，默认只出现第 1 层`, { total1 });
+  await page.locator('[data-act="reveal-next"]').click();
+  ck(+(await rf.getAttribute('data-reveal-shown')) === 2 && await page.locator('[data-reveal-layer]').count() === 2,
+    '点击「继续」播放下面的内容（第 2 层出现）');
+  await page.locator('[data-act="reveal-prev"]').click();
+  ck(+(await rf.getAttribute('data-reveal-shown')) === 1, '「上一步」可回退一层');
+  await page.locator('[data-act="reveal-all"]').click();
+  ck(+(await rf.getAttribute('data-reveal-shown')) === total1 && await rf.getAttribute('data-reveal-all') === '1',
+    '「全部展开」呈现所有层');
+  ck((await page.locator('.jx-left').innerText()).includes('四、情况'), '展开后出现末尾新知层次的正文');
+  await page.locator('[data-act="reveal-restart"]').click();
+  ck(+(await rf.getAttribute('data-reveal-shown')) === 1, '「从头播放」回到第 1 层');
+  // 层内条目先后浮现（递增 animation-delay）
+  const delays = await page.evaluate(() => [...document.querySelectorAll('.reveal-layer.fresh :is(.reveal-layer-body > *, .reveal-layer-body > ul > li, .reveal-layer-body > ol > li)')]
+    .slice(0, 3).map(e => getComputedStyle(e).animationDelay));
+  ck(delays.length >= 1, '层内条目带依次浮现动效', delays);
+
   await page.locator('[data-flow-tab="3"]').click();
   await page.waitForTimeout(300);
-  ck(await page.locator('.jx-block').count() === 5, '专题 5 道例题精讲');
+  const total3 = +(await rf.getAttribute('data-reveal-total'));
+  ck(total3 === 15 && +(await rf.getAttribute('data-reveal-shown')) === 1,
+    `5 道例题 × (题干/分步解析/答案) = ${total3} 层，逐层播放`, { total3 });
+  await page.locator('[data-act="reveal-next"]').click();
+  await page.locator('[data-act="reveal-next"]').click();
+  const exKeys = await page.locator('[data-reveal-layer]').evaluateAll(es => es.map(e => e.getAttribute('data-reveal-key')));
+  ck(JSON.stringify(exKeys) === JSON.stringify(['ex-0-stem','ex-0-steps','ex-0-ans']),
+    '例题按「题干 → 分步解析 → 答案」的层次先后出现', exKeys);
+  await page.locator('[data-act="reveal-all"]').click();
+  ck(await page.locator('[data-reveal-key^="ex-4"]').count() === 3, '展开后可看到第 5 题全部三层');
   await page.locator('[data-flow-tab="4"]').click();
   await page.waitForTimeout(300);
+  ck(+(await rf.getAttribute('data-reveal-shown')) === 1, '切换环节后逐层揭示重置');
+  await page.locator('[data-act="reveal-all"]').click();
   ck((await page.locator('.jx-left').innerText()).includes('矢量圆'), '小结含矢量圆判据');
 
   await page.locator('[data-flow-tab="5"]').click();
@@ -269,6 +300,31 @@ const path = require('node:path');
   ck(await page.locator('.lab-canvas').getAttribute('data-scene') === 'river', '典型情景一键切换生效');
   await page.locator('[data-act="toggle-fullscreen"]').click();
   ck(await page.locator('[data-lesson-frame]').getAttribute('data-fullscreen') === '1', '全屏切换生效');
+  // 绘画板用于全屏涂鸦：画笔层覆盖整个视口，批注胶囊仍固定右下角
+  const fsInk = await page.evaluate(() => {
+    const o = document.querySelector('.ink-overlay'), f = document.querySelector('[data-penbar]');
+    const cs = o && getComputedStyle(o), r = o?.getBoundingClientRect(), fb = f?.getBoundingClientRect();
+    return { pos: cs?.position, w: Math.round(r?.width || 0), h: Math.round(r?.height || 0),
+      vw: innerWidth, vh: innerHeight, capPos: f && getComputedStyle(f).position,
+      gapR: fb ? Math.round(innerWidth - fb.right) : -1, gapB: fb ? Math.round(innerHeight - fb.bottom) : -1,
+      ctrlPos: getComputedStyle(document.querySelector('.reveal-controls')).position,
+      ctrlZ: getComputedStyle(document.querySelector('.reveal-controls')).zIndex,
+      ctrlBottom: Math.round(document.querySelector('.reveal-controls').getBoundingClientRect().bottom) };
+  });
+  ck(fsInk.pos === 'fixed' && Math.abs(fsInk.w - fsInk.vw) <= 2 && Math.abs(fsInk.h - fsInk.vh) <= 2,
+    '全屏时绘画板覆盖整个视口（可供整屏涂鸦）', fsInk);
+  ck(fsInk.capPos === 'fixed' && fsInk.gapR >= 10 && fsInk.gapR <= 20 && fsInk.gapB >= 8 && fsInk.gapB <= 16,
+    '全屏涂鸦时批注胶囊仍稳定在视口右下角', fsInk);
+  ck(+(fsInk.ctrlZ) > 60 && fsInk.ctrlPos === 'sticky' && fsInk.ctrlBottom <= fsInk.vh,
+    '全屏涂鸦时控制条常驻视口内且浮在画笔层之上，可继续翻页', fsInk);
+  await page.keyboard.press('p');
+  await page.waitForTimeout(200);
+  ck(await page.locator('[data-ink-mode]').getAttribute('data-ink-mode') === 'pen' &&
+     +(await rf.getAttribute('data-reveal-shown')) >= 1, '全屏下 P 键进入整屏涂鸦，讲解层次保持');
+  const inkSize = await page.locator('.ink-overlay').evaluate(e => ({ w: e.width, h: e.height, dpr: devicePixelRatio }));
+  ck(Math.abs(inkSize.w / Math.min(inkSize.dpr, 2) - fsInk.vw) <= 2,
+    '全屏涂鸦画布像素尺寸与视口对齐（resize 按画布自身取尺寸）', inkSize);
+  await page.keyboard.press('v');
   await page.locator('[data-act="toggle-fullscreen"]').click();
   // 数值题提交
   await page.locator('.fold-card', { hasText: '数值填空' }).locator('summary').click();

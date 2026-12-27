@@ -120,7 +120,7 @@ export const DrillPanel: React.FC<{
 
       {/* 三段式：① 读题 ② 作答 ③ 反馈/解析 */}
       <div className={`quiz-item drill-card${answered ? ' done' : ''}`} data-quiz={i}>
-        <div className="quiz-step">第 {pos + 1} / {queue.length} 题 · {answered ? '③ 反馈与解析' : '① 读题并作答'}</div>
+        <div className="quiz-step">第 {pos + 1} / {queue.length} 层 · {answered ? '③ 反馈与解析' : '① 读题并作答'}</div>
         <div className="quiz-q"><span className="quiz-lv">{q.level}</span>{q.q}</div>
         {hint > 0 && <div className="drill-hints" data-drill-hints>
           {HINT_STEPS.slice(0, hint).map((h, n) => <p key={n}><b>第 {n + 1} 步</b> {h}</p>)}
@@ -139,12 +139,14 @@ export const DrillPanel: React.FC<{
             {!answered ? '解析 · ' : answers[i] === q.answer ? '答对了 · ' : '再想想 · '}{q.why}
           </p>
         )}
-        {justRight && <p className="quiz-next-hint">答对了，点「下一题」继续，或按 → 键。</p>}
+        {justRight && <p className="quiz-next-hint">答对了，点「继续 · 播放下一题」，或按 → 键。</p>}
       </div>
 
       <div className="drill-pager">
         <M3Button act="drill-prev" variant="tonal" theme={theme} onClick={() => goto(pos - 1)}>上一题</M3Button>
-        <M3Button act="drill-go-next" variant="filled" theme={theme} onClick={nextQ}>下一题 →</M3Button>
+        <span className="drill-next-wrap" data-reveal-next="1">
+          <M3Button act="drill-go-next" variant="filled" theme={theme} onClick={nextQ}>继续 · 播放下一题</M3Button>
+        </span>
       </div>
 
       <FoldCard title="数值填空（带容差判定 · 附加关）">
