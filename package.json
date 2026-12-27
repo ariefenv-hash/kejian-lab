@@ -16,7 +16,8 @@
     "smoke": "node scripts/smoke.cjs",
     "verify:scenes": "node scripts/verify-scenes.cjs",
     "verify:latex": "node scripts/verify-latex.mjs",
-    "verify:katex-css": "node scripts/gen-katex.mjs --check"
+    "verify:katex-css": "node scripts/gen-katex.mjs --check",
+    "verify:layout": "node scripts/verify-layout.cjs"
   },
   "dependencies": {
     "katex": "0.16.22",

@@ -374,6 +374,15 @@ const path = require('node:path');
     '全屏涂鸦时批注胶囊仍稳定在视口右下角', fsInk);
   ck(+(fsInk.ctrlZ) > 60 && fsInk.ctrlPos === 'sticky' && fsInk.ctrlBottom <= fsInk.vh,
     '全屏涂鸦时控制条常驻视口内且浮在画笔层之上，可继续翻页', fsInk);
+  // 底部工具条：内容可滑动，但翻页按钮不能只在长内容末尾
+  const barState = await page.evaluate(() => {
+    const b = document.querySelector('.reveal-controls'), cs = getComputedStyle(b), r = b.getBoundingClientRect();
+    return { pos: cs.position, bottom: Math.round(r.bottom), vh: innerHeight,
+      scrollable: document.documentElement.scrollHeight > innerHeight + 200 };
+  });
+  ck(barState.pos === 'sticky' && barState.bottom <= barState.vh + 2,
+    '逐层工具条固定在视口范围内（不必翻到底点继续）', JSON.stringify(barState));
+
   await page.keyboard.press('p');
   await page.waitForTimeout(200);
   ck(await page.locator('[data-ink-mode]').getAttribute('data-ink-mode') === 'pen' &&

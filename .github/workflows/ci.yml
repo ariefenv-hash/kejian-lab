@@ -67,6 +67,13 @@ jobs:
           CHROME=$(command -v google-chrome || command -v google-chrome-stable || command -v chromium)
           CHROME_PATH="$CHROME" node scripts/verify-scenes.cjs http://127.0.0.1:8765
 
+      - name: 底部工具条 + 字符显示实测（三视口截图 + 命令行几何核对）
+        env:
+          NODE_PATH: /tmp/kj-ci/node_modules
+        run: |
+          CHROME=$(command -v google-chrome || command -v google-chrome-stable || command -v chromium)
+          CHROME_PATH="$CHROME" node scripts/verify-layout.cjs http://127.0.0.1:8765
+
       - name: 配置 Pages
         if: github.event_name == 'push' && github.ref == 'refs/heads/main'
         uses: actions/configure-pages@v5

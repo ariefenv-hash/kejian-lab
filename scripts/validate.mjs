@@ -427,6 +427,22 @@ check(/canvas 降级单测/.test(read('scripts/verify-latex.mjs')) &&
       /LabCanvas\.tsx/.test(read('scripts/verify-latex.mjs')),
   '片段校验覆盖 canvas 源串与降级单测');
 
+// 19. 底部固定工具条 + 字符显示实测入口
+check(/\.reveal-controls \{[\s\S]*?position: sticky; bottom: 0; z-index: 40/.test(css) &&
+      /\.drill-pager \{[\s\S]*?position: sticky; bottom: 0; z-index: 40/.test(css),
+  '逐层「继续」与练习「继续·播放下一题」统一 sticky 到视口底');
+check(/@media \(max-width: 900px\) \{[\s\S]*?\.reveal-controls, \.drill-pager \{[\s\S]*?position: fixed; left: 0; right: 0; bottom: 0/.test(css),
+  '窄屏两处工具条 fixed 全宽定死屏幕底部');
+check(/animation: revealIn[^;]*backwards/.test(css),
+  '层内动画用 backwards：结束不留 identity transform，避免 fixed 工具条被祖先包含块劫持');
+check(/\[data-reveal-stage="5"\] \.reveal-controls \{[\s\S]*?position: static/.test(css) &&
+      /\.reveal-layers \{ padding-bottom: 66px/.test(css),
+  '练习环节不叠两条固定条；内容末尾留白不被工具条吃掉');
+check(exists('scripts/verify-layout.cjs') && /字符级显示|工具条贴视口底|preview-bottombar-/.test(read('scripts/verify-layout.cjs')),
+  '命令行布局/字符实测脚本含几何断言与截图');
+check(/verify:layout/.test(read('package.json')) && /verify-layout\.cjs/.test(read('.github/workflows/ci.yml')),
+  '实测脚本接入 npm 与 CI');
+
 console.log(`通过 ${oks.length} 项` + (errs.length ? `，失败 ${errs.length} 项` : ''));
 for (const e of errs) console.log('  ✗ ' + e);
 if (!errs.length) console.log('  ✓ 目录、课时契约、版权处置、3D 就绪、实验田组件全部通过');

@@ -93,6 +93,10 @@ KaTeX 0.16.22 全量引入，20 个 woff2 字体由 `scripts/gen-katex.mjs` 压�
 
 第 17 轮的 LaTeX 只覆盖内容层与 DOM 出口；本轮把**剩余文字出口全部收口**：canvas 侧新增 `latexText()` 降级函数，`halo` / 标签队列 / 停靠列 / 信息面板四个出口自动过降级，40+ 处标注源串统一写成 LaTeX（`$v_{\text{合}}$`、`$\theta=53^\circ$`、`$t_{\min}$` 等）；DOM 侧播放器时间、倍速、读数表量名/单位、数值填空单位也走 KaTeX。**全站以 LaTeX 书写，DOM 真排版、canvas 降级呈现**，纯中文叙述与实验田滑块标签不改（守住 drop-in 44/44 一致）。校验扩到 290 段片段 / 4 例降级单测 / 真浏览器 111 项。见 [docs/原资料特点对照.md](docs/原资料特点对照.md) 第十八节。
 
+### 底部工具条与字符实测（补轮）
+
+长内容逐层展开后不用再翻到底点「继续」：逐层控制条与练习翻页条统一 sticky / 窄屏 fixed 全宽定死视口底部，末尾留白保证内容不被压住；顺带修掉 `revealIn` 动画 `both` 留下的 identity transform 劫持 fixed 包含块的真 bug。验收不只跑断言：`scripts/verify-layout.cjs` 在三视口展开全部层，读 DOM 几何 + 34 个文字样本（文本/rect/字号/颜色/裁切/越界）并落 9 张截图，含截图里那块红字区域与状态框。详见 [docs/原资料特点对照.md](docs/原资料特点对照.md) 第十九节、`docs/verify-layout.json`。
+
 ## 二、3D 到底替代什么（重要）
 
 **不是**「网页加载不了 Three.js」——Three.js 是正常依赖，WebGL 正常渲染，课时页随时可用开关切到实物模式。
