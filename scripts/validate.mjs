@@ -255,7 +255,7 @@ check(/HINT_STEPS/.test(drill) && /drill-hint/.test(drill) && /看解析/.test(d
 check(/moveTo\(25, 0\)[\s\S]*?lineTo\(17, -5\)[\s\S]*?lineTo\(-16, -5\)[\s\S]*?lineTo\(-22, -2\.5\)/.test(draw2) &&
       /窄梯形帆|四边形，避免/.test(draw2),
   '2D 船改为窄长多边形船体 + 舱室 + 梯形帆，撤掉播放键式三角旗');
-check(/ExtrudeGeometry\(hullShape/.test(three) && /ShapeCtor/.test(three) && /sailShape/.test(three),
+check(/ExtrudeGeometry\(hullShape/.test(three) && /new THREE\.Shape\(\)/.test(three) && /sailShape/.test(three),
   '3D 船同样换为窄长多边形挤出船体与梯形帆');
 check(/head = false[\s\S]*?Math\.atan2\(b\[1\] - a\[1\][\s\S]*?closePath\(\); g\.fill\(\)/.test(draw2),
   '信息面板矢量图小卡补上箭头端点');

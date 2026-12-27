@@ -6,10 +6,6 @@ import { riverState, ropeState, rodState, waxState, type LinkParams, type RiverP
 import type { Scene } from './LabCanvas';
 import { actorInside, boundsText, clampActor, SCENE_SPECS, type SceneId } from '../sceneContract';
 
-/** @types/three 0.180.0 缺 extras/core/Shape.d.ts，但运行时 three 有该导出；补最小形态类型。 */
-type ShapeLike = { moveTo(x: number, y: number): void; lineTo(x: number, y: number): void; closePath(): void };
-const ShapeCtor = (THREE as unknown as { Shape: new () => ShapeLike }).Shape;
-
 interface Props {
   scene: Scene;
   wax: WaxParams;
@@ -85,7 +81,7 @@ export const Real3DView: React.FC<Props> = ({ scene, wax, river, link, theme }) 
     const boat = new THREE.Group();
     // 窄长多边形船体（尖船首 + 收船尾 + 折角船舷），与 2D 同一形态语义；
     // 半长 2.7 与 sceneContract 的 actorRadius 一致，挤出厚度给出立体吃水感。
-    const hullShape = new ShapeCtor();
+    const hullShape = new THREE.Shape();
     hullShape.moveTo(2.7, 0);
     hullShape.lineTo(1.7, -.78);
     hullShape.lineTo(-1.9, -.78);
@@ -103,7 +99,7 @@ export const Real3DView: React.FC<Props> = ({ scene, wax, river, link, theme }) 
     cabin.position.set(-.5, 1.2, 0); boat.add(cabin);
     const mast = new THREE.Mesh(new THREE.CylinderGeometry(.09, .09, 2.6, 8), mat(theme.onTertiaryContainer));
     mast.position.set(.55, 2.0, 0); boat.add(mast);
-    const sailShape = new ShapeCtor();
+    const sailShape = new THREE.Shape();
     sailShape.moveTo(0, 0); sailShape.lineTo(0, 2.1); sailShape.lineTo(1.05, 1.75); sailShape.lineTo(.9, .35); sailShape.closePath();
     const sail = new THREE.Mesh(new THREE.ShapeGeometry(sailShape), mat(theme.tertiaryContainer));
     sail.position.set(.62, 1.35, .08); boat.add(sail);
