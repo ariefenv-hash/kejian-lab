@@ -150,7 +150,7 @@ const css = read('src/styles.css');
 check((icons.match(/^  \w+: </gm) || []).length >= 18, '统一图标集 ≥18 枚（自绘 path，24×24 网格）');
 check(/data-icon=|data-icon\b/.test(icons) && /currentColor/.test(icons), '图标出口统一 currentColor 与 data-icon 标记');
 check(!/[✎⌖⌫↶↻❚▶▲←]/.test(inkSrc + consoleSrc), '工具区与播放器无字符图标（全部换成 SVG）');
-check(/data-pen-side/.test(inkSrc) && /penbar\.left/.test(css), '工具条换侧功能与两侧样式齐备');
+check(/data-pen-side/.test(inkSrc) && /\.penbar-float\.left/.test(css), '工具条换侧功能与两侧样式齐备');
 check(/createPathInterpolator/.test(read('src/blackboard/motion.ts')) &&
       /installMotionTokens/.test(read('src/App.tsx')) && /--m3-motion-emphasized/.test(css),
   '过渡曲线接实验田 PathInterpolator 并注入 CSS 变量');
@@ -220,6 +220,25 @@ check(/cv\.dataset\.elements/.test(canvas2) && /cv\.dataset\.contract/.test(canv
   '2D 暴露在场元素计数与注册清单，供矩阵巡检核对');
 check(exists('scripts/verify-scenes.cjs') && /verify-scenes/.test(read('.github/workflows/ci.yml')),
   '矩阵巡检脚本存在且已接入 CI');
+
+// 12. 排版稳定：批注栏固定在画布内角位、控件区收成等宽行面板（回应「堆组件杂乱不齐整」）
+check(/className=\{`penbar-float/.test(inkSrc) && /data-pen-open/.test(inkSrc) &&
+      /data-act="penbar-toggle"/.test(inkSrc),
+  '批注栏改为画布内浮动层，可收起成小胶囊');
+check(/\.penbar-float \{[\s\S]*?position: absolute[^}]*right: 10px; bottom: 6px/s.test(css) &&
+      /flex-direction: column-reverse/.test(css),
+  '批注栏锚定角位、展开只向上长，胶囊位置不漂移');
+check(/const \[open, setOpen\] = useState\(false\)/.test(inkSrc),
+  '批注栏默认收起，只在右下角留一个胶囊');
+check(/\.lesson-body \{[\s\S]*?align-items: stretch/.test(css),
+  '左右两列等高，底部齐整');
+check(/\.penbar \{[\s\S]*?width: 312px[^}]*box-sizing: border-box/.test(css),
+  '批注工具面板固定宽度，换行点固定不随视口抖动');
+check(/\.demo-controls \{[\s\S]*?display: grid[\s\S]*?border-radius: 16px/.test(css) &&
+      /\.demo-controls > \* \{ min-width: 0; padding: 10px 12px; border-bottom/.test(css),
+  '控件区收进一张等宽行面板，行距/分隔/内边距统一');
+check(!/\.demo-controls \{ margin-top: 12px; display: flex; flex-direction: column/.test(css),
+  '旧的纵向堆叠控件流已移除');
 
 // 10. 自适应密度：全部打开仍完整且好看（回应「全开不算挤，要保证完整 + 好看」）
 check(/const active = Object\.values\(D\)\.filter\(Boolean\)\.length/.test(canvas2) &&

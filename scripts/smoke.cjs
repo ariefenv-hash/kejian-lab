@@ -204,6 +204,30 @@ const path = require('node:path');
   ck(enh.icons >= 6 && enh.glyphs === 0, '工具条 6 枚自绘 SVG 图标、零字符图标', JSON.stringify({ i: enh.icons, g: enh.glyphs }));
   ck(enh.motionVar.includes('cubic-bezier') && enh.statusAnim === 'statusFlash',
     '动效变量由实验田曲线注入，状态闪入动画生效', JSON.stringify({ v: enh.motionVar, s: enh.statusAnim, f: enh.foldAnim }));
+  // 批注栏默认收起成画布右下角胶囊，展开后位置仍锚定
+  const penFloat = page.locator('[data-penbar]');
+  ck(await penFloat.getAttribute('data-pen-open') === '0', '批注栏默认收起（不遮挡几何）');
+  await page.screenshot({ path: path.join(__dirname, '..', 'docs', 'preview-layout.png'), fullPage: true });
+  const capBox = await page.locator('[data-act="penbar-toggle"]').boundingBox();
+  await page.locator('[data-act="penbar-toggle"]').click();
+  ck(await penFloat.getAttribute('data-pen-open') === '1', '批注栏可展开');
+  const capBox2 = await page.locator('[data-act="penbar-toggle"]').boundingBox();
+  ck(capBox && capBox2 && Math.abs(capBox.y - capBox2.y) < 1 && Math.abs(capBox.x - capBox2.x) < 1,
+    '展开后胶囊角位不漂移（向上展开）', JSON.stringify({ a: capBox, b: capBox2 }));
+  const layout = await page.evaluate(() => {
+    const f = document.querySelector('[data-penbar]');
+    const box = document.querySelector('.demo-box')?.getBoundingClientRect();
+    const r = f?.getBoundingClientRect();
+    return { pos: f ? getComputedStyle(f).position : '', right: box && r ? Math.round(box.right - r.right) : -1,
+      bottom: box && r ? Math.round(box.bottom - r.bottom) : -1,
+      ctrlRows: document.querySelectorAll('.demo-controls > *').length,
+      leftH: Math.round(document.querySelector('.jx-left')?.getBoundingClientRect().height || 0),
+      rightH: Math.round(document.querySelector('.jx-right')?.getBoundingClientRect().height || 0) };
+  });
+  ck(layout.pos === 'absolute' && layout.right >= 8 && layout.right <= 14 && layout.bottom >= 3 && layout.bottom <= 12,
+    '批注栏脱离文档流、稳定锚在画布右下角', JSON.stringify(layout));
+  ck(layout.ctrlRows >= 5 && Math.abs(layout.leftH - layout.rightH) <= 2,
+    '控件区收成统一行面板，左右两列等高齐整', JSON.stringify(layout));
   // 工具条换侧 / 撤销 / 清空 真交互
   await page.locator('[data-tool="swap"]').click();
   ck(await page.locator('[data-penbar]').getAttribute('data-pen-side') === 'left', '工具条换侧按钮生效');
@@ -216,6 +240,9 @@ const path = require('node:path');
   await page.locator('[data-tool="pen"]').click();
   ck(await page.locator('[data-tool="pen"]').getAttribute('aria-pressed') === 'true', '画笔模式可切换');
   await page.locator('[data-tool="pointer"]').click();
+  // 收起，后续全开态截图保持默认干净构图
+  await page.locator('[data-act="penbar-toggle"]').click();
+  ck(await penFloat.getAttribute('data-pen-open') === '0', '批注栏可收起，恢复稳定角位');
   await page.locator('[data-display="num"]').click();
   ck(await page.locator('[data-display="num"]').getAttribute('aria-pressed') === 'true', '显示选项可切换');
   await page.locator('[data-preset="slowboat"]').click();

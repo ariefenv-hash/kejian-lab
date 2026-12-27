@@ -23,6 +23,7 @@ export const InkLayer: React.FC<{ theme: M3ThemeTokens; children: React.ReactNod
   const [mode, setMode] = useState<Mode>('pointer');
   const [color, setColor] = useState('auto');
   const [w, setW] = useState(4);
+  const [open, setOpen] = useState(false);
   const [leftSide, setLeftSide] = useState(() => {
     try { return localStorage.getItem('kj-pen-side') === 'left'; } catch { return false; }
   });
@@ -153,25 +154,34 @@ export const InkLayer: React.FC<{ theme: M3ThemeTokens; children: React.ReactNod
     <div className="ink-wrap" ref={host} data-ink={mode}>
       {children}
       <canvas ref={cv} className={`ink-overlay${mode !== 'pointer' ? ' active' : ''}${mode === 'eraser' ? ' erase' : ''}`} aria-hidden="true" />
-      <div className={`penbar${leftSide ? ' left' : ''}`} role="toolbar" aria-label="黑板画笔工具" data-penbar data-pen-side={leftSide ? 'left' : 'right'}>
-        {toolBtn('pointer', 'pointer', '指针（V）', mode === 'pointer', () => setMode('pointer'))}
-        {toolBtn('pen', 'pen', '画笔（P）', mode === 'pen', () => setMode('pen'))}
-        {toolBtn('eraser', 'eraser', '橡皮（E）', mode === 'eraser', () => setMode('eraser'))}
-        <span className="pb-sep" />
-        {COLORS.map(([c, n]) => (
-          <button key={c} type="button" className="pb sw" data-color={c} aria-pressed={color === c} title={n}
-            onClick={() => setColor(c)}><i style={{ background: c === 'auto' ? theme.primary : c }} /></button>
-        ))}
-        <span className="pb-sep" />
-        {WIDTHS.map(v => (
-          <button key={v} type="button" className="pb wd" data-w={v} aria-pressed={w === v} title={`${v}px`}
-            onClick={() => setW(v)}><i style={{ width: v + 3, height: v + 3 }} /></button>
-        ))}
-        <span className="pb-sep" />
-        {toolBtn('undo', 'undo', '撤销（Ctrl+Z）', false, undo)}
-        {toolBtn('clear', 'clear', '清空批注', false, clear)}
-        {toolBtn('swap', 'swap', '工具条换到另一侧', false, () => setLeftSide(v => !v))}
-        <span className="penbar-keys">双击画面或 F 全屏 · P 画笔 · E 橡皮 · V 指针</span>
+      {/* 批注栏固定在画布内的稳定角位，脱离文档流，不再往下堆组件、也不随宽度换行抖动 */}
+      <div className={`penbar-float${leftSide ? ' left' : ''}`}
+        data-penbar data-pen-side={leftSide ? 'left' : 'right'} data-pen-open={open ? '1' : '0'}>
+        <button type="button" className="penbar-toggle" data-act="penbar-toggle"
+          aria-expanded={open} title="展开 / 收起批注工具（双击画面或 F 全屏 · P 画笔 · E 橡皮 · V 指针）"
+          onClick={() => setOpen(v => !v)}>
+          <LabIcon name="pen" /><span>批注</span><LabIcon name="chevron" className="penbar-caret" />
+        </button>
+        <div className="penbar" role="toolbar" aria-label="黑板画笔工具">
+          {toolBtn('pointer', 'pointer', '指针（V）', mode === 'pointer', () => setMode('pointer'))}
+          {toolBtn('pen', 'pen', '画笔（P）', mode === 'pen', () => setMode('pen'))}
+          {toolBtn('eraser', 'eraser', '橡皮（E）', mode === 'eraser', () => setMode('eraser'))}
+          <span className="pb-sep" />
+          {COLORS.map(([c, n]) => (
+            <button key={c} type="button" className="pb sw" data-color={c} aria-pressed={color === c} title={n}
+              onClick={() => setColor(c)}><i style={{ background: c === 'auto' ? theme.primary : c }} /></button>
+          ))}
+          <span className="pb-sep" />
+          {WIDTHS.map(v => (
+            <button key={v} type="button" className="pb wd" data-w={v} aria-pressed={w === v} title={`${v}px`}
+              onClick={() => setW(v)}><i style={{ width: v + 3, height: v + 3 }} /></button>
+          ))}
+          <span className="pb-sep" />
+          {toolBtn('undo', 'undo', '撤销（Ctrl+Z）', false, undo)}
+          {toolBtn('clear', 'clear', '清空批注', false, clear)}
+          {toolBtn('swap', 'swap', '工具条换到另一侧', false, () => setLeftSide(v => !v))}
+          <span className="penbar-keys">双击画面或 F 全屏 · P 画笔 · E 橡皮 · V 指针</span>
+        </div>
       </div>
     </div>
   );

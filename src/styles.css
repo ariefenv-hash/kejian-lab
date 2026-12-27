@@ -117,7 +117,7 @@ button { cursor: pointer; }
   font-size: 11px; background: var(--m3-surface-container-highest);
 }
 .flow-tab.active .flow-no { background: var(--m3-primary); color: var(--m3-on-primary); }
-.lesson-body { display: grid; grid-template-columns: minmax(280px, 1fr) minmax(420px, 1.25fr); gap: 16px; align-items: start; }
+.lesson-body { display: grid; grid-template-columns: minmax(280px, 1fr) minmax(420px, 1.25fr); gap: 16px; align-items: stretch; }
 .jx-left, .jx-right {
   border: 1px solid var(--m3-outline-variant); border-radius: var(--r-lg);
   background: var(--m3-surface-container-low); padding: 20px;
@@ -148,7 +148,16 @@ button { cursor: pointer; }
 .lab-3d-legend span { display: inline-flex; align-items: center; gap: 5px; }
 .lab-3d-legend i { width: 10px; height: 10px; border-radius: 50%; }
 .lab-3d-legend em { font-style: normal; opacity: .75; }
-.demo-controls { margin-top: 12px; display: flex; flex-direction: column; gap: 12px; }
+/* 控件区：所有行收进一张等宽面板，行距/分隔/内边距统一，不再高低不齐地堆散件 */
+.demo-controls {
+  margin-top: 12px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 0;
+  border: 1px solid var(--m3-outline-variant); border-radius: 16px;
+  background: var(--m3-surface-container-low); overflow: hidden;
+}
+.demo-controls > * { min-width: 0; padding: 10px 12px; border-bottom: 1px solid var(--m3-outline-variant); }
+.demo-controls > *:last-child { border-bottom: 0; }
+.demo-controls > .status-box { border-left: 0; border-radius: 0; background: transparent; }
+.demo-controls > .fold-card { border: 0; border-radius: 0; background: transparent; padding-top: 4px; padding-bottom: 4px; }
 .ctrl-row { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
 .ctrl-note { font-size: 11.5px; color: var(--m3-on-surface-variant); margin-left: auto; }
 .ctrl-sliders { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 8px 18px; }
@@ -221,17 +230,43 @@ button { cursor: pointer; }
 .ink-overlay { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 12; pointer-events: none; border-radius: var(--r-md); }
 .ink-overlay.active { pointer-events: auto; touch-action: none; cursor: crosshair; }
 .ink-overlay.erase { cursor: cell; }
-.penbar { position: relative; z-index: 13; display: flex; flex-wrap: wrap; align-items: center; gap: 3px; margin-top: 8px; padding: 4px 6px;
-  border: 1px solid var(--m3-outline-variant); border-radius: 14px; background: var(--m3-surface-container-high); }
-.pb { width: 30px; height: 30px; display: inline-flex; align-items: center; justify-content: center;
+/* 批注工具：画布内右下角稳定浮层（绝对定位，脱离文档流），可收起成小胶囊 */
+.penbar-float {
+  position: absolute; right: 10px; bottom: 6px; z-index: 14;
+  display: flex; flex-direction: column-reverse; align-items: flex-end; gap: 6px;
+  max-width: calc(100% - 20px);
+}
+.penbar-float.left { left: 10px; right: auto; align-items: flex-start; }
+/* 胶囊永远锚在 bottom:10px 的固定角位，展开只向上长，位置不漂移 */
+.penbar-toggle {
+  height: 34px; display: inline-flex; align-items: center; gap: 6px; padding: 0 12px;
+  border: 1px solid var(--m3-outline-variant); border-radius: var(--r-full);
+  background: var(--m3-secondary-container); color: var(--m3-on-secondary-container);
+  font-size: 12px; font-weight: 700;
+  box-shadow: 0 2px 10px color-mix(in srgb, var(--m3-on-surface) 18%, transparent);
+}
+.penbar-toggle .lab-ico { width: 15px; height: 15px; }
+.penbar-caret { width: 14px !important; height: 14px !important; transition: transform var(--m3-motion-medium, 320ms) var(--m3-motion-emphasized, cubic-bezier(.2,0,0,1)); }
+[data-pen-open="1"] .penbar-caret { transform: rotate(180deg); }
+.penbar {
+  /* 固定宽度 → 换行点固定，不随视口/画布宽度抖动，永远齐整 */
+  width: 312px; max-width: 100%; box-sizing: border-box;
+  display: flex; flex-wrap: wrap; align-items: center; gap: 3px; padding: 7px 8px;
+  border: 1px solid var(--m3-outline-variant); border-radius: 14px;
+  background: color-mix(in srgb, var(--m3-surface-container-high) 94%, transparent);
+  box-shadow: 0 4px 18px color-mix(in srgb, var(--m3-on-surface) 20%, transparent);
+  animation: barIn var(--m3-motion-long, 480ms) var(--m3-motion-emphasized, cubic-bezier(.2,0,0,1)) both;
+}
+[data-pen-open="0"] .penbar { display: none; }
+.pb { width: 28px; height: 28px; display: inline-flex; align-items: center; justify-content: center;
   border: 1px solid transparent; border-radius: 9px; background: transparent;
   color: var(--m3-on-surface-variant); font-size: 15px; }
 .pb:hover { background: var(--m3-surface-container-highest); color: var(--m3-on-surface); }
 .pb[aria-pressed="true"] { background: var(--m3-secondary-container); color: var(--m3-on-secondary-container); border-color: var(--m3-primary); }
 .pb.sw i { width: 16px; height: 16px; border-radius: 50%; box-shadow: inset 0 0 0 2px rgba(255,255,255,.5), 0 0 0 1px rgba(0,0,0,.2); }
 .pb.wd i { border-radius: 50%; background: currentColor; }
-.pb-sep { width: 1px; height: 20px; background: var(--m3-outline-variant); margin: 0 4px; }
-.penbar-keys { font-size: 11px; color: var(--m3-on-surface-variant); margin-left: auto; }
+.pb-sep { width: 1px; height: 18px; background: var(--m3-outline-variant); margin: 0 3px; }
+.penbar-keys { display: none; }
 
 /* 播放器 dock */
 .lesson-dock { margin-top: 10px; }
@@ -351,9 +386,6 @@ button { cursor: pointer; }
 .seg2-lab, .chips2-lead { display: inline-flex; align-items: center; gap: 4px; font-size: 12px; color: var(--m3-on-surface-variant); }
 .seg2-lab .lab-ico, .chips2-lead .lab-ico { width: 14px; height: 14px; color: var(--m3-primary); }
 .chips2-lead { margin-right: 4px; }
-.penbar { animation: barIn var(--m3-motion-long, 480ms) var(--m3-motion-emphasized, cubic-bezier(.2,0,0,1)) both; }
-.penbar.left { flex-direction: row-reverse; }
-.penbar.left .penbar-keys { margin-left: 0; margin-right: auto; }
 @keyframes barIn { from { opacity: 0; transform: translateY(9px); } to { opacity: 1; transform: none; } }
 .status-main { animation: statusFlash var(--m3-motion-medium, 320ms) var(--m3-motion-emphasized, cubic-bezier(.2,0,0,1)) both; }
 @keyframes statusFlash { from { opacity: .3; transform: translateY(4px); } to { opacity: 1; transform: none; } }
