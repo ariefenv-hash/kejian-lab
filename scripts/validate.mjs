@@ -91,21 +91,17 @@ for (const c of ['AospExpressiveSlider', 'AospExpressiveSwitch', 'AospRippleSurf
 }
 check(!all.includes('type="range"') && !all.includes('<input type="range"'), '无原生 range 滑块');
 
-// 5. 白屏防护 + 单文件可迁移版
+// 5. 白屏防护（单文件版已移除，入口与 assets 由构建产物承担）
 const entry = read('index.html');
 check(/id="boot-hint"/.test(entry) && /boot-hint.*display/.test(entry.replace(/\n/g, '')),
   '开发入口具备白屏兜底提示');
-check(/standalone\.html/.test(entry) && /npm run dev/.test(entry), '兜底提示给出可用出口');
-check(!!pkg.scripts?.['build:standalone'], '单文件构建脚本已接入 npm scripts');
-check(!!pkg.scripts?.['build:pages'] && exists('scripts/build-pages.mjs'),
-  '线上入口自包含化脚本已接入');
-check(/dist\/index\.html|copyFileSync/.test(read('scripts/build-pages.mjs')),
-  '自包含化脚本会把单文件版写为线上入口');
-check(/\binlineDynamicImports\b/.test(read('scripts/vite-standalone.config.mjs')) &&
-      /format:\s*'iife'/.test(read('scripts/vite-standalone.config.mjs')),
-  '单文件版为 IIFE 且内联全部动态 import');
-const standalone = exists('standalone.html') ? read('standalone.html') : '';
-check(standalone.length > 500000, 'standalone.html 存在且含完整内联代码');
+check(/npm run dev/.test(entry) && /npm run build/.test(entry) && !/standalone\.html/.test(entry),
+  '兜底提示只给线上 / 本地开发与构建出口，不提单文件版');
+check(/<script type="module" src="\/src\/main\.tsx">/.test(entry), '开发入口保留 Vite module 入口');
+check(!/build:standalone|build:pages/.test(read('package.json')) &&
+      !exists('scripts/build-standalone.mjs') && !exists('scripts/vite-standalone.config.mjs') &&
+      !exists('scripts/build-pages.mjs') && !exists('standalone.html'),
+  '单文件版构建脚本、配置与产物已全部删除');
 
 // 6. 原资料特点补齐（只取演示格式 / 黑板样式 / 图画 / 功能 / 增强动画的思路，源码另写）
 const canvas = read('src/components/LabCanvas.tsx');
@@ -190,10 +186,6 @@ check(/if \(D\.pred && !full\) noteBand/.test(canvas2) &&
       (canvas2.match(/if \(D\.pred && !full\) noteBand/g) || []).length === 3 &&
       /已开启 \$\{active\}\/5 层辅助显示/.test(canvas2),
   '底部提示条：单层按需，全开态承载层数反馈');
-check(!/<script[^>]+src=|<link[^>]+href="(?!data:)/.test(standalone),
-  'standalone.html 零外部脚本与样式（file:// 可直接打开）');
-check(/<style>/.test(standalone) && /id="root"/.test(standalone), '单文件版内联样式与挂载点齐备');
-
 // 11. 场景契约：新增模型「注册即受检」，不再逐个手调（回答「更多模型如何显示无虞」）
 const contract = read('src/sceneContract.ts');
 const contractIds = ['wax', 'river', 'rope', 'rod'];
@@ -399,7 +391,7 @@ check(/latexHtml/.test(read('src/components/LabCanvas.tsx')) && /data-canvas-mat
   'canvas 公式改走 KaTeX 覆盖层，自绘 formula() 已拆除');
 check(exists('src/blackboard/katex-inline.css') && !/url\((?!data:)/.test(read('src/blackboard/katex-inline.css')) &&
       /@import "\.\/blackboard\/katex-inline\.css"/.test(css),
-  '20 个 woff2 字体以 data: 内联并引入，单文件版零外链');
+  '20 个 woff2 字体以 data: 内联并引入，LaTeX 字体零外部请求');
 const allText = ['lessons/5.2-motion-composition/content.ts','lessons/5.2-topic-river-linkage/content.ts',
   ...textFiles].map(read).join('\n');
 check(!/@[fsokr]\{/.test(allText) && /\\\\text\{/.test(allText) && /\\\\cos|\\\\sqrt|\\\\frac/.test(allText),
@@ -462,6 +454,19 @@ check(/全局工具|视口右下角/.test(read('scripts/smoke.cjs')) &&
       /批注画布覆盖整个视口/.test(read('scripts/verify-layout.cjs')) &&
       /图标与文字同一行/.test(read('scripts/verify-layout.cjs')),
   '冒烟与布局实测均覆盖全局批注、图标文字同行');
+
+// 21. 单文件版彻底清除 + 线上防线改由构建产物承担
+const ALL = ['README.md', 'docs/实拍与核查说明.md', 'index.html', 'package.json',
+  '.github/workflows/ci.yml', 'scripts/gen-katex.mjs', 'src/blackboard/mathText.ts'];
+check(ALL.every(f => !/standalone\.html|build:standalone|build:pages|单文件版|自包含化/.test(read(f))),
+  '现行文档、入口、配置与源码中无单文件版残留（历史轮次报告除外）');
+check(/dist\/index\.html/.test(read('scripts/check-cache-safety.mjs')) &&
+      /线上资源可达/.test(read('scripts/check-cache-safety.mjs')) &&
+      !/零外链|自包含入口/.test(read('scripts/check-cache-safety.mjs')),
+  '线上防线改为逐字节一致 + 引用资源可达，不再依赖自包含入口');
+check(!/单文件|自包含/.test(read('.github/workflows/ci.yml')) &&
+      /check-cache-safety/.test(read('.github/workflows/ci.yml')),
+  'CI 只走 build → 校验 → 官方 Pages 发布流');
 
 console.log(`通过 ${oks.length} 项` + (errs.length ? `，失败 ${errs.length} 项` : ''));
 for (const e of errs) console.log('  ✗ ' + e);

@@ -31,9 +31,12 @@ const path = require('node:path');
     chips: document.querySelectorAll('.chip').length,
     stats: [...document.querySelectorAll('.hero-stats span')].map(e => e.textContent.trim()),
     external: document.querySelectorAll('script[src], link[rel="stylesheet"]').length,
+    devEntry: !!document.querySelector('script[type="module"][src="/src/main.tsx"]'),
+    assetRefs: [...document.querySelectorAll('script[src], link[rel="stylesheet"]')]
+      .map(e => e.src || e.href).filter(u => /\/assets\//.test(u)).length,
   }));
   ck(home.cards === 2, '首页 2 张课时卡', JSON.stringify(home));
-  ck(home.external === 0, '线上入口零外部脚本/样式（自包含，杜绝 assets 404 白屏）', String(home.external));
+  ck(!home.devEntry && home.external >= 2, '线上入口是构建产物（引用 assets、不含 /src/main.tsx）', JSON.stringify(home));
   ck(home.chips >= 10, '首页标签 chips 由 manifest 派生', String(home.chips));
   await page.fill('#hSearch', '渡河');
   ck(await page.locator('.card').count() === 2, '搜索「渡河」命中两课时');
@@ -477,32 +480,7 @@ const path = require('node:path');
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
   ck(overflow <= 1, '390px 零横向溢出', String(overflow));
 
-  // 8. 单文件版：file:// 直开（不经服务器、不依赖 ES module）
-  const standaloneUrl = 'file://' + path.join(__dirname, '..', 'standalone.html');
-  const sp = await browser.newPage({ viewport: { width: 1280, height: 900 } });
-  const sErrs = [];
-  sp.on('pageerror', e => sErrs.push('pageerror: ' + e.message));
-  sp.on('console', m => { if (m.type() === 'error') sErrs.push('console: ' + m.text()); });
-  await sp.goto(standaloneUrl, { waitUntil: 'load' });
-  await sp.waitForTimeout(1200);
-  const sCards = await sp.locator('.card').count();
-  ck(sCards === 2, '单文件版 file:// 直开显示 2 张课时卡', String(sCards));
-  await sp.locator('[data-lesson="5.2-topic-river-linkage"] [data-act="open-lesson"]').click();
-  await sp.waitForTimeout(900);
-  const sState = await sp.evaluate(() => ({
-    tabs: document.querySelectorAll('[data-flow-tab]').length,
-    scene: document.querySelector('.lab-canvas')?.getAttribute('data-scene'),
-    ranges: document.querySelectorAll('input[type="range"]').length,
-  }));
-  ck(sState.tabs === 6 && sState.scene === 'river' && sState.ranges === 0,
-    '单文件版专题课时与实验田竖柄可用', JSON.stringify(sState));
-  await sp.locator('[role="switch"]').first().click();
-  await sp.waitForTimeout(1600);
-  ck(await sp.locator('[data-three]').getAttribute('data-three') === 'ready', '单文件版 3D 虚拟实验就绪');
-  ck(sErrs.length === 0, '单文件版零 pageerror / 零 CORS 报错', sErrs.join(' | '));
-  await sp.close();
-
-  // 9. 开发入口误开时不再纯白屏：兜底提示可见
+  // 8. 开发入口误开时不再纯白屏：兜底提示可见
   const ep = await browser.newPage();
   await ep.goto('file://' + path.join(__dirname, '..', 'index.html'), { waitUntil: 'load' });
   await ep.waitForTimeout(1800);
@@ -510,16 +488,21 @@ const path = require('node:path');
     const h = document.getElementById('boot-hint');
     return { visible: !!h && getComputedStyle(h).display !== 'none', text: h?.innerText || '' };
   });
-  ck(hint.visible && hint.text.includes('页面没能启动') && hint.text.includes('standalone.html'),
-    '开发入口白屏兜底提示可见且给出单文件出口', JSON.stringify(hint).slice(0, 220));
+  ck(hint.visible && hint.text.includes('页面没能启动') && hint.text.includes('npm run dev') &&
+     !hint.text.includes('standalone.html'),
+    '开发入口白屏兜底提示可见且只给出线上/本地出口', JSON.stringify(hint).slice(0, 220));
   await ep.close();
 
-  // 10. LaTeX 贯彻专项（独立页面，不干扰前面环节状态）
+  // 9. LaTeX 贯彻专项（独立页面，不干扰前面环节状态）
   const lp = await browser.newPage({ viewport: { width: 1280, height: 1000 } });
   const lErrs = [], lReq = [];
   lp.on('pageerror', e => lErrs.push(e.message));
   lp.on('console', m => { if (m.type() === 'error') lErrs.push(m.text()); });
-  lp.on('request', r => { if (r.resourceType() !== 'document' && !/^(data|blob|file):/.test(r.url())) lReq.push(r.url()); });
+  // 只盯外部域与字体子请求：构建产物的 JS/CSS 本就该正常加载
+  lp.on('request', r => {
+    if (r.resourceType() === 'document' || /^(data|blob|file):/.test(r.url())) return;
+    if (!r.url().startsWith(BASE) || /\.woff2?(\?|$)|\/fonts\//.test(r.url())) lReq.push(r.url());
+  });
   await lp.goto(BASE + '/#/lesson/5.2-topic-river-linkage', { waitUntil: 'load' });
   await lp.locator('.lab-canvas').first().waitFor();
   await lp.waitForTimeout(700);
@@ -545,7 +528,7 @@ const path = require('node:path');
     'canvas 信息条首行公式改走 KaTeX HTML 覆盖层', JSON.stringify({ canvasMath: L.canvasMath, inline: L.inline }));
   ck(L.font, 'KaTeX 内联字体已加载（data: URI，无外部字体请求可用）', String(L.font));
   ck(L.broken === 0, 'LaTeX 反斜杠转义正确：无 \text / \perp 命令碎片漏进版面', String(L.broken));
-  ck(lReq.length === 0, 'LaTeX 排版零新增网络请求（字体全部内联）', lReq.slice(0, 5).join(' | '));
+  ck(lReq.length === 0, 'LaTeX 排版零外部域请求 / 零字体子请求（字体全部内联）', lReq.slice(0, 5).join(' | '));
   ck(lErrs.length === 0, 'LaTeX 专项零 pageerror / console error', lErrs.slice(0, 5).join(' | '));
   // 「所有地方」：DOM 侧数字/单位出口也走 LaTeX，且无裸记号与命令碎片漏进版面
   const D = await lp.evaluate(() => ({
@@ -569,7 +552,7 @@ const path = require('node:path');
   ck(U.unit >= 2 && U.quiz >= 2, '数值填空单位与练习题干/选项均为 LaTeX', JSON.stringify(U));
   await lp.close();
 
-  console.log(JSON.stringify({ home, lesson, three, topic, topic3d, allLayers: all, sState, hint: hint.visible, checks: checks.length, failed: checks.filter(c => !c.ok).map(c => c.name) }, null, 2));
+  console.log(JSON.stringify({ home, lesson, three, topic, topic3d, allLayers: all, hint: hint.visible, checks: checks.length, failed: checks.filter(c => !c.ok).map(c => c.name) }, null, 2));
   console.log('errors:', errs.length ? errs : 'none');
   await browser.close();
   process.exit(errs.length || checks.some(c => !c.ok) ? 1 : 0);

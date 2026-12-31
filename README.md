@@ -87,7 +87,7 @@
 
 全站公式统一以 **LaTeX 书写、KaTeX 官方实现渲染**：内容层 148 段行内公式（`$...$` 定界，`\text{船}` 这类中文下标、`\frac` / `\sqrt` / `\cos` 标准语法），讲解、题目、解析、小结黑板、状态框、步骤条、读数表、临界药丸都走同一个 `MathText` 出口；canvas 信息条公式改由同位置的 KaTeX HTML 覆盖层排版（实现绕道、视觉更准）。此前自编的 `@f{}` / `@r{}` 微型标记与自绘 `formula()` **全部拆除、零残留**。
 
-KaTeX 0.16.22 全量引入，20 个 woff2 字体由 `scripts/gen-katex.mjs` 压成 `data:` URI 内联 CSS，因此单文件版、`file://` 直开、线上首页都**零外部请求**；`npm run verify` 含 LaTeX 片段解析与字体漂移校验，真浏览器专项覆盖零解析错误、分式/根号真排版、内联字体加载。逐项说明见 [docs/原资料特点对照.md](docs/原资料特点对照.md) 第十七节，实拍 `docs/preview-latex.png`。
+KaTeX 0.16.22 全量引入，20 个 woff2 字体由 `scripts/gen-katex.mjs` 压成 `data:` URI 内联 CSS，因此线上首页**零字体外部请求**，且不受 CDN 字体可用性影响；`npm run verify` 含 LaTeX 片段解析与字体漂移校验，真浏览器专项覆盖零解析错误、分式/根号真排版、内联字体加载。逐项说明见 [docs/原资料特点对照.md](docs/原资料特点对照.md) 第十七节，实拍 `docs/preview-latex.png`。
 
 ### 所有地方尽可能 LaTeX（补轮）
 
@@ -157,28 +157,23 @@ NODE_PATH=<playwright 安装目录>/node_modules CHROME_PATH=/usr/bin/google-chr
   node scripts/smoke.cjs http://127.0.0.1:8765
 ```
 
-CI 每次 push / PR 跑 `verify → build → 单文件同步校验 + 线上入口自包含化 → smoke`，通过后走**官方 Pages Actions 发布流**（`configure-pages@v5` / `upload-pages-artifact@v3` / `deploy-pages@v4`）部署 `dist/`。
+CI 每次 push / PR 跑 `verify → build → smoke → 场景巡检 → 布局/字符实测`，通过后走**官方 Pages Actions 发布流**（`configure-pages@v5` / `upload-pages-artifact@v3` / `deploy-pages@v4`）部署 `dist/`。
 
-> **部署口径（重要）**：早期用 `peaceiris/actions-gh-pages` 以 `GITHUB_TOKEN` 推 `gh-pages` 分支，这种 push **不会产生 `pages-build-deployment`**，导致线上一直停在 `ce247d1` 的开发入口 `index.html`（引用 `/src/main.tsx`）而白屏，CI 却全绿。现改为 OIDC + artifact 的官方发布流，并在部署后跑 `check-cache-safety.mjs`，以「线上首页与 `dist/index.html` 逐字节一致、不含 `/src/main.tsx`、零外链」为硬判据。`gh-pages` 分支仅作为历史归档保留，不再承担发布。冒烟覆盖：首页搜索与标签、**两个课时**的六环节与三场景切换、2D 画布、**3D 真实渲染与 WebGL**、实验田竖柄无原生 range、练习即时反馈（3 + 12 题）、10 套方案与明暗重算、关于页口径、390px 零横向溢出、**单文件版 file:// 直开与开发入口白屏兜底**，以及零 pageerror / 零 HTTP≥400。
+> **部署口径（重要）**：早期用 `peaceiris/actions-gh-pages` 以 `GITHUB_TOKEN` 推 `gh-pages` 分支，这种 push **不会产生 `pages-build-deployment`**，导致线上一直停在 `ce247d1` 的开发入口 `index.html`（引用 `/src/main.tsx`）而白屏，CI 却全绿。现改为 OIDC + artifact 的官方发布流，并在部署后跑 `check-cache-safety.mjs`，以「线上首页与 `dist/index.html` 逐字节一致、不含 `/src/main.tsx`、入口引用的每个 `assets/` 资源线上可达」为硬判据。`gh-pages` 分支仅作为历史归档保留，不再承担发布。冒烟覆盖：首页搜索与标签、**两个课时**的六环节与三场景切换、2D 画布、**3D 真实渲染与 WebGL**、实验田竖柄无原生 range、练习即时反馈（3 + 12 题）、10 套方案与明暗重算、关于页口径、390px 零横向溢出、**开发入口白屏兜底**，以及零 pageerror / 零 HTTP≥400。
 
-## 七、白屏排查与单文件版
+## 七、白屏排查
 
-**白屏最常见的原因不是站点坏了**：仓库根的 `index.html` 是 **Vite 开发入口**，`/src/main.tsx` 是 TypeScript 源码，必须经 Vite 编译。直接双击这个 HTML、或只用静态服务器托管它，脚本会 404，`#root` 为空 → 看起来就是白屏（DevTools 里能看到 `Failed to load resource: 404 src/main.tsx`）。另外用 `file://` 打开构建产物 `dist/index.html` 也会被 Chrome 的 CORS 策略拦住 ES module，同样白屏。
+**白屏根因已经查明**：仓库根的 `index.html` 是 **Vite 开发入口**，`/src/main.tsx` 是 TypeScript 源码，必须经 Vite 编译。早期 Pages 用 `GITHUB_TOKEN` 推 `gh-pages` 分支，不产生 `pages-build-deployment`，线上一直停在这份开发入口 → 脚本 404、`#root` 为空 → 白屏，CI 却全绿。改用官方 OIDC + artifact 发布流后，线上发布的就是 `npm run build` 产出的 `dist/`，该问题已解决。
 
-两条防护已落地：
+**现行防线**：
 
-1. **兜底提示**：`index.html` 内置一段轻量脚本，`#root` 长时间为空时显示中文说明卡，列出线上地址、`standalone.html`、`npm run dev`、`npm run build` 四个出口，并把检测到的失败资源写进卡片。线上 `dist/index.html` 也带同一层保护。
-2. **`standalone.html`（单文件版）**：额外做一次 IIFE 构建，把所有动态 import 与 CSS 内联进一个 HTML（约 959 KB）。**双击即可用**：不需要 npm、不需要服务器、不受 `file://` 的 module CORS 限制，组件、取色、两个课时与 3D 虚拟实验全部可用。复制这一个文件到任何目录都能跑，是成本最低的迁移方式。
-3. **线上入口也自包含**：`npm run build:pages` 把同一份内容写为 `dist/index.html` 再发布。线上首页不再发起任何 `./assets/...` 请求，因此 CDN 传播、旧 bundle 缓存、module CORS、chunk 404 都不可能再造成空白；`dist/assets/` 仍随部署保留，供仍持有旧 `index.html` 的客户端使用。
+1. **部署后硬判据**：`check-cache-safety.mjs` 要求线上首页与 `dist/index.html` 逐字节一致、不含 `/src/main.tsx`，并逐个 GET 入口引用的 `assets/` 资源确认线上可达。资源级核对替代了过去的「入口零外链」假设，缓存或 CDN 传播异常会直接报红。
+2. **白屏兜底提示**：`index.html` 内置轻量脚本，`#root` 长时间为空时显示中文说明卡，列出线上地址、`npm run dev` 与 `npm run build` 出口，并把检测到的失败资源写进卡片。`dist/index.html` 也带同一层保护。
+3. **零字体外链**：20 个 KaTeX woff2 内联为 `data:` URI，公式排版不受 CDN 字体可用性影响。
 
 > 若浏览器仍持有一份旧缓存的 `index.html`，带查询串访问即可绕过缓存键：`https://ariefenv-hash.github.io/kejian-lab/?v=2`。
 
-```bash
-npm run build:standalone   # 由源码重新生成 standalone.html
-npm run build:pages        # 生成单文件版并写为线上入口 dist/index.html
-```
-
-CI 每次会重新生成并与提交版本做 `git diff --exit-code`，防止单文件版与源码漂移；`validate.mjs` 另断言它零外链、含完整内联代码，冒烟断言线上入口 `script[src]` / `link[rel=stylesheet]` 为 0。
+用 `file://` 直接打开构建产物仍会被 Chrome 的 ES module CORS 策略拦下，属预期行为；本地请用 `npm run dev` 或 `python3 -m http.server --directory dist`。
 
 ## 八、如实说明
 

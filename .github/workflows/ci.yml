@@ -39,11 +39,6 @@ jobs:
       - name: 构建
         run: npm run build
 
-      - name: 单文件版同步校验 + 线上入口自包含化（防白屏）
-        run: |
-          npm run build:pages
-          git diff --exit-code -- standalone.html
-
       - name: 安装 Playwright（仅 CI，不改仓库依赖）
         run: npm install --prefix /tmp/kj-ci --no-save --no-package-lock playwright
 

@@ -6,7 +6,7 @@
  * 等直接用标准语法；中文下标一律写 \text{船} 这类形式。
  *
  * KaTeX 的 20 个 woff2 字体由 scripts/gen-katex.mjs 内联成 data: URI，
- * 因此单文件版 / file:// / 线上首页都不发起字体请求（零外链）。
+ * 因此线上首页不发起字体请求，公式排版不受 CDN 字体可用性影响。
  */
 import katex from 'katex';
 

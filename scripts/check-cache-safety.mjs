@@ -1,11 +1,12 @@
 #!/usr/bin/env node
 /**
- * 部署后线上首页一致性校验（防白屏 / 防 Pages 配置漂移）
+ * 部署后线上一致性校验（防白屏 / 防 Pages 配置漂移）
  *
  * 教训：只比对 gh-pages 分支的 git tree 会给出「通过」的假象——
  * peaceiris/actions-gh-pages 用 GITHUB_TOKEN 推分支不会产生 pages-build-deployment，
  * Pages 线上可能一直停在很早以前的 main 源码（开发入口 index.html → 白屏）。
- * 因此本脚本把「线上首页是否就是刚发布的 dist/index.html」作为硬判据。
+ * 因此本脚本把「线上首页是否就是刚发布的 dist/index.html」作为硬判据，
+ * 并逐个核对入口引用的 assets 在产物中存在、在线上可达。
  *
  * 用法：node scripts/check-cache-safety.mjs [token]
  */
@@ -30,12 +31,17 @@ const api = async p => {
 const expected = fs.readFileSync(path.join(ROOT, 'dist', 'index.html'), 'utf8');
 let bad = 0;
 
-// ── 硬判据 1：发布产物自身零外链（自包含入口）
-if (/<script[^>]+src=|<link[^>]+rel="stylesheet"/.test(expected)) {
-  console.log('  ✗ dist/index.html 仍有外部脚本/样式'); bad++;
-} else {
-  console.log('✓ 发布产物零外链，', Buffer.byteLength(expected), 'B');
+// ── 硬判据 1：发布产物是构建产物，且它引用的每个 asset 都真实存在
+if (expected.includes('/src/main.tsx')) {
+  console.log('  ✗ dist/index.html 仍是 Vite 开发入口（/src/main.tsx），即白屏根因'); bad++;
 }
+const refs = [...expected.matchAll(/(?:src|href)="(\.\/)?(assets\/[^"]+)"/g)].map(m => m[2]);
+if (!refs.length) { console.log('  ✗ dist/index.html 未引用任何构建产物'); bad++; }
+for (const ref of refs) {
+  if (fs.existsSync(path.join(ROOT, 'dist', ref))) continue;
+  console.log('  ✗ 产物缺少入口引用的资源', ref); bad++;
+}
+console.log(refs.length ? `✓ 发布入口引用 ${refs.length} 个资源，本地产物齐备` : '', Buffer.byteLength(expected), 'B');
 
 // ── 硬判据 2：线上首页与发布产物逐字节一致（带重试等 Pages/CDN 传播）
 let live = null, denied = false;
@@ -59,10 +65,16 @@ if (denied) {
   const same = live === expected;
   console.log(same ? '✓ 线上首页与 dist/index.html 逐字节一致' : '  ✗ 线上首页与发布产物不一致', '线上', Buffer.byteLength(live), 'B');
   if (live.includes('/src/main.tsx')) { console.log('  ✗ 线上仍是 Vite 开发入口（/src/main.tsx），即白屏根因'); bad++; }
-  if (live.includes('<script src=') || live.includes('<link rel="stylesheet"')) {
-    console.log('  ✗ 线上入口存在外部子资源，仍有缓存/CDN 白屏风险'); bad++;
-  }
   if (!same && !live.includes('/src/main.tsx')) { console.log('  ✗ 疑似 Pages 部署未跟上或缓存旧版'); bad++; }
+  // 硬判据 3：入口引用的资源在线上确实可取（替代过去「入口自包含」的白屏防线）
+  for (const ref of refs) {
+    try {
+      const r = await fetch(BASE + ref, { method: 'GET', headers: { 'Cache-Control': 'no-cache' } });
+      if (r.status === 403) { console.log('  线上资源跳过（出口策略 403）', ref); break; }
+      if (!r.ok) { console.log('  ✗ 线上资源不可达', ref, r.status); bad++; }
+      else console.log('✓ 线上资源可达', ref, r.status);
+    } catch (e) { console.log('  ✗ 线上资源请求失败', ref, e.message); bad++; }
+  }
 }
 
 // ── 附加观测（不阻断）：gh-pages 分支作为历史归档，记录其入口引用
@@ -74,8 +86,8 @@ try {
     if (!idx) continue;
     const b = await api('/git/blobs/' + idx.sha);
     const html = Buffer.from(b.content, 'base64').toString('utf8');
-    const refs = [...html.matchAll(/(?:src|href)="(\.\/)?(assets\/[^"]+)"/g)].map(m => m[2]);
-    console.log('  归档分支', c.sha.slice(0, 10), '入口引用', refs.length, '个资源');
+    const arefs = [...html.matchAll(/(?:src|href)="(\.\/)?(assets\/[^"]+)"/g)].map(m => m[2]);
+    console.log('  归档分支', c.sha.slice(0, 10), '入口引用', arefs.length, '个资源');
   }
 } catch (e) { console.log('  归档分支观测跳过：', e.message); }
 
