@@ -8,6 +8,9 @@
  * 因此本脚本把「线上首页是否就是刚发布的 dist/index.html」作为硬判据，
  * 并逐个核对入口引用的 assets 在产物中存在、在线上可达。
  *
+ * Pages/CDN 有传播延迟：给首页一致性与资源可达性各留有限次重试，
+ * 重试耗尽仍不一致或不可达才判失败（不放宽成永远通过）。
+ *
  * 用法：node scripts/check-cache-safety.mjs [token]
  */
 import fs from 'node:fs';
@@ -43,17 +46,21 @@ for (const ref of refs) {
 }
 console.log(refs.length ? `✓ 发布入口引用 ${refs.length} 个资源，本地产物齐备` : '', Buffer.byteLength(expected), 'B');
 
-// ── 硬判据 2：线上首页与发布产物逐字节一致（带重试等 Pages/CDN 传播）
-let live = null, denied = false;
-for (let k = 0; k < 8; k++) {
+// ── 硬判据 2：线上首页与发布产物逐字节一致（等 Pages/CDN 传播）
+let live = null, denied = false, same = false;
+for (let k = 0; k < 10; k++) {
   try {
     const r = await fetch(BASE, { method: 'GET', headers: { 'Cache-Control': 'no-cache' } });
     if (r.status === 403) {
       const body = await r.text();
       if (body.includes('policy_default_denied')) { denied = true; break; }
     }
-    if (r.ok) { live = await r.text(); break; }
-    console.log('  线上首页', r.status, '重试', k + 1);
+    if (r.ok) {
+      live = await r.text();
+      same = live === expected;
+      if (same) break;
+      console.log('  线上首页尚未同步（', Buffer.byteLength(live), 'B vs', Buffer.byteLength(expected), 'B），重试', k + 1);
+    } else console.log('  线上首页', r.status, '重试', k + 1);
   } catch (e) { console.log('  线上首页请求失败，重试', k + 1, e.message); }
   await sleep(5000);
 }
@@ -61,19 +68,26 @@ if (denied) {
   console.log('  线上首页跳过（沙盒出口策略 403 policy_default_denied，非站点问题）');
 } else if (live === null) {
   console.log('  ✗ 线上首页始终不可达'); bad++;
+} else if (!same) {
+  console.log('  ✗ 重试后线上首页仍与 dist/index.html 不一致（Pages 部署未跟上或缓存旧版）'); bad++;
+  if (live.includes('/src/main.tsx')) console.log('  ✗ 线上仍是 Vite 开发入口（/src/main.tsx），即白屏根因');
 } else {
-  const same = live === expected;
-  console.log(same ? '✓ 线上首页与 dist/index.html 逐字节一致' : '  ✗ 线上首页与发布产物不一致', '线上', Buffer.byteLength(live), 'B');
-  if (live.includes('/src/main.tsx')) { console.log('  ✗ 线上仍是 Vite 开发入口（/src/main.tsx），即白屏根因'); bad++; }
-  if (!same && !live.includes('/src/main.tsx')) { console.log('  ✗ 疑似 Pages 部署未跟上或缓存旧版'); bad++; }
+  console.log('✓ 线上首页与 dist/index.html 逐字节一致', Buffer.byteLength(live), 'B');
   // 硬判据 3：入口引用的资源在线上确实可取（替代过去「入口自包含」的白屏防线）
   for (const ref of refs) {
-    try {
-      const r = await fetch(BASE + ref, { method: 'GET', headers: { 'Cache-Control': 'no-cache' } });
-      if (r.status === 403) { console.log('  线上资源跳过（出口策略 403）', ref); break; }
-      if (!r.ok) { console.log('  ✗ 线上资源不可达', ref, r.status); bad++; }
-      else console.log('✓ 线上资源可达', ref, r.status);
-    } catch (e) { console.log('  ✗ 线上资源请求失败', ref, e.message); bad++; }
+    let ok = false;
+    for (let k = 0; k < 4 && !ok; k++) {
+      try {
+        const r = await fetch(BASE + ref, { method: 'GET', headers: { 'Cache-Control': 'no-cache' } });
+        if (r.status === 403) {
+          console.log('  线上资源跳过（出口策略 403）', ref); ok = true; break;
+        }
+        if (r.ok) { console.log('✓ 线上资源可达', ref, r.status); ok = true; break; }
+        console.log('  线上资源', ref, r.status, '重试', k + 1);
+      } catch (e) { console.log('  线上资源请求失败', ref, e.message, '重试', k + 1); }
+      await sleep(4000);
+    }
+    if (!ok) { console.log('  ✗ 线上资源重试后仍不可达', ref); bad++; }
   }
 }
 
