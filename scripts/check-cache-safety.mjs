@@ -32,10 +32,12 @@ const api = async p => {
 };
 
 const expected = fs.readFileSync(path.join(ROOT, 'dist', 'index.html'), 'utf8');
+// 只认真正的开发入口 script 标签；兜底提示的说明文字里也会出现 /src/main.tsx，不能误判
+const DEV_ENTRY = /<script[^>]*src=["']\/src\/main\.tsx["']/;
 let bad = 0;
 
 // ── 硬判据 1：发布产物是构建产物，且它引用的每个 asset 都真实存在
-if (expected.includes('/src/main.tsx')) {
+if (DEV_ENTRY.test(expected)) {
   console.log('  ✗ dist/index.html 仍是 Vite 开发入口（/src/main.tsx），即白屏根因'); bad++;
 }
 const refs = [...expected.matchAll(/(?:src|href)="(\.\/)?(assets\/[^"]+)"/g)].map(m => m[2]);
@@ -70,7 +72,7 @@ if (denied) {
   console.log('  ✗ 线上首页始终不可达'); bad++;
 } else if (!same) {
   console.log('  ✗ 重试后线上首页仍与 dist/index.html 不一致（Pages 部署未跟上或缓存旧版）'); bad++;
-  if (live.includes('/src/main.tsx')) console.log('  ✗ 线上仍是 Vite 开发入口（/src/main.tsx），即白屏根因');
+  if (DEV_ENTRY.test(live)) console.log('  ✗ 线上仍是 Vite 开发入口（/src/main.tsx），即白屏根因');
 } else {
   console.log('✓ 线上首页与 dist/index.html 逐字节一致', Buffer.byteLength(live), 'B');
   // 硬判据 3：入口引用的资源在线上确实可取（替代过去「入口自包含」的白屏防线）
