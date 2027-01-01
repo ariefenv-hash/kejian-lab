@@ -74,7 +74,14 @@ jobs:
           NODE_PATH: /tmp/kj-ci/node_modules
         run: |
           CHROME=$(command -v google-chrome || command -v google-chrome-stable || command -v chromium)
-          CHROME_PATH="$CHROME" node scripts/verify-projectile.cjs http://127.0.0.1:8765
+          set -o pipefail
+          CHROME_PATH="$CHROME" node scripts/verify-projectile.cjs http://127.0.0.1:8765 2>&1 | tee /tmp/p53-out.txt
+          RC=$?
+          if [ "$RC" -ne 0 ]; then
+            node -e "const fs=require('fs');try{const d=JSON.parse(fs.readFileSync('docs/verify-projectile.json','utf8'));(d.failed||[]).forEach(f=>console.log('::error::'+f))}catch(e){}"
+            tail -n 12 /tmp/p53-out.txt | while IFS= read -r l; do echo "::error::$l"; done
+            exit "$RC"
+          fi
 
       - name: 配置 Pages
         if: github.event_name == 'push' && github.ref == 'refs/heads/main'
