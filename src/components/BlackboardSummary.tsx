@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { Fragment, useEffect, useState } from 'react';
 import { LabIcon } from './LabIcons';
 import { MathText } from './MathText';
 
@@ -6,7 +6,8 @@ import { MathText } from './MathText';
  * 课堂小结 · 仿真黑板（扁平主题版）
  *
  * 表现形式与其余环节不同：整块「黑板」占满左右，点击黑板空白区域让知识点
- * 总结逐条出现；不使用木框、纹理、阴影等拟物效果，明暗仅由 M3 变量派生。
+ * 总结逐条出现；知识点用**小框从左到右排列**（分组标题占整行），不再自上而下平铺。
+ * 不使用木框、纹理、阴影等拟物效果，明暗仅由 M3 变量派生。
  * 环节切换时组件卸载，布局由 LessonFrame 的 data-stage 自动回到半屏分布。
  */
 export const BlackboardSummary: React.FC<{
@@ -48,12 +49,15 @@ export const BlackboardSummary: React.FC<{
       <div className="bb-surface" data-bb-surface onClick={advance} role="button" tabIndex={0}
         onKeyDown={e => { if (e.key === 'Enter') advance(); }} aria-label="点击空白处呈现下一条">
         {items.slice(0, n).map((it, i) => (
-          <div key={it.key} className={`bb-item${i === n - 1 ? ' fresh' : ''}${it.group === '易错警示' ? ' warn' : ''}`}
-            data-bb-item={i} data-bb-group={it.group}>
+          <Fragment key={it.key}>
+            {/* 分组标题是整行，不放进小框里，避免框内标题挤压文字 */}
             {(i === 0 || items[i - 1].group !== it.group) && <div className="bb-group">{it.group}</div>}
-            <span className="bb-no">{String(i + 1).padStart(2, '0')}</span>
-            <span className="bb-text"><MathText text={it.text} /></span>
-          </div>
+            <div className={`bb-item${i === n - 1 ? ' fresh' : ''}${it.group === '易错警示' ? ' warn' : ''}`}
+              data-bb-item={i} data-bb-group={it.group}>
+              <span className="bb-no">{String(i + 1).padStart(2, '0')}</span>
+              <span className="bb-text"><MathText text={it.text} /></span>
+            </div>
+          </Fragment>
         ))}
         <div className="bb-blank" data-bb-blank>
           {done

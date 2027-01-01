@@ -17,6 +17,9 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const TEXT_FILES = [
   'lessons/5.2-motion-composition/content.ts', 'lessons/5.2-topic-river-linkage/content.ts',
   'lessons/5.2-motion-composition/lesson.tsx', 'lessons/5.2-topic-river-linkage/lesson.tsx',
+  'lessons/5.3-projectile-experiment/content.ts', 'lessons/5.3-projectile-experiment/lesson.tsx',
+  'src/components/ProjectileExperiment.tsx', 'src/components/ProjectileLab2D.tsx',
+  'src/components/ProjectileLab3D.tsx', 'src/experiment/projectile.ts', 'src/experiment/projectileSpec.ts',
   'src/components/DrillPanel.tsx', 'src/components/LabCanvas.tsx',
   'src/components/LabConsole.tsx', 'lessons/5.2-motion-composition/lesson.tsx',
   'lessons/5.2-topic-river-linkage/lesson.tsx',

@@ -8,6 +8,8 @@ export interface LessonContent {
   goals: string[]; prior: string[];
   intro: { text: string; predict: string; opts: string[]; answer: number; reveal: string };
   teach: { h: string; t: string; n?: string }[];
+  /** 探究演示环节的引导语；缺省用通用文案 */
+  exploreLead?: string;
   explore: { vars: { key: string; label: string; min: number; max: number; step: number; unit: string }[]; note: string };
   examples: { stem: string; steps: string[]; ans: string }[];
   sum: string[]; warn: string[];

@@ -69,6 +69,13 @@ jobs:
           CHROME=$(command -v google-chrome || command -v google-chrome-stable || command -v chromium)
           CHROME_PATH="$CHROME" node scripts/verify-layout.cjs http://127.0.0.1:8765
 
+      - name: 平抛实验专项（三装置材质 / 安装细致项 / 黑板小框 / 三课时截图）
+        env:
+          NODE_PATH: /tmp/kj-ci/node_modules
+        run: |
+          CHROME=$(command -v google-chrome || command -v google-chrome-stable || command -v chromium)
+          CHROME_PATH="$CHROME" node scripts/verify-projectile.cjs http://127.0.0.1:8765
+
       - name: 配置 Pages
         if: github.event_name == 'push' && github.ref == 'refs/heads/main'
         uses: actions/configure-pages@v5

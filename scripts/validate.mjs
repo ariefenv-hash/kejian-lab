@@ -448,7 +448,7 @@ check(/批注是对整节课的全局批注/.test(read('src/components/LessonFra
   'InkLayer 提到课时顶层，批注不随演示模型卸载');
 check(/window\.addEventListener\('resize', resize\)/.test(read('src/components/InkLayer.tsx')),
   'fixed 批注画布在视口变化时重设位图');
-check(/\.penbar-float \{ right: 12px; bottom: calc\(124px/.test(css),
+check(/\.penbar-float \{ right: 12px; bottom: calc\(212px/.test(css),
   '窄屏批注胶囊上移到全宽翻页条上方，仍贴右下角');
 check(/全局工具|视口右下角/.test(read('scripts/smoke.cjs')) &&
       /批注画布覆盖整个视口/.test(read('scripts/verify-layout.cjs')) &&
@@ -467,6 +467,51 @@ check(/dist\/index\.html/.test(read('scripts/check-cache-safety.mjs')) &&
 check(!/单文件|自包含/.test(read('.github/workflows/ci.yml')) &&
       /check-cache-safety/.test(read('.github/workflows/ci.yml')),
   'CI 只走 build → 校验 → 官方 Pages 发布流');
+
+// 22. 第 5.3 节专题：契约注册 / 安装细致项 / 材质 / 黑板小框横排 / 前课调整
+const expPhy = read('src/experiment/projectile.ts'), expSpec = read('src/experiment/projectileSpec.ts');
+const expC = read('lessons/5.3-projectile-experiment/content.ts');
+const expL = read('lessons/5.3-projectile-experiment/lesson.tsx');
+const exp3 = read('src/components/ProjectileLab3D.tsx'), exp2 = read('src/components/ProjectileLab2D.tsx');
+const expE = read('src/components/ProjectileExperiment.tsx');
+check(exists('lessons/5.3-projectile-experiment/content.ts') &&
+      man.lessons.some(l => l.id === '5.3-projectile-experiment' && l.demo === 'experiment') &&
+      man.lessons.length === 3, '第三课时注册进 manifest，且标注实验方案契约');
+check(/export const APPARATUS_SPECS/.test(expSpec) && /chute:|flash:|compare:/.test(expSpec) &&
+      /MATERIALS/.test(expSpec), '三套装置与材质清单在契约层注册');
+check(/metalness: 0\.9/.test(expSpec) && /roughness: 0\.09/.test(expSpec) &&
+      /roughness: 0\.86/.test(expSpec), '金属斜槽/镀铬钢球/木质背板材质真值可核查');
+check(/level: true, vertical: true, sameSpot: true, centerOrigin: true, noFriction: true/.test(expPhy) &&
+      /末端切线不水平|背板不竖直|释放位置不同|原点取槽口端点|小球接触纸面/.test(expPhy),
+  '五项安装细致项与故障文案齐备（斜槽/切线水平/铅垂线/同一位置/球心投影）');
+check(/\Delta y = gT\^2/.test(expC) && /y, 4y, 9y/.test(expC) && /球心/.test(expC) &&
+      /末端切线水平/.test(expC), '内容层覆盖等时间点判据与安装细致项');
+check(/useProjectileExperiment/.test(expL) && /LessonFrame/.test(expL) &&
+      /CHECK_KEYS/.test(expE), '课时层复用框架与实验田开关，未另起一套');
+check(/MeshPhysicalMaterial/.test(exp3) && /shadowMap\.enabled = true/.test(exp3) &&
+      /ACESFilmicToneMapping/.test(exp3) && /CanvasTexture/.test(exp3) &&
+      /dataset\.materials/.test(exp3) && /dataset\.metalRough/.test(exp3),
+  '3D 真实材质：物理材质 + 软阴影 + 程序纹理 + 切换时同步材质清单');
+check(/latexText\(/.test(exp2) && /MathText/.test(exp2) && /exp-formula/.test(exp2),
+  '2D 文字出口统一 LaTeX（canvas 降级 + DOM 真排版）');
+check(/bb-surface \{[\s\S]*?flex-direction: row; flex-wrap: wrap/.test(css) &&
+      /\.bb-item \{[\s\S]*?flex: 1 1 220px[\s\S]*?border-radius: 12px/.test(css) &&
+      /\.bb-group \{ flex: 0 0 100%/.test(css),
+  '黑板知识点改为小框从左到右排列，分组标题占整行');
+check(/Fragment/.test(read('src/components/BlackboardSummary.tsx')) &&
+      /className="bb-group"/.test(read('src/components/BlackboardSummary.tsx')),
+  '分组标题移出小框，不再挤压框内文字');
+check(/exploreLead/.test(read('src/lessonTypes.ts')) && /c\.exploreLead/.test(frameSrc) &&
+      /exploreLead:/.test(read('lessons/5.2-motion-composition/content.ts')) &&
+      /exploreLead:/.test(read('lessons/5.2-topic-river-linkage/content.ts')),
+  '前面两课时各补探究引导语，框架层向后兼容');
+check(exists('docs/资料对照-平抛实验.md') &&
+      /资料一一对照/.test(read('docs/资料对照-平抛实验.md')) &&
+      /版权处置复核/.test(read('docs/资料对照-平抛实验.md')),
+  '七份资料逐条对照与版权复核成文');
+check(/verify:projectile/.test(read('package.json')) &&
+      /verify-projectile\.cjs/.test(ci) && exists('scripts/verify-projectile.cjs'),
+  '平抛实验专项实测接入 npm 与 CI');
 
 console.log(`通过 ${oks.length} 项` + (errs.length ? `，失败 ${errs.length} 项` : ''));
 for (const e of errs) console.log('  ✗ ' + e);

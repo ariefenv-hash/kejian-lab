@@ -65,7 +65,7 @@ export const LessonFrame: React.FC<Props> = ({
       }));
       case 2: return [
         { key: 'how', title: '怎么探究', content:
-          <p className="jx-p">拖动实验田滑块改变量，看合速度箭头与轨迹怎么变。示意模式看矢量关系，实物模式看虚拟装置。</p> },
+          <p className="jx-p"><MathText text={c.exploreLead ?? '拖动实验田滑块改变量，看合速度箭头与轨迹怎么变。示意模式看矢量关系，实物模式看虚拟装置。'} /></p> },
         { key: 'vars', title: '可调变量', kind: '分条', content:
           <ul className="jx-list">{c.explore.vars.map(v => <li key={v.key}><MathText text={`${v.label}：${v.min}–${v.max} ${v.unit}`} /></li>)}</ul> },
         { key: 'control', title: '控制变量', content:

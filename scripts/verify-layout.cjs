@@ -213,18 +213,22 @@ const fs = require('node:fs');
     // ②d 批注是全局工具：画布覆盖视口、胶囊固定在视口右下角
     const ink = await page.evaluate(() => {
       const ov = document.querySelector('.ink-overlay'), f = document.querySelector('[data-penbar]'),
-        bar = document.querySelector('.reveal-controls');
-      const r = f.getBoundingClientRect(), or = ov.getBoundingClientRect(), br = bar?.getBoundingClientRect();
+        bar = document.querySelector('.reveal-controls'), player = document.querySelector('.lab-player');
+      const r = f.getBoundingClientRect(), or = ov.getBoundingClientRect(), br = bar?.getBoundingClientRect(),
+        pr = player?.getBoundingClientRect();
+      const hit = q => q ? !(r.right < q.left || r.left > q.right || r.bottom < q.top || r.top > q.bottom) : false;
       return { ovPos: getComputedStyle(ov).position, ovW: Math.round(or.width), ovH: Math.round(or.height),
         pos: getComputedStyle(f).position, gapR: Math.round(innerWidth - r.right),
         gapB: Math.round(innerHeight - r.bottom), vw: innerWidth, vh: innerHeight,
-        overlapBar: br ? !(r.right < br.left || r.left > br.right || r.bottom < br.top || r.top > br.bottom) : false,
+        overlapBar: hit(br), overlapPlayer: hit(pr),
         capTop: Math.round(r.y), capBottom: Math.round(r.bottom), z: getComputedStyle(f).zIndex };
     });
     ck(ink.ovPos === 'fixed' && Math.abs(ink.ovW - ink.vw) <= 2 && Math.abs(ink.ovH - ink.vh) <= 2,
       `${V.tag} 批注画布覆盖整个视口（全局批注，不限演示模型）`, ink);
-    ck(ink.pos === 'fixed' && ink.gapR >= 8 && ink.gapR <= 20 && ink.gapB >= 8 && ink.gapB <= 160,
-      `${V.tag} 批注胶囊固定在视口右下区域（窄屏在翻页条上方）`, ink);
+    ck(ink.pos === 'fixed' && ink.gapR >= 8 && ink.gapR <= 20 && ink.gapB >= 8 && ink.gapB <= 260,
+      `${V.tag} 批注胶囊固定在视口右下区域（窄屏在翻页条与播放器上方）`, ink);
+    ck(!ink.overlapPlayer,
+      `${V.tag} 批注胶囊不遮挡播放器按钮与时间轴`, ink);
     ck(!ink.overlapBar,
       `${V.tag} 批注胶囊与底部翻页工具条矩形不相交`, ink);
     ck(+ink.z >= 55, `${V.tag} 批注工具层级高于底部工具条`, ink.z);

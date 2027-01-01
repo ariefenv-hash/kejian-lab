@@ -22,7 +22,7 @@ const path = require('node:path');
 
   const goHome = async () => { await page.locator('[data-act="back-home"]').click(); await page.waitForTimeout(300); };
 
-  // 1. 首页：两课时 + 目录派生
+  // 1. 首页：三课时 + 目录派生
   await page.goto(BASE + '/', { waitUntil: 'load' });
   await page.waitForTimeout(600);
   const home = await page.evaluate(() => ({
@@ -35,7 +35,7 @@ const path = require('node:path');
     assetRefs: [...document.querySelectorAll('script[src], link[rel="stylesheet"]')]
       .map(e => e.src || e.href).filter(u => /\/assets\//.test(u)).length,
   }));
-  ck(home.cards === 2, '首页 2 张课时卡', JSON.stringify(home));
+  ck(home.cards === 3, '首页 3 张课时卡（含新增第 5.3 节）', JSON.stringify(home));
   ck(!home.devEntry && home.external >= 2, '线上入口是构建产物（引用 assets、不含 /src/main.tsx）', JSON.stringify(home));
   ck(home.chips >= 10, '首页标签 chips 由 manifest 派生', String(home.chips));
   await page.fill('#hSearch', '渡河');

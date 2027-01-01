@@ -15,7 +15,8 @@
     "verify:scenes": "node scripts/verify-scenes.cjs",
     "verify:latex": "node scripts/verify-latex.mjs",
     "verify:katex-css": "node scripts/gen-katex.mjs --check",
-    "verify:layout": "node scripts/verify-layout.cjs"
+    "verify:layout": "node scripts/verify-layout.cjs",
+    "verify:projectile": "node scripts/verify-projectile.cjs"
   },
   "dependencies": {
     "katex": "0.16.22",

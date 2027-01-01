@@ -101,6 +101,18 @@ KaTeX 0.16.22 全量引入，20 个 woff2 字体由 `scripts/gen-katex.mjs` 压�
 
 临界药丸的 target 图标原本挤掉一行、文字偏下溢出红框：红框改为按内容延长 + `inline-flex` 居中，图标与 LaTeX 文字同排（三视口实测中心重合）。批注从「演示模型内浮动」升级为**全局批注**：InkLayer 提到课时顶层，画笔层 `fixed` 覆盖整个视口、胶囊 `fixed` 视口右下角，小结环节仍可用，窄屏避让底部翻页条。截图与命令行几何复核见 [docs/原资料特点对照.md](docs/原资料特点对照.md) 第二十节。
 
+### 本轮新增：第 5.3 节《实验：探究平抛运动的特点》
+
+按「一一对照所有资料」的要求，把七份资料（教师版讲义、学生版填空笔记、专题强化与练透、赠送习题、沪科版教材 PDF、后续规律课）逐条核成 [docs/资料对照-平抛实验.md](docs/资料对照-平抛实验.md) 的 23 条知识点表，只取结构与公共物理结论，文字、情境、题干、解析全部自编重写。
+
+- **三套装置**：斜槽描迹 / 频闪照相 / 对比法，2D 与 3D 共用 `src/experiment/projectile.ts` 同一组参数；方案与材质在 `projectileSpec.ts` 注册，切换时材质清单同步更新（不串场）。
+- **安装细致项做成可交互**：末端切线水平（把小球放在末端水平段看是否静止）、背板竖直与铅垂线、同一位置由静止释放、原点取球心投影、不接触纸面——五项都是实验田开关；另有三个故障预设复现「末端不水平→斜抛」「释放位置不同→散点」「原点取槽口端点→坐标偏移」。
+- **3D 真实材质**：拉丝金属斜槽 / 喷漆支架 / 木纹背板 / 方格坐标纸 / 挡板上的复写纸小片 / 镀铬钢球 / 锥形铅锤 / 弹性金属片与木柄小锤，配程序纹理、三点光、软阴影与 ACES 色调映射；`metalness`/`roughness` 逐项可核查。
+- **空间分配**：画布限高、控件紧凑行面板、安装检查横排、公式条一行；逐层揭示与底部工具条沿用既有框架。手机窄屏上全局批注胶囊再上移一档，避开播放器首行按钮与时间轴滑块（此前 124px 恰好压在时间轴 canvas 上），并把「不遮挡播放器」写成三视口实测断言。
+- **黑板小框**：知识点改成**从左到右的小框**排列（分组标题占整行），不再自上而下平铺；这一改动同时作用于前面两课时。两节旧课时也各补了更贴切的探究引导语。
+
+专项实测 `scripts/verify-projectile.cjs`：三装置材质清单、五项安装检查、三个故障预设、2D↔3D 往返、公式与 23 个文字样本的字符级显示、三课时黑板小框几何、桌面/手机空间分配，61 项断言 + 9 张实拍（`docs/preview-p53-*.png`）。
+
 ## 二、3D 到底替代什么（重要）
 
 **不是**「网页加载不了 Three.js」——Three.js 是正常依赖，WebGL 正常渲染，课时页随时可用开关切到实物模式。
@@ -157,9 +169,9 @@ NODE_PATH=<playwright 安装目录>/node_modules CHROME_PATH=/usr/bin/google-chr
   node scripts/smoke.cjs http://127.0.0.1:8765
 ```
 
-CI 每次 push / PR 跑 `verify → build → smoke → 场景巡检 → 布局/字符实测`，通过后走**官方 Pages Actions 发布流**（`configure-pages@v5` / `upload-pages-artifact@v3` / `deploy-pages@v4`）部署 `dist/`。
+CI 每次 push / PR 跑 `verify → build → smoke → 场景巡检 → 布局/字符实测 → 平抛实验专项`，通过后走**官方 Pages Actions 发布流**（`configure-pages@v5` / `upload-pages-artifact@v3` / `deploy-pages@v4`）部署 `dist/`。
 
-> **部署口径（重要）**：早期用 `peaceiris/actions-gh-pages` 以 `GITHUB_TOKEN` 推 `gh-pages` 分支，这种 push **不会产生 `pages-build-deployment`**，导致线上一直停在 `ce247d1` 的开发入口 `index.html`（引用 `/src/main.tsx`）而白屏，CI 却全绿。现改为 OIDC + artifact 的官方发布流，并在部署后跑 `check-cache-safety.mjs`，以「线上首页与 `dist/index.html` 逐字节一致、不含 `/src/main.tsx`、入口引用的每个 `assets/` 资源线上可达」为硬判据。`gh-pages` 分支仅作为历史归档保留，不再承担发布。冒烟覆盖：首页搜索与标签、**两个课时**的六环节与三场景切换、2D 画布、**3D 真实渲染与 WebGL**、实验田竖柄无原生 range、练习即时反馈（3 + 12 题）、10 套方案与明暗重算、关于页口径、390px 零横向溢出、**开发入口白屏兜底**，以及零 pageerror / 零 HTTP≥400。
+> **部署口径（重要）**：早期用 `peaceiris/actions-gh-pages` 以 `GITHUB_TOKEN` 推 `gh-pages` 分支，这种 push **不会产生 `pages-build-deployment`**，导致线上一直停在 `ce247d1` 的开发入口 `index.html`（引用 `/src/main.tsx`）而白屏，CI 却全绿。现改为 OIDC + artifact 的官方发布流，并在部署后跑 `check-cache-safety.mjs`，以「线上首页与 `dist/index.html` 逐字节一致、不含 `/src/main.tsx`、入口引用的每个 `assets/` 资源线上可达」为硬判据。`gh-pages` 分支仅作为历史归档保留，不再承担发布。冒烟覆盖：首页搜索与标签、**前两课时**的六环节与三场景切换（第 5.3 节由专项巡检覆盖）、2D 画布、**3D 真实渲染与 WebGL**、实验田竖柄无原生 range、练习即时反馈（3 + 12 题）、10 套方案与明暗重算、关于页口径、390px 零横向溢出、**开发入口白屏兜底**，以及零 pageerror / 零 HTTP≥400。
 
 ## 七、白屏排查
 

@@ -71,6 +71,7 @@ export const content: LessonContent = {
       n: '常见错误是去分解绳速或杆速；绳（杆）本身不是做平动的物体，先锁定「谁在真实运动」',
     },
   ],
+  exploreLead: '在三类模型间切换，拖动实验田滑块看矢量圆、沿绳（杆）分量与读数如何联动。',
   explore: {
     vars: [
       { key: 'boatSpeed', label: '船速 $v_{\\text{船}}$', min: 1, max: 12, step: 0.5, unit: 'm/s' },

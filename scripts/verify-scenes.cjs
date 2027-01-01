@@ -21,6 +21,9 @@ const BASE = process.argv[2] || 'http://127.0.0.1:8765';
 const ROOT = path.join(__dirname, '..');
 const manifest = JSON.parse(fs.readFileSync(path.join(ROOT, 'manifest.json'), 'utf8'));
 const cases = [], failed = [], pageErrors = [], badHttp = [];
+// 旧四场景契约（wax/river/rope/rod）只适用于矢量演示课时；
+// 第 5.3 节走实验方案契约，由 verify-projectile.cjs 单独矩阵巡检。
+const vectorLessons = manifest.lessons.filter(l => l.demo !== 'experiment');
 
 const ck = (ok, label, detail = {}) => {
   cases.push({ ok: !!ok, label, detail });
@@ -91,7 +94,7 @@ async function setSlider(page, locator, frac) {
 
   const allScenes = new Set(), reachable = new Set();
 
-  for (const lesson of manifest.lessons) {
+  for (const lesson of vectorLessons) {
     await page.goto(`${BASE}/#/lesson/${lesson.id}`, { waitUntil: 'load' });
     await page.locator('.lab-canvas').first().waitFor({ timeout: 20000 });
     await page.waitForTimeout(600);
@@ -170,7 +173,7 @@ async function setSlider(page, locator, frac) {
   await page.waitForTimeout(400);
   const darkSw = page.locator('[role="switch"]').first();
   if (await darkSw.count()) await darkSw.click();
-  const last = manifest.lessons[manifest.lessons.length - 1];
+  const last = vectorLessons[vectorLessons.length - 1];
   await page.goto(`${BASE}/#/lesson/${last.id}`, { waitUntil: 'load' });
   await page.locator('.lab-canvas').first().waitFor({ timeout: 20000 });
   await page.waitForTimeout(700);
@@ -233,7 +236,7 @@ async function setSlider(page, locator, frac) {
   ck(badHttp.length === 0, '矩阵巡检零 HTTP≥400', badHttp.slice(0, 8));
 
   const out = {
-    base: BASE, lessons: manifest.lessons.map(l => l.id),
+    base: BASE, lessons: vectorLessons.map(l => l.id),
     scenes: [...allScenes], cases: cases.length,
     pass: cases.length - failed.length, failed: failed.length,
     failures: failed, pageErrors, badHttp,
