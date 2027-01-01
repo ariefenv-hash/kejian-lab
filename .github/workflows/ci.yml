@@ -53,7 +53,13 @@ jobs:
         run: |
           CHROME=$(command -v google-chrome || command -v google-chrome-stable || command -v chromium)
           echo "Chrome: $CHROME"
-          CHROME_PATH="$CHROME" node scripts/smoke.cjs http://127.0.0.1:8765
+          set +e -o pipefail
+          CHROME_PATH="$CHROME" node scripts/smoke.cjs http://127.0.0.1:8765 2>&1 | tee /tmp/smoke-out.txt
+          RC=$?
+          if [ "$RC" -ne 0 ]; then
+            grep -E '"failed"|CHECK |Error|Timeout' /tmp/smoke-out.txt | tail -n 12 | while IFS= read -r l; do echo "::error::$l"; done
+            exit "$RC"
+          fi
 
       - name: 演示模型矩阵巡检（场景 × 参数两端 × 五层全开 × 2D/3D × 明暗 × 视口）
         env:
