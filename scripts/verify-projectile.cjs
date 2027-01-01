@@ -249,6 +249,28 @@ const fs = require('node:fs');
   ck(m.overflow <= 1 && m.katexErr === 0, '手机 390px 零横向溢出、公式无误', m);
   ck(m.bar <= m.vh + 2 && m.canvasH <= 400, '手机端工具条贴底、画布限高', m);
   ck(m.capPlayerOverlap === 0, '手机端批注胶囊不遮挡播放器按钮与时间轴', m);
+  // 人为把播放器上移 60px，模拟不同机器字体/画布高度带来的布局差异；
+  // 胶囊应动态上抬一档继续避让，而不是只在当前这台机器上恰好不压。
+  await mob.evaluate(() => { document.querySelector('.lesson-dock').style.transform = 'translateY(-60px)'; });
+  await mob.waitForFunction(() => {
+    const e = document.querySelector('[data-penbar]'), b = document.querySelector('.lab-player')?.getBoundingClientRect();
+    if (!e || !b) return false;
+    const a = e.getBoundingClientRect();
+    const w = Math.max(0, Math.min(a.right, b.right) - Math.max(a.left, b.left)),
+      h = Math.max(0, Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top));
+    return w * h < 1 && +e.dataset.penAvoid > 212;
+  }, null, { timeout: 15000 });
+  const avoid = await mob.evaluate(() => ({
+    px: +document.querySelector('[data-penbar]')?.dataset.penAvoid,
+    overlap: (() => {
+      const a = document.querySelector('[data-penbar]').getBoundingClientRect(),
+        b = document.querySelector('.lab-player').getBoundingClientRect();
+      return Math.round(Math.max(0, Math.min(a.right, b.right) - Math.max(a.left, b.left)) *
+        Math.max(0, Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top)));
+    })(),
+  }));
+  ck(avoid.px > 212 && avoid.overlap === 0, '播放器上移 60px 后胶囊动态避让仍不遮挡', avoid);
+  await mob.evaluate(() => { document.querySelector('.lesson-dock').style.transform = ''; });
   ck(mErrs.length === 0, '手机端零报错', mErrs.slice(0, 3));
   await shot(mob, 'mobile');
   await mob.close();

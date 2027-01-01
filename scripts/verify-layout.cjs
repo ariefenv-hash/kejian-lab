@@ -225,7 +225,9 @@ const fs = require('node:fs');
     });
     ck(ink.ovPos === 'fixed' && Math.abs(ink.ovW - ink.vw) <= 2 && Math.abs(ink.ovH - ink.vh) <= 2,
       `${V.tag} 批注画布覆盖整个视口（全局批注，不限演示模型）`, ink);
-    ck(ink.pos === 'fixed' && ink.gapR >= 8 && ink.gapR <= 20 && ink.gapB >= 8 && ink.gapB <= 260,
+    // gapB 上限放宽到 400：窄屏会按播放器实际位置动态上抬胶囊，
+    // 不同机器的字体/画布高度会改变抬升量，仍要求它留在视口右下区域。
+    ck(ink.pos === 'fixed' && ink.gapR >= 8 && ink.gapR <= 20 && ink.gapB >= 8 && ink.gapB <= 400,
       `${V.tag} 批注胶囊固定在视口右下区域（窄屏在翻页条与播放器上方）`, ink);
     ck(!ink.overlapPlayer,
       `${V.tag} 批注胶囊不遮挡播放器按钮与时间轴`, ink);

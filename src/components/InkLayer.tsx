@@ -18,6 +18,7 @@ const WIDTHS = [2, 4, 7, 11];
 export const InkLayer: React.FC<{ theme: M3ThemeTokens; children: React.ReactNode; onFullscreen?: () => void }> = ({ theme, children, onFullscreen }) => {
   const host = useRef<HTMLDivElement>(null);
   const cv = useRef<HTMLCanvasElement>(null);
+  const penFloat = useRef<HTMLDivElement>(null);
   const st = useRef<{ strokes: Stroke[]; cur: Stroke | null; undo: { t: string; items?: Stroke[]; s?: Stroke }[]; color: string; w: number }>(
     { strokes: [], cur: null, undo: [], color: 'auto', w: 4 });
   const [mode, setMode] = useState<Mode>('pointer');
@@ -144,6 +145,43 @@ export const InkLayer: React.FC<{ theme: M3ThemeTokens; children: React.ReactNod
     };
   }, [onFullscreen]);
 
+  /**
+   * 窄屏避让：胶囊固定在视口右下，但页面流里的播放器会随字体/画布高度、
+   * 滚动位置进出它所占据的视口带。静态 bottom 在一台机器上不压、换台机器就压，
+   * 因此按「基准位置的矩形」实时计算与 .lab-player 的交叠，必要时把胶囊再上抬一档。
+   * 用基准而非当前位置计算，避免抬起→不再相交→落回的抖动。
+   */
+  useEffect(() => {
+    const el = penFloat.current;
+    if (!el) return;
+    const BASE = 212, GAP = 14;
+    let raf = 0, frame = 0, last = -1;
+    const fit = () => {
+      if (!matchMedia('(max-width: 900px)').matches) {
+        if (el.style.bottom) { el.style.bottom = ''; delete el.dataset.penAvoid; last = -1; }
+        return;
+      }
+      const r = el.getBoundingClientRect();
+      const capW = r.width || 92, capH = r.height || 34;
+      const capRight = innerWidth - 12, capLeft = capRight - capW;
+      const capBottom = innerHeight - BASE, capTop = capBottom - capH;
+      const pr = document.querySelector('.lab-player')?.getBoundingClientRect();
+      let need = BASE;
+      if (pr && capLeft < pr.right && capRight > pr.left) {
+        const ov = Math.min(capBottom, pr.bottom) - Math.max(capTop, pr.top);
+        if (ov > 0) need = Math.min(innerHeight * 0.45, BASE + ov + GAP);
+      }
+      if (Math.abs(need - last) > 3) {
+        el.style.bottom = `calc(${need}px + env(safe-area-inset-bottom, 0px))`;
+        el.dataset.penAvoid = String(Math.round(need));
+        last = need;
+      }
+    };
+    const loop = () => { if (++frame % 6 === 0) fit(); raf = requestAnimationFrame(loop); };
+    fit(); raf = requestAnimationFrame(loop);
+    return () => { cancelAnimationFrame(raf); if (el.style.bottom) el.style.bottom = ''; };
+  }, []);
+
   const clear = () => (cv.current as HTMLCanvasElement & { __clear?: () => void })?.__clear?.();
   const undo = () => (cv.current as HTMLCanvasElement & { __undo?: () => void })?.__undo?.();
 
@@ -158,7 +196,7 @@ export const InkLayer: React.FC<{ theme: M3ThemeTokens; children: React.ReactNod
       {children}
       <canvas ref={cv} className={`ink-overlay${mode !== 'pointer' ? ' active' : ''}${mode === 'eraser' ? ' erase' : ''}`} aria-hidden="true" />
       {/* 批注栏是全局工具：固定在视口右下角，展开只向上长，不随演示模型位置漂移 */}
-      <div className={`penbar-float${leftSide ? ' left' : ''}`}
+      <div ref={penFloat} className={`penbar-float${leftSide ? ' left' : ''}`}
         data-penbar data-pen-side={leftSide ? 'left' : 'right'} data-pen-open={open ? '1' : '0'}>
         <button type="button" className="penbar-toggle" data-act="penbar-toggle"
           aria-expanded={open} title="展开 / 收起批注工具（双击画面或 F 全屏 · P 画笔 · E 橡皮 · V 指针）"

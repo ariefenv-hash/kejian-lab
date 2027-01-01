@@ -513,6 +513,15 @@ check(/verify:projectile/.test(read('package.json')) &&
       /verify-projectile\.cjs/.test(ci) && exists('scripts/verify-projectile.cjs'),
   '平抛实验专项实测接入 npm 与 CI');
 
+// 23. 窄屏批注胶囊动态避让（不同机器字体/画布高度下仍不压播放器）
+const inkAvoid = read('src/components/InkLayer.tsx');
+check(/penAvoid/.test(inkAvoid) && /BASE = 212/.test(inkAvoid) &&
+      /querySelector\('\.lab-player'\)/.test(inkAvoid) && /getBoundingClientRect/.test(inkAvoid),
+  '批注胶囊按播放器实际矩形动态上抬，不依赖固定 bottom 碰运气');
+check(/penAvoid/.test(read('scripts/verify-projectile.cjs')) &&
+      /translateY\(-60px\)/.test(read('scripts/verify-projectile.cjs')),
+  '专项实测模拟播放器上移，验证动态避让生效');
+
 console.log(`通过 ${oks.length} 项` + (errs.length ? `，失败 ${errs.length} 项` : ''));
 for (const e of errs) console.log('  ✗ ' + e);
 if (!errs.length) console.log('  ✓ 目录、课时契约、版权处置、3D 就绪、实验田组件全部通过');
