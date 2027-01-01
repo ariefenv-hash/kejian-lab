@@ -249,9 +249,19 @@ const fs = require('node:fs');
   ck(m.overflow <= 1 && m.katexErr === 0, '手机 390px 零横向溢出、公式无误', m);
   ck(m.bar <= m.vh + 2 && m.canvasH <= 400, '手机端工具条贴底、画布限高', m);
   ck(m.capPlayerOverlap === 0, '手机端批注胶囊不遮挡播放器按钮与时间轴', m);
-  // 人为把播放器上移 60px，模拟不同机器字体/画布高度带来的布局差异；
-  // 胶囊应动态上抬一档继续避让，而不是只在当前这台机器上恰好不压。
-  await mob.evaluate(() => { document.querySelector('.lesson-dock').style.transform = 'translateY(-60px)'; });
+  // 按当前视口几何注入一次「必然相交」的位移：不同机器字体/画布高度差异很大，
+  // 固定 -60px 在 CI 上可能仍不相交，无法验证避让逻辑是否响应。
+  // 让播放器底边越过胶囊顶边约 20px，无论初始布局如何都产生交叠。
+  await mob.evaluate(() => {
+    const e = document.querySelector('[data-penbar]'),
+      d = document.querySelector('.lesson-dock'),
+      p = document.querySelector('.lab-player');
+    const capBottom = innerHeight - 212;
+    const pr = p.getBoundingClientRect();
+    // 播放器顶边落在胶囊底边上方 10px：产生 10px 的确定交叠，
+    // 且胶囊上抬约 24px 即可完全避开（不会撞到视口 45% 的抬升上限）。
+    d.style.transform = `translateY(${capBottom - 10 - pr.top}px)`;
+  });
   await mob.waitForFunction(() => {
     const e = document.querySelector('[data-penbar]'), b = document.querySelector('.lab-player')?.getBoundingClientRect();
     if (!e || !b) return false;

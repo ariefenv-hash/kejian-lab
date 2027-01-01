@@ -154,7 +154,7 @@ export const InkLayer: React.FC<{ theme: M3ThemeTokens; children: React.ReactNod
   useEffect(() => {
     const el = penFloat.current;
     if (!el) return;
-    const BASE = 212, GAP = 14;
+    const BASE = 212, GAP = 14, CAP = () => innerHeight * 0.45;
     let raf = 0, frame = 0, last = -1;
     const fit = () => {
       if (!matchMedia('(max-width: 900px)').matches) {
@@ -162,15 +162,17 @@ export const InkLayer: React.FC<{ theme: M3ThemeTokens; children: React.ReactNod
         return;
       }
       const r = el.getBoundingClientRect();
-      const capW = r.width || 92, capH = r.height || 34;
-      const capRight = innerWidth - 12, capLeft = capRight - capW;
-      const capBottom = innerHeight - BASE, capTop = capBottom - capH;
+      const capRight = innerWidth - 12, capLeft = capRight - (r.width || 92);
+      const baseBottom = innerHeight - BASE, capH = r.height || 34, baseTop = baseBottom - capH;
       const pr = document.querySelector('.lab-player')?.getBoundingClientRect();
+      // 与播放器当前矩形的交叠（决定要不要继续上抬），以及基准位置的交叠（决定能不能回落）
+      const ov = (top: number, bottom: number) => pr && capLeft < pr.right && capRight > pr.left
+        ? Math.max(0, Math.min(bottom, pr.bottom) - Math.max(top, pr.top)) : 0;
+      const ovNow = ov(r.top, r.bottom), ovBase = ov(baseTop, baseBottom);
+      const cur = last < 0 ? BASE : last;
       let need = BASE;
-      if (pr && capLeft < pr.right && capRight > pr.left) {
-        const ov = Math.min(capBottom, pr.bottom) - Math.max(capTop, pr.top);
-        if (ov > 0) need = Math.min(innerHeight * 0.45, BASE + ov + GAP);
-      }
+      if (ovNow > 0) need = Math.min(CAP(), cur + ovNow + GAP);   // 收敛式上抬，直到不再相交
+      else if (ovBase > 0) need = cur;                             // 已抬升且基准仍相交，保持
       if (Math.abs(need - last) > 3) {
         el.style.bottom = `calc(${need}px + env(safe-area-inset-bottom, 0px))`;
         el.dataset.penAvoid = String(Math.round(need));

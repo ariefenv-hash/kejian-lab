@@ -519,7 +519,7 @@ check(/penAvoid/.test(inkAvoid) && /BASE = 212/.test(inkAvoid) &&
       /querySelector\('\.lab-player'\)/.test(inkAvoid) && /getBoundingClientRect/.test(inkAvoid),
   '批注胶囊按播放器实际矩形动态上抬，不依赖固定 bottom 碰运气');
 check(/penAvoid/.test(read('scripts/verify-projectile.cjs')) &&
-      /translateY\(-60px\)/.test(read('scripts/verify-projectile.cjs')),
+      /capBottom - 10/.test(read('scripts/verify-projectile.cjs')),
   '专项实测模拟播放器上移，验证动态避让生效');
 
 console.log(`通过 ${oks.length} 项` + (errs.length ? `，失败 ${errs.length} 项` : ''));
