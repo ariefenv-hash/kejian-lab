@@ -1,295 +1,583 @@
 import { useEffect, useRef, useState } from 'react';
 import * as THREE from 'three';
-import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
+import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import type { M3ThemeTokens } from '../drop-in/aosp/dynamicColor';
-import { projectileState, type ProjectileParams, type Apparatus } from '../experiment/projectile';
+import {
+  projectileState,
+  type Apparatus,
+  type ProjectileParams,
+  type RecordedMark,
+} from '../experiment/projectile';
 import { APPARATUS_SPECS, MATERIALS } from '../experiment/projectileSpec';
 
-interface Props { params: ProjectileParams; theme: M3ThemeTokens }
-
-/** 程序纹理：木纹 / 纸纹 / 方格坐标纸，切换装置时各自对应真实材质。 */
-function makeTexture(kind: 'wood' | 'paper' | 'grid', light: string, line: string): THREE.CanvasTexture {
-  const cv = document.createElement('canvas');
-  cv.width = cv.height = 256;
-  const g = cv.getContext('2d')!;
-  g.fillStyle = light; g.fillRect(0, 0, 256, 256);
-  if (kind === 'wood') {
-    for (let i = 0; i < 42; i++) {
-      const y = i * 6.2 + Math.sin(i * 2.7) * 2;
-      g.strokeStyle = `rgba(90,60,35,${0.05 + (i % 4) * 0.025})`;
-      g.lineWidth = 1 + (i % 3) * 0.6;
-      g.beginPath(); g.moveTo(0, y);
-      for (let x = 0; x <= 256; x += 16) g.lineTo(x, y + Math.sin(x * 0.04 + i) * 2.2);
-      g.stroke();
-    }
-  } else if (kind === 'paper') {
-    for (let i = 0; i < 900; i++) {
-      g.fillStyle = `rgba(120,120,120,${0.02 + (i % 3) * 0.012})`;
-      g.fillRect((i * 37) % 256, (i * 91) % 256, 1, 1);
-    }
-  } else {
-    g.strokeStyle = line; g.lineWidth = 0.7;
-    for (let i = 0; i <= 256; i += 32) {
-      g.beginPath(); g.moveTo(i, 0); g.lineTo(i, 256); g.stroke();
-      g.beginPath(); g.moveTo(0, i); g.lineTo(256, i); g.stroke();
-    }
-    g.lineWidth = 1.6; g.strokeStyle = line;
-    g.beginPath(); g.moveTo(0, 0); g.lineTo(256, 0); g.moveTo(0, 0); g.lineTo(0, 256); g.stroke();
-  }
-  const tex = new THREE.CanvasTexture(cv);
-  tex.colorSpace = THREE.SRGBColorSpace;
-  tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
-  tex.anisotropy = 4;
-  return tex;
+interface Props {
+  params: ProjectileParams;
+  theme: M3ThemeTokens;
+  recordedMarks?: RecordedMark[];
 }
 
-/** 材质库：按 MATERIALS 契约逐项给出 metalness / roughness，不用纯色占位。 */
-function makeMaterials(theme: M3ThemeTokens) {
-  const woodTex = makeTexture('wood', '#c9a981', '#8a6748');
-  const paperTex = makeTexture('paper', '#f4f2ea', '#b9b3a5');
-  const gridTex = makeTexture('grid', '#f4f2ea', 'rgba(90,110,120,0.34)');
-  const M: Record<string, THREE.Material> = {};
-  const std = (color: string, m: number, r: number, extra: Partial<THREE.MeshStandardMaterialParameters> = {}) =>
-    new THREE.MeshStandardMaterial({ color: new THREE.Color(color), metalness: m, roughness: r, ...extra });
+type CamPreset = 'front' | 'studio' | 'chute';
+
+function makeWoodTex(): THREE.CanvasTexture {
+  const c = document.createElement('canvas');
+  c.width = 512;
+  c.height = 512;
+  const g = c.getContext('2d')!;
+  g.fillStyle = '#c8a67d';
+  g.fillRect(0, 0, 512, 512);
+  for (let i = 0; i < 160; i++) {
+    g.strokeStyle = i % 2 ? 'rgba(92,58,28,0.14)' : 'rgba(255,235,205,0.10)';
+    g.lineWidth = 1 + (i % 4);
+    g.beginPath();
+    const y = (i * 3.3) % 512;
+    g.moveTo(0, y);
+    g.bezierCurveTo(170, y + ((i % 7) - 3) * 3, 340, y - ((i % 5) - 2) * 3, 512, y);
+    g.stroke();
+  }
+  const t = new THREE.CanvasTexture(c);
+  t.colorSpace = THREE.SRGBColorSpace;
+  return t;
+}
+
+function makeGridTex(): THREE.CanvasTexture {
+  const c = document.createElement('canvas');
+  c.width = 560;
+  c.height = 720;
+  const g = c.getContext('2d')!;
+  g.fillStyle = '#f8f7f2';
+  g.fillRect(0, 0, 560, 720);
+  // 细密方格（0.05 m）与主方格（0.2 m）
+  g.strokeStyle = 'rgba(15, 23, 42, 0.08)';
+  g.lineWidth = 1;
+  for (let i = 0; i <= 28; i++) {
+    const x = (i * 560) / 28;
+    g.beginPath();
+    g.moveTo(x, 0);
+    g.lineTo(x, 720);
+    g.stroke();
+  }
+  for (let i = 0; i <= 36; i++) {
+    const y = (i * 720) / 36;
+    g.beginPath();
+    g.moveTo(0, y);
+    g.lineTo(560, y);
+    g.stroke();
+  }
+  g.strokeStyle = 'rgba(2, 132, 199, 0.34)';
+  g.lineWidth = 1.6;
+  for (let i = 0; i <= 7; i++) {
+    const x = (i * 560) / 7;
+    g.beginPath();
+    g.moveTo(x, 0);
+    g.lineTo(x, 720);
+    g.stroke();
+  }
+  for (let i = 0; i <= 9; i++) {
+    const y = (i * 720) / 9;
+    g.beginPath();
+    g.moveTo(0, y);
+    g.lineTo(560, y);
+    g.stroke();
+  }
+  const t = new THREE.CanvasTexture(c);
+  t.colorSpace = THREE.SRGBColorSpace;
+  return t;
+}
+
+function buildMaterials(theme: M3ThemeTokens) {
   const s = MATERIALS;
-  M.chute = std('#b9c0c6', s.chute.metalness, s.chute.roughness, { side: THREE.DoubleSide });
-  M.rail = std(theme.outlineVariant, s.rail.metalness, s.rail.roughness);
-  M.board = std('#ffffff', s.board.metalness, s.board.roughness, { map: woodTex });
-  M.paper = std('#ffffff', s.paper.metalness, s.paper.roughness, { map: paperTex });
-  M.grid = std('#ffffff', s.paper.metalness, s.paper.roughness, { map: gridTex });
-  M.carbon = std('#28374f', s.carbon.metalness, s.carbon.roughness);
-  M.ball = new THREE.MeshPhysicalMaterial({ color: new THREE.Color('#d8dde2'), metalness: s.ball.metalness,
-    roughness: s.ball.roughness, clearcoat: 0.5, clearcoatRoughness: 0.08 });
-  M.plumb = std('#9aa3ad', s.plumb.metalness, s.plumb.roughness);
-  M.stop = std('#aeb7be', s.stop.metalness, s.stop.roughness, { side: THREE.DoubleSide });
-  M.camera = std('#2c3138', s.camera.metalness, s.camera.roughness);
-  M.glow = new THREE.MeshStandardMaterial({ color: new THREE.Color(theme.primaryContainer),
-    emissive: new THREE.Color(theme.primary), emissiveIntensity: 1.1, roughness: 0.4 });
-  M.spring = std('#c3cad0', s.spring.metalness, s.spring.roughness, { side: THREE.DoubleSide });
-  M.hammer = std('#b98a55', s.hammer.metalness, s.hammer.roughness, { map: woodTex });
-  M.glass = new THREE.MeshPhysicalMaterial({ color: new THREE.Color(theme.primaryContainer),
-    transparent: true, opacity: 0.3, roughness: 0.08, transmission: 0.55, side: THREE.DoubleSide });
-  M.desk = std('#e3ded5', 0.02, 0.9);
-  return M;
+  const woodTex = makeWoodTex();
+  const gridTex = makeGridTex();
+  const std = (
+    hex: string,
+    metalness: number,
+    roughness: number,
+    extra: THREE.MeshStandardMaterialParameters = {}
+  ) =>
+    new THREE.MeshStandardMaterial({
+      color: new THREE.Color(hex),
+      metalness,
+      roughness,
+      ...extra,
+    });
+
+  return {
+    chute: std('#b8c2cc', s.chute.metalness, s.chute.roughness),
+    rail: std('#334155', s.rail.metalness, s.rail.roughness),
+    board: std('#c9a67d', s.board.metalness, s.board.roughness, { map: woodTex }),
+    paper: std('#f8f7f2', s.paper.metalness, s.paper.roughness, { map: gridTex }),
+    carbon: std('#1d4ed8', s.carbon.metalness, s.carbon.roughness),
+    ball: std('#e2e8f0', s.ball.metalness, s.ball.roughness),
+    ballB: std('#f59e0b', 0.85, 0.16),
+    plumb: std('#d97706', s.plumb.metalness, s.plumb.roughness),
+    stop: std('#94a3b8', s.stop.metalness, s.stop.roughness, { side: THREE.DoubleSide }),
+    camera: std('#1e293b', s.camera.metalness, s.camera.roughness),
+    glow: new THREE.MeshStandardMaterial({
+      color: new THREE.Color('#fef08a'),
+      emissive: new THREE.Color('#facc15'),
+      emissiveIntensity: 1.0,
+      roughness: 0.35,
+    }),
+    spring: std('#cbd5e1', s.spring.metalness, s.spring.roughness, { side: THREE.DoubleSide }),
+    hammer: std('#b47a44', s.hammer.metalness, s.hammer.roughness, { map: woodTex }),
+    glass: new THREE.MeshPhysicalMaterial({
+      color: new THREE.Color('#bae6fd'),
+      transparent: true,
+      opacity: 0.45,
+      roughness: 0.06,
+      transmission: 0.6,
+      side: THREE.DoubleSide,
+    }),
+    ghost: new THREE.MeshStandardMaterial({
+      color: new THREE.Color(theme.primary),
+      transparent: true,
+      opacity: 0.36,
+      roughness: 0.2,
+      metalness: 0.5,
+    }),
+    desk: std(theme.isDark ? '#172030' : '#e2e8f0', 0.04, 0.88),
+    _textures: [woodTex, gridTex],
+  };
 }
 
 /**
- * 3D 虚拟实验：替代「课堂里做不了实物实验」。
- * 三种装置各有独立部件与材质；切换时只显示当前装置，并同步更新材质清单，
- * 避免上一套装置的金属/木纹/纸面材质串到新装置上。
+ * 3D PBR 虚拟物理实验室：
+ * - RoomEnvironment IBL 环境反射 + 三点工作室布光 + 软阴影
+ * - 背板倾斜/末端倾角/挡板 N 升降/小锤挥动弹性金属片/频闪曝光残影全部与 projectile.ts 同步
  */
-export const ProjectileLab3D: React.FC<Props> = ({ params, theme }) => {
+export const ProjectileLab3D: React.FC<Props> = ({ params, theme, recordedMarks = [] }) => {
   const host = useRef<HTMLDivElement>(null);
-  const data = useRef({ params, theme });
-  data.current = { params, theme };
+  const data = useRef({ params, theme, recordedMarks });
+  data.current = { params, theme, recordedMarks };
+
   const [ready, setReady] = useState(false);
   const [err, setErr] = useState('');
+  const [camPreset, setCamPreset] = useState<CamPreset>('studio');
+  const camTargetRef = useRef<{ pos: THREE.Vector3; look: THREE.Vector3 } | null>(null);
+
+  const pickCamPreset = (preset: CamPreset) => {
+    setCamPreset(preset);
+    if (preset === 'front') {
+      camTargetRef.current = { pos: new THREE.Vector3(0.65, 1.08, 2.75), look: new THREE.Vector3(0.65, 1.0, 0.02) };
+    } else if (preset === 'studio') {
+      camTargetRef.current = { pos: new THREE.Vector3(1.55, 1.48, 2.45), look: new THREE.Vector3(0.55, 0.96, 0.06) };
+    } else {
+      camTargetRef.current = { pos: new THREE.Vector3(-0.35, 1.72, 1.28), look: new THREE.Vector3(0.05, 1.45, 0.12) };
+    }
+  };
 
   useEffect(() => {
     const el = host.current;
     if (!el) return;
+
     let renderer: THREE.WebGLRenderer;
     try {
-      renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false });
-    } catch (e) { setErr(String(e)); return; }
+      renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+    } catch (e) {
+      setErr(e instanceof Error ? e.message : String(e));
+      return;
+    }
+
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
     renderer.shadowMap.enabled = true;
     renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
     renderer.toneMappingExposure = 1.05;
-    renderer.outputColorSpace = THREE.SRGBColorSpace;
+
     const sc = new THREE.Scene();
-    sc.background = new THREE.Color(theme.surfaceContainerLow);
-    const camera = new THREE.PerspectiveCamera(42, 1, 0.05, 60);
-    camera.position.set(1.15, 1.35, 2.9);
+    sc.background = new THREE.Color(theme.isDark ? '#0b111a' : '#eef2f6');
+    sc.fog = new THREE.FogExp2(theme.isDark ? '#0b111a' : '#eef2f6', 0.06);
+
+    const pmrem = new THREE.PMREMGenerator(renderer);
+    const envTex = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+    sc.environment = envTex;
+    sc.environmentIntensity = theme.isDark ? 0.65 : 0.9;
+
+    const camera = new THREE.PerspectiveCamera(40, 1.5, 0.08, 40);
+    camera.position.set(1.55, 1.48, 2.45);
+
     const controls = new OrbitControls(camera, renderer.domElement);
-    controls.enableDamping = true; controls.target.set(0.35, 0.85, 0);
+    controls.target.set(0.55, 0.96, 0.06);
+    controls.enableDamping = true;
+    controls.dampingFactor = 0.06;
+    controls.maxDistance = 7;
+    controls.minDistance = 0.7;
+    controls.maxPolarAngle = Math.PI * 0.52;
 
-    // 三点光 + 软阴影，让金属高光、木纹与纸面质感可辨
-    sc.add(new THREE.AmbientLight(0xffffff, 0.85));
-    const key = new THREE.DirectionalLight(0xffffff, 2.0);
-    key.position.set(2.2, 3.4, 2.6); key.castShadow = true;
-    key.shadow.mapSize.set(1024, 1024);
-    key.shadow.camera.left = -3; key.shadow.camera.right = 3;
-    key.shadow.camera.top = 3; key.shadow.camera.bottom = -3;
-    sc.add(key);
-    const fill = new THREE.DirectionalLight(new THREE.Color(theme.primaryContainer), 0.9);
-    fill.position.set(-2.4, 1.6, 1.4); sc.add(fill);
-    const rim = new THREE.DirectionalLight(0xffffff, 0.6);
-    rim.position.set(-1, 1, -2.6); sc.add(rim);
+    // 三点布光：暖主光 + 冷填充 + 轮廓背光
+    const keyLight = new THREE.DirectionalLight('#fff8eb', 2.0);
+    keyLight.position.set(2.4, 3.8, 3.2);
+    keyLight.castShadow = true;
+    keyLight.shadow.mapSize.set(1024, 1024);
+    keyLight.shadow.camera.near = 0.5;
+    keyLight.shadow.camera.far = 12;
+    keyLight.shadow.camera.left = -2;
+    keyLight.shadow.camera.right = 2.5;
+    keyLight.shadow.camera.top = 2.5;
+    keyLight.shadow.camera.bottom = -0.5;
+    sc.add(keyLight);
 
-    const M = makeMaterials(theme);
+    const hemi = new THREE.HemisphereLight('#e0f2fe', '#94a3b8', 0.75);
+    sc.add(hemi);
+
+    const rimLight = new THREE.DirectionalLight('#7dd3fc', 0.65);
+    rimLight.position.set(-2.5, 2.2, -2.0);
+    sc.add(rimLight);
+
+    const M = buildMaterials(theme);
+
     const shadowed = (geo: THREE.BufferGeometry, mat: THREE.Material) => {
-      const m = new THREE.Mesh(geo, mat); m.castShadow = true; m.receiveShadow = true; return m;
+      const m = new THREE.Mesh(geo, mat);
+      m.castShadow = true;
+      m.receiveShadow = true;
+      return m;
     };
     const box = (w: number, h: number, d: number, mat: THREE.Material, x = 0, y = 0, z = 0) => {
-      const m = shadowed(new THREE.BoxGeometry(w, h, d), mat); m.position.set(x, y, z); return m;
+      const m = shadowed(new THREE.BoxGeometry(w, h, d), mat);
+      m.position.set(x, y, z);
+      return m;
     };
 
-    // 通用台面（木质桌面接受阴影）
-    const desk = shadowed(new THREE.PlaneGeometry(4.4, 3.2), M.desk);
-    desk.rotation.x = -Math.PI / 2; desk.position.set(0.2, 0, 0); sc.add(desk);
+    // 实验桌台面
+    const desk = new THREE.Mesh(new THREE.BoxGeometry(6.5, 0.14, 3.2), M.desk);
+    desk.position.set(0.6, -0.07, 0.35);
+    desk.receiveShadow = true;
+    sc.add(desk);
 
-    // 背板 / 坐标纸 / 复写纸：三种装置共用，材质各自不同
-    const board = box(1.5, 1.9, 0.06, M.board, 0.7, 0.95, -0.02);
-    const paper = box(1.4, 1.8, 0.004, M.paper, 0.7, 0.95, 0.015);
-    const grid = box(1.4, 1.8, 0.004, M.grid, 0.7, 0.95, 0.016);
-    // 复写纸只在倾斜挡板 N 上贴一小片（教材里是叠在白纸上的薄层），
-    // 避免整块深蓝盖住方格坐标纸；钢球挤压它才在白纸上留印迹
-    const carbon = box(0.5, 0.2, 0.003, M.carbon, 0.55, 0.9, 0.026);
-    carbon.rotation.z = -0.22;
-    carbon.visible = false; grid.visible = false;
-    sc.add(board, paper, grid, carbon);
-    const railL = box(0.07, 2.1, 0.1, M.rail, -0.08, 1.02, 0);
-    const railR = box(0.07, 2.1, 0.1, M.rail, 1.48, 1.02, 0);
-    sc.add(railL, railR);
+    // 铁架台立柱与底座（固定保持竖直）
+    const standGroup = new THREE.Group();
+    const railL = box(0.06, 2.08, 0.09, M.rail, -0.09, 1.04, 0);
+    const railR = box(0.06, 2.08, 0.09, M.rail, 1.49, 1.04, 0);
+    const footL = box(0.24, 0.04, 0.38, M.rail, -0.09, 0.02, 0.08);
+    const footR = box(0.24, 0.04, 0.38, M.rail, 1.49, 0.02, 0.08);
+    standGroup.add(railL, railR, footL, footR);
+    sc.add(standGroup);
+
+    // 可随背板竖直校准状态一起偏转的背板组（枢轴在槽口原点 (0.02, 1.85, 0)）
+    const boardPivot = new THREE.Group();
+    boardPivot.position.set(0.02, 1.85, 0);
+    sc.add(boardPivot);
+
+    const board = box(1.5, 1.9, 0.055, M.board, 0.68, -0.9, -0.025);
+    const paper = box(1.4, 1.8, 0.004, M.paper, 0.68, -0.9, 0.006);
+    boardPivot.add(board, paper);
 
     // ── 装置 1：斜槽描迹 ──
     const chute = new THREE.Group();
     const curve = new THREE.CatmullRomCurve3([
-      new THREE.Vector3(-0.62, 1.72, 0.2), new THREE.Vector3(-0.42, 1.52, 0.2),
-      new THREE.Vector3(-0.24, 1.42, 0.2), new THREE.Vector3(-0.06, 1.39, 0.2),
+      new THREE.Vector3(-0.66, 1.78, 0.14),
+      new THREE.Vector3(-0.46, 1.54, 0.14),
+      new THREE.Vector3(-0.24, 1.42, 0.14),
+      new THREE.Vector3(-0.08, 1.39, 0.14),
     ]);
-    const trough = shadowed(new THREE.TubeGeometry(curve, 36, 0.055, 10, false), M.chute);
-    // 开槽：用两条细金属边模拟斜槽两侧导轨，比实心管更接近实验器材
-    const edge = shadowed(new THREE.TubeGeometry(curve, 36, 0.012, 6, false), M.chute);
-    edge.position.z = 0.055;
-    const edge2 = edge.clone(); edge2.position.z = -0.055;
-    chute.add(trough, edge, edge2);
-    const endRail = box(0.26, 0.018, 0.11, M.chute, -0.02, 1.39, 0.2);
-    chute.add(endRail);
-    const stop = box(0.5, 0.02, 0.22, M.stop, 0.55, 0.9, 0.13);
-    stop.rotation.z = -0.22; chute.add(stop);
-    const plumbLine = new THREE.Line(new THREE.BufferGeometry().setFromPoints([
-      new THREE.Vector3(1.43, 1.86, 0.06), new THREE.Vector3(1.43, 0.16, 0.06)]),
-      new THREE.LineBasicMaterial({ color: new THREE.Color(theme.onSurfaceVariant) }));
-    const plumb = shadowed(new THREE.ConeGeometry(0.035, 0.11, 12), M.plumb);
-    plumb.position.set(1.43, 0.12, 0.06); plumb.rotation.z = Math.PI;
-    chute.add(plumbLine, plumb);
+    // 槽体采用真实 U 形双侧边轨
+    const troughBase = shadowed(new THREE.TubeGeometry(curve, 40, 0.036, 12, false), M.chute);
+    const edgeFront = shadowed(new THREE.TubeGeometry(curve, 40, 0.011, 8, false), M.chute);
+    edgeFront.position.z = 0.042;
+    const edgeBack = edgeFront.clone();
+    edgeBack.position.z = -0.042;
+
+    // 可随 tiltDeg 转动的水平末端段
+    const endPivot = new THREE.Group();
+    endPivot.position.set(-0.08, 1.39, 0.14);
+    const endFloor = box(0.12, 0.016, 0.09, M.chute, 0.05, -0.03, 0);
+    const endWallF = box(0.12, 0.032, 0.012, M.chute, 0.05, -0.015, 0.042);
+    const endWallB = box(0.12, 0.032, 0.012, M.chute, 0.05, -0.015, -0.042);
+    endPivot.add(endFloor, endWallF, endWallB);
+
+    // 倾斜挡板 N + 复写纸条（组内可随 stopY 上下平移）
+    const stopGroup = new THREE.Group();
+    const stopPlate = box(0.42, 0.018, 0.22, M.stop, 0, 0, 0.08);
+    stopPlate.rotation.z = -0.18;
+    const carbonStrip = box(0.4, 0.004, 0.18, M.carbon, 0, 0.011, 0.08);
+    carbonStrip.rotation.z = -0.18;
+    stopGroup.add(stopPlate, carbonStrip);
+
+    // 黄铜铅垂线（固定保持真实竖直，不随 boardPivot 偏转）
+    const plumbLine = new THREE.Line(
+      new THREE.BufferGeometry().setFromPoints([
+        new THREE.Vector3(1.42, 1.88, 0.05),
+        new THREE.Vector3(1.42, 0.18, 0.05),
+      ]),
+      new THREE.LineBasicMaterial({ color: '#d97706' })
+    );
+    const plumbCone = shadowed(new THREE.ConeGeometry(0.032, 0.1, 18), M.plumb);
+    plumbCone.position.set(1.42, 0.13, 0.05);
+    plumbCone.rotation.z = Math.PI;
+
+    chute.add(troughBase, edgeFront, edgeBack, endPivot, stopGroup, plumbLine, plumbCone);
     sc.add(chute);
 
     // ── 装置 2：频闪照相 ──
     const flash = new THREE.Group();
-    const cam = box(0.3, 0.22, 0.24, M.camera, 0.1, 1.15, 0.85);
-    const lens = shadowed(new THREE.CylinderGeometry(0.075, 0.075, 0.13, 16), M.ball);
-    lens.rotation.x = Math.PI / 2; lens.position.set(0.1, 1.15, 0.68);
-    const glow = box(0.16, 0.1, 0.02, M.glow, 0.1, 1.34, 0.75);
-    flash.add(cam, lens, glow);
+    const camBody = box(0.28, 0.2, 0.22, M.camera, 0.06, 1.15, 0.92);
+    const lensBarrel = shadowed(new THREE.CylinderGeometry(0.068, 0.074, 0.14, 24), M.rail);
+    lensBarrel.rotation.x = Math.PI / 2;
+    lensBarrel.position.set(0.06, 1.15, 0.76);
+    const lensGlass = new THREE.Mesh(new THREE.CylinderGeometry(0.058, 0.058, 0.015, 24), M.glass);
+    lensGlass.rotation.x = Math.PI / 2;
+    lensGlass.position.set(0.06, 1.15, 0.69);
+    const flashRing = new THREE.Mesh(new THREE.TorusGeometry(0.088, 0.012, 10, 28), M.glow);
+    flashRing.position.set(0.06, 1.15, 0.73);
+    const tripodLeg1 = shadowed(new THREE.CylinderGeometry(0.012, 0.01, 1.12, 8), M.rail);
+    tripodLeg1.position.set(0.06, 0.54, 0.92);
+    flash.add(camBody, lensBarrel, lensGlass, flashRing, tripodLeg1);
     sc.add(flash);
 
-    // ── 装置 3：对比法 ──
+    // ── 装置 3：对比实验（弹性金属片 + 转动木柄小锤 + 升降落地垫） ──
     const compare = new THREE.Group();
-    const spring = box(0.05, 0.34, 0.1, M.spring, -0.12, 1.72, 0.18);
-    spring.rotation.z = 0.16;
-    const hammerHandle = shadowed(new THREE.CylinderGeometry(0.016, 0.016, 0.42, 10), M.hammer);
-    hammerHandle.position.set(-0.42, 1.6, 0.18); hammerHandle.rotation.z = 0.9;
-    const hammerHead = box(0.13, 0.09, 0.11, M.plumb, -0.24, 1.76, 0.18);
-    compare.add(spring, hammerHandle, hammerHead);
+    const springPivot = new THREE.Group();
+    springPivot.position.set(-0.08, 1.85, 0.14);
+    const springBlade = box(0.016, 0.34, 0.09, M.spring, 0, 0.04, 0);
+    springPivot.add(springBlade);
+
+    const hammerPivot = new THREE.Group();
+    hammerPivot.position.set(-0.34, 1.82, 0.14);
+    const hammerHandle = shadowed(new THREE.CylinderGeometry(0.015, 0.015, 0.38, 10), M.hammer);
+    hammerHandle.position.set(0, 0.19, 0);
+    const hammerHead = box(0.12, 0.075, 0.095, M.plumb, 0.03, 0.38, 0);
+    hammerPivot.add(hammerHandle, hammerHead);
+
+    const comparePad = box(1.5, 0.04, 0.45, M.rail, 0.62, 0.05, 0.12);
+    // A/B 等高水平连线
+    const syncGeo = new THREE.BufferGeometry().setFromPoints([
+      new THREE.Vector3(-0.16, 1.85, 0.14),
+      new THREE.Vector3(0.02, 1.85, 0.14),
+    ]);
+    const syncLine = new THREE.Line(
+      syncGeo,
+      new THREE.LineDashedMaterial({ color: '#10b981', dashSize: 0.04, gapSize: 0.025 })
+    );
+    compare.add(springPivot, hammerPivot, comparePad, syncLine);
     sc.add(compare);
 
-    // 钢球（镀铬）与对比用的自由落体球
-    const ball = shadowed(new THREE.SphereGeometry(0.042, 24, 18), M.ball);
-    const ballB = shadowed(new THREE.SphereGeometry(0.042, 24, 18), M.ball);
+    // 钢球 A（镀铬）与对比自由落体球 B（琥珀钛金）
+    const ball = shadowed(new THREE.SphereGeometry(0.038, 28, 22), M.ball);
+    const ballB = shadowed(new THREE.SphereGeometry(0.038, 28, 22), M.ballB);
     sc.add(ball, ballB);
-    // 印迹点：复写纸留下的深色小点（材质同复写层）
-    const markGeo = new THREE.SphereGeometry(0.014, 8, 6);
-    const marks = new THREE.InstancedMesh(markGeo, M.carbon, 16);
-    marks.castShadow = false; sc.add(marks);
+
+    // 轨迹曲线引导线
+    const trajGeo = new THREE.BufferGeometry();
+    const trajMat = new THREE.LineBasicMaterial({ color: new THREE.Color(theme.primary) });
+    const trajLine = new THREE.Line(trajGeo, trajMat);
+    sc.add(trajLine);
+
+    // 复写印迹 / 频闪曝光残影（InstancedMesh）
+    const markGeo = new THREE.SphereGeometry(0.015, 10, 8);
+    const marksMesh = new THREE.InstancedMesh(markGeo, M.carbon, 32);
+    const ghostGeo = new THREE.SphereGeometry(0.032, 16, 12);
+    const ghostMesh = new THREE.InstancedMesh(ghostGeo, M.ghost, 20);
+    sc.add(marksMesh, ghostMesh);
 
     el.appendChild(renderer.domElement);
     setReady(true);
-    let raf = 0, frame = 0;
-    const resize = () => {
-      const w = Math.max(320, el.clientWidth), h = Math.max(260, el.clientHeight);
-      renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix();
-    };
-    const ro = new ResizeObserver(resize); ro.observe(el); resize();
-    const dummy = new THREE.Object3D();
 
+    const onContextLost = (ev: Event) => {
+      ev.preventDefault();
+      setErr('WebGL 上下文暂停，正在恢复…');
+    };
+    const onContextRestored = () => {
+      setErr('');
+    };
+    renderer.domElement.addEventListener('webglcontextlost', onContextLost);
+    renderer.domElement.addEventListener('webglcontextrestored', onContextRestored);
+
+    let raf = 0;
+    let frame = 0;
+    const resize = () => {
+      const w = Math.max(320, el.clientWidth);
+      const h = Math.max(260, el.clientHeight);
+      renderer.setSize(w, h, false);
+      camera.aspect = w / h;
+      camera.updateProjectionMatrix();
+    };
+    const ro = new ResizeObserver(resize);
+    ro.observe(el);
+    resize();
+
+    const dummy = new THREE.Object3D();
     const tick = () => {
       frame++;
-      const { params } = data.current;
-      const S = projectileState(params);
-      const a: Apparatus = params.apparatus;
+      const { params: pr, recordedMarks: rec } = data.current;
+      const S = projectileState(pr);
+      const a: Apparatus = pr.apparatus;
       const spec = APPARATUS_SPECS[a];
+
       chute.visible = a === 'chute';
       flash.visible = a === 'flash';
       compare.visible = a === 'compare';
-      grid.visible = a === 'flash' || a === 'chute';
-      carbon.visible = a === 'chute';
-      paper.visible = a === 'chute' || a === 'flash';
-      board.visible = true;
-      // 材质清单随装置切换，供静态与浏览器核查「不串场」
+
+      // 背板竖直偏差实时体现
+      boardPivot.rotation.z = pr.checks.vertical ? 0 : (6 * Math.PI) / 180;
+      // 末端斜槽转动体现 tiltDeg
+      endPivot.rotation.z = (S.tilt * Math.PI) / 180;
+
+      // 挡板 N 位置跟随 stopY 与预计命中水平坐标
+      const stopWorldY = 1.85 - pr.stopY;
+      const stopWorldX = S.stopHit ? 0.02 + S.stopHit.x : 0.65;
+      stopGroup.position.set(stopWorldX, stopWorldY, 0.04);
+
+      // 频闪氙灯随周期 T 闪烁
+      if (a === 'flash') {
+        const phase = Math.abs(Math.sin((S.kinematics.t / Math.max(0.02, pr.T)) * Math.PI));
+        M.glow.emissiveIntensity = 0.4 + 2.2 * Math.pow(phase, 4);
+      }
+
+      // 对比法小锤挥动 + 弹性金属片弹跳 + 落地垫位置随 release (H) 移动
+      if (a === 'compare') {
+        hammerPivot.rotation.z = pr.t < 0.04 ? -0.42 * (1 - pr.t / 0.04) : 0;
+        springPivot.rotation.z = pr.t < 0.08 ? Math.sin((pr.t / 0.08) * Math.PI) * 0.28 : 0;
+        comparePad.position.y = 1.85 - S.boardHeight - 0.02;
+      }
+
+      // 钢球位置同步（y 向下 ⇒ 3D 用 1.85 - y）
+      const bx = 0.02 + S.px;
+      const by = 1.85 - S.py;
+      ball.position.set(bx, by, 0.14);
+
+      if (a === 'compare') {
+        ballB.visible = true;
+        ballB.position.set(-0.16, by, 0.14);
+        syncGeo.setFromPoints([
+          new THREE.Vector3(-0.16, by, 0.14),
+          new THREE.Vector3(bx, by, 0.14),
+        ]);
+        syncLine.computeLineDistances();
+      } else {
+        ballB.visible = false;
+      }
+
+      // 轨迹线刷新
+      if (S.path.length > 1) {
+        const pts3 = S.path.map((pt) => new THREE.Vector3(0.02 + pt.x, 1.85 - pt.y, 0.08));
+        trajGeo.setFromPoints(pts3);
+      }
+
+      // 复写印迹点（chute 模式下显示手动留痕 + 参考点；flash 下隐去小蓝点改用半透明残影球）
+      const markSrc = a === 'chute' ? (rec.length ? rec : S.marks) : [];
+      for (let i = 0; i < 32; i++) {
+        const mk = markSrc[i];
+        if (!mk) dummy.position.set(0, -10, 0);
+        else dummy.position.set(0.02 + mk.x, 1.85 - mk.y, 0.028);
+        dummy.updateMatrix();
+        marksMesh.setMatrixAt(i, dummy.matrix);
+      }
+      marksMesh.instanceMatrix.needsUpdate = true;
+
+      // 频闪残影球（flash 模式）
+      for (let i = 0; i < 20; i++) {
+        const mk = a === 'flash' ? S.marks[i] : undefined;
+        if (!mk) dummy.position.set(0, -10, 0);
+        else dummy.position.set(0.02 + mk.x, 1.85 - mk.y, 0.14);
+        dummy.updateMatrix();
+        ghostMesh.setMatrixAt(i, dummy.matrix);
+      }
+      ghostMesh.instanceMatrix.needsUpdate = true;
+
+      // 相机预设平滑插值
+      if (camTargetRef.current) {
+        camera.position.lerp(camTargetRef.current.pos, 0.1);
+        controls.target.lerp(camTargetRef.current.look, 0.1);
+        if (camera.position.distanceTo(camTargetRef.current.pos) < 0.015) {
+          camTargetRef.current = null;
+        }
+      }
+
       if (frame === 1 || frame % 6 === 0) {
         el.dataset.apparatus = a;
         el.dataset.materials = spec.parts.join(',');
-        el.dataset.metalRough = spec.parts.map(k => `${k}:${MATERIALS[k].metalness}/${MATERIALS[k].roughness}`).join(' ');
-        el.dataset.shadows = String(renderer.shadowMap.enabled);
+        el.dataset.ball = `${bx.toFixed(3)},${by.toFixed(3)}`;
       }
 
-      // 末端倾角：安装检查未通过时末端金属段跟着倾斜，肉眼可见「切线不水平」
-      endRail.rotation.z = (S.tilt * Math.PI / 180);
-      spring.visible = a === 'compare';
-      // 球沿同一份 physics 轨迹运动；y 向下 ⇒ 3D 用 1.85 - y
-      const bx = 0.02 + S.px, by = 1.85 - S.py;
-      ball.position.set(bx, by, 0.09);
-      if (a === 'compare') {
-        ballB.position.set(-0.16, 1.85 - S.py, 0.2);
-        ballB.visible = true;
-      } else ballB.visible = false;
-      // 描迹印迹：按 marks 摆放，故障态的散点也如实显示
-      const n = Math.min(16, S.marks.length);
-      for (let i = 0; i < 16; i++) {
-        const mk = S.marks[i];
-        if (!mk || i >= n || (a !== 'chute' && a !== 'flash')) dummy.position.set(0, -10, 0);
-        else dummy.position.set(0.02 + mk.x, 1.85 - mk.y, 0.036);
-        dummy.updateMatrix(); marks.setMatrixAt(i, dummy.matrix);
-      }
-      marks.instanceMatrix.needsUpdate = true;
-      if (frame === 1 || frame % 6 === 0) {
-        el.dataset.ball = `${bx.toFixed(3)},${by.toFixed(3)}`;
-        el.dataset.ballInside = (bx >= -0.1 && bx <= spec.world.halfX + 0.2 && by >= 0 && by <= spec.world.halfY + 0.2) ? '1' : '0';
-        el.dataset.tilt = S.tilt.toFixed(2);
-      }
-      // 装置切换时给一点材质/亮度的过渡感（不改契约里的 metalness/roughness）
-      const target = a === 'flash' ? 1.25 : 1.05;
-      renderer.toneMappingExposure += (target - renderer.toneMappingExposure) * 0.06;
-      controls.update(); renderer.render(sc, camera);
+      controls.update();
+      renderer.render(sc, camera);
       raf = requestAnimationFrame(tick);
     };
+
     raf = requestAnimationFrame(tick);
+
     return () => {
-      cancelAnimationFrame(raf); ro.disconnect(); controls.dispose();
-      Object.values(M).forEach(m => m.dispose()); renderer.dispose();
+      cancelAnimationFrame(raf);
+      ro.disconnect();
+      controls.dispose();
+      renderer.domElement.removeEventListener('webglcontextlost', onContextLost);
+      renderer.domElement.removeEventListener('webglcontextrestored', onContextRestored);
+      trajGeo.dispose();
+      trajMat.dispose();
+      markGeo.dispose();
+      ghostGeo.dispose();
+      envTex.dispose();
+      pmrem.dispose();
+      M._textures.forEach((t) => t.dispose());
+      Object.entries(M).forEach(([k, m]) => {
+        if (k !== '_textures' && m && typeof (m as THREE.Material).dispose === 'function') {
+          (m as THREE.Material).dispose();
+        }
+      });
+      renderer.dispose();
       if (renderer.domElement.parentElement === el) el.removeChild(renderer.domElement);
     };
-  // 主题色变化时重建材质
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [theme.primary, theme.primaryContainer, theme.outlineVariant, theme.onSurfaceVariant, theme.surfaceContainerLow]);
-
-  // 切换装置即刻同步材质清单（不依赖 rAF 帧率，后台标签页也能核查）
-  useEffect(() => {
-    const el = host.current; if (!el) return;
-    const s = APPARATUS_SPECS[params.apparatus];
-    el.dataset.apparatus = params.apparatus;
-    el.dataset.materials = s.parts.join(',');
-    el.dataset.metalRough = s.parts.map(k => `${k}:${MATERIALS[k].metalness}/${MATERIALS[k].roughness}`).join(' ');
-  }, [params.apparatus]);
+  }, [theme.primary, theme.isDark]);
 
   const spec = APPARATUS_SPECS[params.apparatus];
+
   return (
-    <div ref={host} className="lab-canvas lab-3d" data-three={ready ? 'ready' : err ? 'error' : 'loading'}
-      data-three-revision={THREE.REVISION} data-apparatus={params.apparatus}
-      aria-label="平抛实验 3D 虚拟装置">
-      {!ready && <div className="lab-3d-hint">{err ? `3D 初始化失败：${err}` : '正在准备 3D 虚拟实验…'}</div>}
-      {ready && (
-        <div className="lab-3d-legend" aria-hidden="true">
-          <span><i style={{ background: '#b9c0c6' }} />拉丝金属</span>
-          <span><i style={{ background: '#c9a981' }} />木质背板</span>
-          <span><i style={{ background: '#f4f2ea' }} />坐标纸</span>
-          <span><i style={{ background: '#d8dde2' }} />镀铬钢球</span>
-          <em>{spec.label} · 拖动旋转 · 滚轮缩放</em>
+    <div
+      ref={host}
+      className="lab-canvas lab-3d"
+      data-three={ready ? 'ready' : err ? 'error' : 'loading'}
+      data-three-revision={THREE.REVISION}
+      data-apparatus={params.apparatus}
+      aria-label="平抛实验 3D PBR 虚拟实验室"
+    >
+      {!ready && (
+        <div className="lab-3d-hint">
+          {err ? `3D 视图提示：${err}` : '正在构建 3D 工作室虚拟实验台…'}
         </div>
+      )}
+
+      {ready && (
+        <>
+          <div className="lab-3d-cams">
+            {(
+              [
+                ['front', '正视标定'],
+                ['studio', '斜俯全景'],
+                ['chute', '槽口特写'],
+              ] as [CamPreset, string][]
+            ).map(([id, label]) => (
+              <button
+                key={id}
+                type="button"
+                className={`cam-pill-btn${camPreset === id ? ' on' : ''}`}
+                onClick={() => pickCamPreset(id)}
+              >
+                {label}
+              </button>
+            ))}
+          </div>
+
+          <div className="lab-3d-legend" aria-hidden="true">
+            <span>
+              <i style={{ background: '#b8c2cc' }} />
+              拉丝金属
+            </span>
+            <span>
+              <i style={{ background: '#c9a67d' }} />
+              桦木背板
+            </span>
+            <span>
+              <i style={{ background: '#f8f7f2' }} />
+              标准方格纸
+            </span>
+            <span>
+              <i style={{ background: '#e2e8f0' }} />
+              镀铬钢球
+            </span>
+            <em>{spec.label} · 拖拽旋转 · 滚轮缩放</em>
+          </div>
+        </>
       )}
     </div>
   );

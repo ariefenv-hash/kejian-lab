@@ -157,7 +157,7 @@ export const InkLayer: React.FC<{ theme: M3ThemeTokens; children: React.ReactNod
     const BASE = 212, GAP = 14, CAP = () => innerHeight * 0.45;
     let raf = 0, frame = 0, last = -1;
     const fit = () => {
-      if (!matchMedia('(max-width: 900px)').matches) {
+      if (!matchMedia('(max-width: 960px)').matches) {
         if (el.style.bottom) { el.style.bottom = ''; delete el.dataset.penAvoid; last = -1; }
         return;
       }

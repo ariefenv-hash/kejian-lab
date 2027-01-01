@@ -5,15 +5,15 @@ import { MathText } from './MathText';
 import type { QuizItem } from '../lessonTypes';
 import type { M3ThemeTokens } from '../drop-in/aosp/dynamicColor';
 
-interface NumQ { q: string; answer: number; unit: string; tol?: number; why: string }
+export interface NumQ { q: string; answer: number; unit: string; tol?: number; why: string }
 
 /** 数值小题：容差判定 + 回车提交（自编，不依赖原生 range）。 */
-const NUM_QUESTIONS: NumQ[] = [
+const DEFAULT_NUM_QUESTIONS: NumQ[] = [
   { q: '河宽 200 m，船在静水中 5 m/s，船头正对对岸，求最短渡河时间。', answer: 40, unit: 's', tol: .01, why: '$t_{\\min}=d/v_{\\text{船}}=200/5=40\\,\\mathrm{s}$，与水流速度无关。' },
   { q: '绳端以 4 m/s 收绳，绳与水平面夹角 60°，求船的实际速度。', answer: 8, unit: 'm/s', tol: .01, why: '$v_{\\text{物}}=v_{\\text{绳}}/\\cos 60^{\\circ}=4/0.5=8\\,\\mathrm{m/s}$。' },
 ];
 
-const HINT_STEPS = [
+const DEFAULT_HINT_STEPS = [
   '先判断哪个是合速度、哪个是分速度。',
   '画出平行四边形或矢量圆，找出几何关系。',
   '把已知量代入结论式，再核对单位与方向。',
@@ -21,14 +21,22 @@ const HINT_STEPS = [
 
 /**
  * 分层练习面板（自编 · 逐题递进版）
- *
- * 一次只呈现一道题：题号导航 + 进度条 + 上一题/下一题 + 答对后进入下一题，
- * 三段式「读题 → 作答 → 反馈/解析」，不再把所有题干与答案一次性平铺到底。
- * 难度档、提示一步、数值填空（折叠）、得分与连对统计、题图联动回调均保留。
  */
 export const DrillPanel: React.FC<{
-  items: QuizItem[]; theme: M3ThemeTokens; heading?: string; onFigure?: (s: string) => void;
-}> = ({ items, theme, heading = '分层练习', onFigure }) => {
+  items: QuizItem[];
+  theme: M3ThemeTokens;
+  heading?: string;
+  onFigure?: (s: string) => void;
+  numQuestions?: NumQ[];
+  hintSteps?: string[];
+}> = ({
+  items,
+  theme,
+  heading = '分层练习',
+  onFigure,
+  numQuestions = DEFAULT_NUM_QUESTIONS,
+  hintSteps = DEFAULT_HINT_STEPS,
+}) => {
   const [answers, setAnswers] = useState<Record<number, number>>({});
   const [numAnswers, setNumAnswers] = useState<Record<number, string>>({});
   const [numDone, setNumDone] = useState<Record<number, boolean>>({});
@@ -124,7 +132,7 @@ export const DrillPanel: React.FC<{
         <div className="quiz-step">第 {pos + 1} / {queue.length} 层 · {answered ? '③ 反馈与解析' : '① 读题并作答'}</div>
         <div className="quiz-q"><span className="quiz-lv">{q.level}</span><MathText text={q.q} /></div>
         {hint > 0 && <div className="drill-hints" data-drill-hints>
-          {HINT_STEPS.slice(0, hint).map((h, n) => <p key={n}><b>第 {n + 1} 步</b> {h}</p>)}
+          {hintSteps.slice(0, hint).map((h, n) => <p key={n}><b>第 {n + 1} 步</b> {h}</p>)}
         </div>}
         <div className="quiz-opts">
           {q.opts.map((o, j) => (
@@ -142,16 +150,14 @@ export const DrillPanel: React.FC<{
         )}
         {justRight && <p className="quiz-next-hint">答对了，点「继续 · 播放下一题」，或按 → 键。</p>}
       </div>
-
       <div className="drill-pager">
         <M3Button act="drill-prev" variant="tonal" theme={theme} onClick={() => goto(pos - 1)}>上一题</M3Button>
         <span className="drill-next-wrap" data-reveal-next="1">
           <M3Button act="drill-go-next" variant="filled" theme={theme} onClick={nextQ}>继续 · 播放下一题</M3Button>
         </span>
       </div>
-
       <FoldCard title="数值填空（带容差判定 · 附加关）">
-        {NUM_QUESTIONS.map((n, k) => (
+        {numQuestions.map((n, k) => (
           <div key={k} className="numq" data-numq={k}>
             <p><MathText text={n.q} /></p>
             <div className="numq-row">

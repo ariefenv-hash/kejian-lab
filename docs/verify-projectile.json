@@ -1,5 +1,5 @@
 {
-  "checks": 62,
+  "checks": 70,
   "failed": [],
   "screenshots": [
     "preview-p53-2d-chute.png",
@@ -9,21 +9,22 @@
     "preview-p53-3d-chute.png",
     "preview-p53-3d-flash.png",
     "preview-p53-3d-compare.png",
+    "preview-p53-3d-camera.png",
     "preview-p53-blackboard.png",
     "preview-p53-mobile.png"
   ],
   "cases": [
     {
       "apparatus": "flash",
-      "sliders": 2
+      "sliders": 4
     },
     {
       "apparatus": "compare",
-      "sliders": 2
+      "sliders": 3
     },
     {
       "apparatus": "chute",
-      "sliders": 4
+      "sliders": 5
     }
   ]
 }

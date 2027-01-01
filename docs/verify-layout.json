@@ -9,118 +9,118 @@
           "vh": 844,
           "vw": 390,
           "scrollY": 0,
-          "scrollH": 3643,
+          "scrollH": 3730,
           "overflow": 0,
           "bar": {
             "x": 0,
-            "y": 738,
+            "y": 745,
             "w": 390,
-            "h": 106,
+            "h": 99,
             "b": 844,
             "r": 390,
             "pos": "fixed",
             "z": "55",
-            "bg": "rgb(239, 245, 245)",
+            "bg": "rgb(241, 244, 250)",
             "vis": "visible",
             "display": "flex"
           },
           "btn": {
-            "x": 245,
-            "y": 760,
-            "w": 54,
-            "h": 16,
-            "b": 776,
-            "r": 299
+            "x": 233,
+            "y": 763,
+            "w": 52,
+            "h": 19,
+            "b": 782,
+            "r": 285
           },
           "hit": "reveal-controls",
           "lastLayer": {
-            "x": 31,
-            "y": 3242,
-            "w": 328,
-            "h": 206,
-            "b": 3448,
-            "r": 359
+            "x": 35,
+            "y": 3340,
+            "w": 320,
+            "h": 219,
+            "b": 3559,
+            "r": 355
           },
-          "layerPad": "78px",
-          "lessonPad": "96px"
+          "layerPad": "66px",
+          "lessonPad": "84px"
         },
         {
           "vh": 844,
           "vw": 390,
-          "scrollY": 1400,
-          "scrollH": 3643,
+          "scrollY": 1443,
+          "scrollH": 3730,
           "overflow": 0,
           "bar": {
             "x": 0,
-            "y": 738,
+            "y": 745,
             "w": 390,
-            "h": 106,
+            "h": 99,
             "b": 844,
             "r": 390,
             "pos": "fixed",
             "z": "55",
-            "bg": "rgb(239, 245, 245)",
+            "bg": "rgb(241, 244, 250)",
             "vis": "visible",
             "display": "flex"
           },
           "btn": {
-            "x": 245,
-            "y": 760,
-            "w": 54,
-            "h": 16,
-            "b": 776,
-            "r": 299
+            "x": 233,
+            "y": 763,
+            "w": 52,
+            "h": 19,
+            "b": 782,
+            "r": 285
           },
           "hit": "reveal-controls",
           "lastLayer": {
-            "x": 31,
-            "y": 1842,
-            "w": 328,
-            "h": 206,
-            "b": 2048,
-            "r": 359
+            "x": 35,
+            "y": 1897,
+            "w": 320,
+            "h": 219,
+            "b": 2116,
+            "r": 355
           },
-          "layerPad": "78px",
-          "lessonPad": "96px"
+          "layerPad": "66px",
+          "lessonPad": "84px"
         },
         {
           "vh": 844,
           "vw": 390,
-          "scrollY": 2799,
-          "scrollH": 3643,
+          "scrollY": 2886,
+          "scrollH": 3730,
           "overflow": 0,
           "bar": {
             "x": 0,
-            "y": 738,
+            "y": 745,
             "w": 390,
-            "h": 106,
+            "h": 99,
             "b": 844,
             "r": 390,
             "pos": "fixed",
             "z": "55",
-            "bg": "rgb(239, 245, 245)",
+            "bg": "rgb(241, 244, 250)",
             "vis": "visible",
             "display": "flex"
           },
           "btn": {
-            "x": 245,
-            "y": 760,
-            "w": 54,
-            "h": 16,
-            "b": 776,
-            "r": 299
+            "x": 233,
+            "y": 763,
+            "w": 52,
+            "h": 19,
+            "b": 782,
+            "r": 285
           },
           "hit": "reveal-controls",
           "lastLayer": {
-            "x": 31,
-            "y": 443,
-            "w": 328,
-            "h": 206,
-            "b": 649,
-            "r": 359
+            "x": 35,
+            "y": 454,
+            "w": 320,
+            "h": 219,
+            "b": 673,
+            "r": 355
           },
-          "layerPad": "78px",
-          "lessonPad": "96px"
+          "layerPad": "66px",
+          "lessonPad": "84px"
         }
       ],
       "chars": {
@@ -128,60 +128,60 @@
           {
             "text": "θ=90\n∘\n 时间最短",
             "rect": {
-              "x": 38,
-              "y": 65,
-              "w": 137,
-              "h": 26,
-              "b": 91,
+              "x": 42,
+              "y": 74,
+              "w": 133,
+              "h": 29,
+              "b": 103,
               "r": 175
             },
-            "color": "rgb(22, 29, 29)",
-            "border": "color(srgb 0.878431 0.192157 0.192157 / 0.55)",
+            "color": "rgb(24, 28, 32)",
+            "border": "rgb(191, 199, 210)",
             "inParent": true
           },
           {
             "text": "θ\n 位移最短",
             "rect": {
               "x": 181,
-              "y": 65,
-              "w": 104,
-              "h": 26,
-              "b": 91,
-              "r": 285
+              "y": 74,
+              "w": 100,
+              "h": 29,
+              "b": 103,
+              "r": 281
             },
-            "color": "rgb(22, 29, 29)",
-            "border": "color(srgb 0.878431 0.192157 0.192157 / 0.55)",
+            "color": "rgb(24, 28, 32)",
+            "border": "rgb(191, 199, 210)",
             "inParent": true
           }
         ],
         "ticks": [
-          "rgb(224, 49, 49)",
-          "rgb(224, 49, 49)",
-          "rgb(224, 49, 49)",
-          "rgb(224, 49, 49)",
-          "rgb(224, 49, 49)",
-          "rgb(224, 49, 49)",
-          "rgb(224, 49, 49)",
-          "rgb(224, 49, 49)"
+          "rgb(0, 99, 152)",
+          "rgb(0, 99, 152)",
+          "rgb(0, 99, 152)",
+          "rgb(0, 99, 152)",
+          "rgb(0, 99, 152)",
+          "rgb(0, 99, 152)",
+          "rgb(0, 99, 152)",
+          "rgb(0, 99, 152)"
         ],
         "status": {
           "rect": {
-            "x": 26,
-            "y": 102,
-            "w": 338,
-            "h": 96,
-            "b": 198,
-            "r": 364
+            "x": 30,
+            "y": 114,
+            "w": 330,
+            "h": 92,
+            "b": 206,
+            "r": 360
           },
           "text": "v\n合\n\t​\n\n=v\n船\n\t​\n\n+v\n水\n\t​\n\n，t=\nv\n船\n\t​\n\ncosθ\nd\n\t​\n\n=40.0s，最短位移 200.0m\n能垂直到达：合速度垂直河岸时位移最短，等于河宽。",
           "key": {
             "rect": {
-              "x": 39,
-              "y": 164,
-              "w": 312,
-              "h": 23,
-              "b": 188,
-              "r": 351
+              "x": 42,
+              "y": 173,
+              "w": 306,
+              "h": 22,
+              "b": 195,
+              "r": 348
             },
             "text": "能垂直到达：合速度垂直河岸时位移最短，等于河宽。"
           }
@@ -189,24 +189,24 @@
         "statusKeyInside": true,
         "canvasMath": {
           "rect": {
-            "x": 55,
-            "y": -914,
-            "w": 262,
+            "x": 59,
+            "y": -980,
+            "w": 250,
             "h": 21,
-            "b": -893,
-            "r": 317
+            "b": -959,
+            "r": 309
           },
           "text": "t=\nv\n船\n\t​\n\ncosθ\nd\n\t​\n\n=40.0sx=v\n合\n\t​\n\nt=120.0m"
         },
         "canvasInside": true,
         "table": {
           "rect": {
-            "x": 40,
-            "y": 394,
-            "w": 310,
-            "h": 149,
-            "b": 543,
-            "r": 350
+            "x": 42,
+            "y": 400,
+            "w": 306,
+            "h": 161,
+            "b": 561,
+            "r": 348
           },
           "text": "量\t数值\t单位\nv\n船\n\t​\n\n\t5.0\tm/s\nv\n水\n\t​\n\n\t3.0\tm/s\nt\t40.0\ts\n最短位移 x\nmin\n\t​\n\n\t200.0\tm"
         },
@@ -214,36 +214,36 @@
         "katexErr": 0,
         "badFragments": 0,
         "fontKaTeX": true,
-        "fontCJK": "system-ui, -apple-system, \"Segoe UI\", \"WenQuanYi Micro Hei\", sans-serif",
-        "redKeyColor": "rgb(224, 49, 49)",
-        "critArrow": "rgb(224, 49, 49)",
-        "lastLayerBottom": 3448,
-        "docH": 3643
+        "fontCJK": "\"Plus Jakarta Sans\", \"Noto Sans SC\", -apple-system, BlinkMacSystemFont, sans-serif",
+        "redKeyColor": "rgb(0, 99, 152)",
+        "critArrow": "rgb(24, 28, 32)",
+        "lastLayerBottom": 3559,
+        "docH": 3730
       },
       "glyph": [
         {
           "sel": ".cpill",
           "text": "θ=90 ∘ 时间最短",
           "rect": {
-            "x": 38,
-            "y": 65,
-            "w": 137,
-            "h": 26,
-            "b": 91,
+            "x": 42,
+            "y": 74,
+            "w": 133,
+            "h": 29,
+            "b": 103,
             "r": 175
           },
           "parent": {
-            "x": 38,
-            "y": 50,
-            "r": 352,
-            "b": 91
+            "x": 42,
+            "y": 74,
+            "r": 348,
+            "b": 103
           },
           "clippedX": false,
           "clippedY": false,
-          "font": "system-ui, -apple-system, \"Segoe U",
+          "font": "\"Plus Jakarta Sans\", \"Noto Sans SC",
           "size": "12px",
-          "line": "16.2px",
-          "color": "rgb(22, 29, 29)",
+          "line": "18px",
+          "color": "rgb(24, 28, 32)",
           "transparent": false,
           "insideParent": true
         },
@@ -252,24 +252,24 @@
           "text": "θ 位移最短",
           "rect": {
             "x": 181,
-            "y": 65,
-            "w": 104,
-            "h": 26,
-            "b": 91,
-            "r": 285
+            "y": 74,
+            "w": 100,
+            "h": 29,
+            "b": 103,
+            "r": 281
           },
           "parent": {
-            "x": 38,
-            "y": 50,
-            "r": 352,
-            "b": 91
+            "x": 42,
+            "y": 74,
+            "r": 348,
+            "b": 103
           },
           "clippedX": false,
           "clippedY": false,
-          "font": "system-ui, -apple-system, \"Segoe U",
+          "font": "\"Plus Jakarta Sans\", \"Noto Sans SC",
           "size": "12px",
-          "line": "16.2px",
-          "color": "rgb(22, 29, 29)",
+          "line": "18px",
+          "color": "rgb(24, 28, 32)",
           "transparent": false,
           "insideParent": true
         },
@@ -277,25 +277,25 @@
           "sel": ".status-main",
           "text": "v 合 ​ =v 船 ​ +v 水 ​ ，t= v 船 ​ cosθ d ​ =40.0s，",
           "rect": {
-            "x": 39,
-            "y": 111,
-            "w": 312,
-            "h": 49,
-            "b": 159,
-            "r": 351
+            "x": 42,
+            "y": 124,
+            "w": 306,
+            "h": 46,
+            "b": 169,
+            "r": 348
           },
           "parent": {
-            "x": 26,
-            "y": 102,
-            "r": 364,
-            "b": 198
+            "x": 30,
+            "y": 114,
+            "r": 360,
+            "b": 206
           },
           "clippedX": false,
           "clippedY": false,
-          "font": "system-ui, -apple-system, \"Segoe U",
-          "size": "13.5px",
-          "line": "24.3px",
-          "color": "rgb(22, 29, 29)",
+          "font": "\"Plus Jakarta Sans\", \"Noto Sans SC",
+          "size": "13px",
+          "line": "22.75px",
+          "color": "rgb(24, 28, 32)",
           "transparent": false,
           "insideParent": true
         },
@@ -303,25 +303,25 @@
           "sel": ".status-key",
           "text": "能垂直到达：合速度垂直河岸时位移最短，等于河宽。",
           "rect": {
-            "x": 39,
-            "y": 164,
-            "w": 312,
-            "h": 23,
-            "b": 188,
-            "r": 351
+            "x": 42,
+            "y": 173,
+            "w": 306,
+            "h": 22,
+            "b": 195,
+            "r": 348
           },
           "parent": {
-            "x": 26,
-            "y": 102,
-            "r": 364,
-            "b": 198
+            "x": 30,
+            "y": 114,
+            "r": 360,
+            "b": 206
           },
           "clippedX": false,
           "clippedY": false,
-          "font": "system-ui, -apple-system, \"Segoe U",
-          "size": "13px",
-          "line": "23.4px",
-          "color": "rgb(224, 49, 49)",
+          "font": "\"Plus Jakarta Sans\", \"Noto Sans SC",
+          "size": "12.5px",
+          "line": "21.875px",
+          "color": "rgb(0, 99, 152)",
           "transparent": false,
           "insideParent": true
         },
@@ -329,25 +329,25 @@
           "sel": ".jx-note",
           "text": "等时性：t=d/v ⊥ ​ ，其中 v ⊥ ​ 是合速度垂直河岸的分量；河宽固定，先定 v ",
           "rect": {
-            "x": 45,
-            "y": 771,
-            "w": 314,
-            "h": 56,
-            "b": 827,
-            "r": 359
+            "x": 35,
+            "y": 820,
+            "w": 320,
+            "h": 55,
+            "b": 874,
+            "r": 355
           },
           "parent": {
-            "x": 45,
-            "y": 671,
-            "r": 359,
-            "b": 827
+            "x": 35,
+            "y": 697,
+            "r": 355,
+            "b": 874
           },
           "clippedX": false,
           "clippedY": false,
-          "font": "system-ui, -apple-system, \"Segoe U",
+          "font": "\"Plus Jakarta Sans\", \"Noto Sans SC",
           "size": "12.5px",
           "line": "18.75px",
-          "color": "rgb(63, 73, 73)",
+          "color": "rgb(63, 72, 80)",
           "transparent": false,
           "insideParent": true
         },
@@ -355,25 +355,25 @@
           "sel": ".jx-note",
           "text": "t min ​ =d/v 船 ​ ；漂移 x=v 水 ​ d/v 船 ​ ；渡河位移 d 2",
           "rect": {
-            "x": 45,
-            "y": 972,
-            "w": 314,
-            "h": 56,
-            "b": 1028,
-            "r": 359
+            "x": 35,
+            "y": 1032,
+            "w": 320,
+            "h": 35,
+            "b": 1068,
+            "r": 355
           },
           "parent": {
-            "x": 45,
-            "y": 868,
-            "r": 359,
-            "b": 1028
+            "x": 35,
+            "y": 934,
+            "r": 355,
+            "b": 1068
           },
           "clippedX": false,
           "clippedY": false,
-          "font": "system-ui, -apple-system, \"Segoe U",
+          "font": "\"Plus Jakarta Sans\", \"Noto Sans SC",
           "size": "12.5px",
           "line": "18.75px",
-          "color": "rgb(63, 73, 73)",
+          "color": "rgb(63, 72, 80)",
           "transparent": false,
           "insideParent": true
         },
@@ -381,25 +381,25 @@
           "sel": ".jx-note",
           "text": "cosθ=v 水 ​ /v 船 ​ （θ 为船头与上游河岸夹角）；v 合 ​ = v 船 2",
           "rect": {
-            "x": 45,
-            "y": 1198,
-            "w": 314,
-            "h": 56,
-            "b": 1253,
-            "r": 359
+            "x": 35,
+            "y": 1226,
+            "w": 320,
+            "h": 55,
+            "b": 1280,
+            "r": 355
           },
           "parent": {
-            "x": 45,
-            "y": 1097,
-            "r": 359,
-            "b": 1253
+            "x": 35,
+            "y": 1128,
+            "r": 355,
+            "b": 1280
           },
           "clippedX": false,
           "clippedY": false,
-          "font": "system-ui, -apple-system, \"Segoe U",
+          "font": "\"Plus Jakarta Sans\", \"Noto Sans SC",
           "size": "12.5px",
           "line": "18.75px",
-          "color": "rgb(63, 73, 73)",
+          "color": "rgb(63, 72, 80)",
           "transparent": false,
           "insideParent": true
         },
@@ -407,25 +407,25 @@
           "sel": ".jx-note",
           "text": "sinα=v 船 ​ /v 水 ​ （相切时 v 合 ​ ⊥v 船 ​ ）；x min ​ ",
           "rect": {
-            "x": 45,
-            "y": 1450,
-            "w": 314,
-            "h": 75,
-            "b": 1525,
-            "r": 359
+            "x": 35,
+            "y": 1463,
+            "w": 320,
+            "h": 74,
+            "b": 1537,
+            "r": 355
           },
           "parent": {
-            "x": 45,
-            "y": 1323,
-            "r": 359,
-            "b": 1525
+            "x": 35,
+            "y": 1340,
+            "r": 355,
+            "b": 1537
           },
           "clippedX": false,
           "clippedY": false,
-          "font": "system-ui, -apple-system, \"Segoe U",
+          "font": "\"Plus Jakarta Sans\", \"Noto Sans SC",
           "size": "12.5px",
           "line": "18.75px",
-          "color": "rgb(63, 73, 73)",
+          "color": "rgb(63, 72, 80)",
           "transparent": false,
           "insideParent": true
         },
@@ -433,25 +433,25 @@
           "sel": ".reveal-layer-tag b",
           "text": "一、渡河的两个分运动",
           "rect": {
-            "x": 73,
-            "y": 644,
-            "w": 135,
-            "h": 20,
-            "b": 664,
-            "r": 208
+            "x": 50,
+            "y": 668,
+            "w": 140,
+            "h": 21,
+            "b": 689,
+            "r": 190
           },
           "parent": {
-            "x": 45,
-            "y": 644,
-            "r": 359,
-            "b": 664
+            "x": 35,
+            "y": 668,
+            "r": 355,
+            "b": 689
           },
           "clippedX": false,
           "clippedY": false,
-          "font": "system-ui, -apple-system, \"Segoe U",
-          "size": "13.5px",
-          "line": "20.25px",
-          "color": "rgb(0, 105, 110)",
+          "font": "\"Plus Jakarta Sans\", \"Noto Sans SC",
+          "size": "14px",
+          "line": "21px",
+          "color": "rgb(24, 28, 32)",
           "transparent": false,
           "insideParent": true
         },
@@ -459,25 +459,25 @@
           "sel": ".reveal-layer-tag b",
           "text": "二、情况 ① 渡河时间最短",
           "rect": {
-            "x": 73,
-            "y": 841,
-            "w": 156,
-            "h": 20,
-            "b": 861,
-            "r": 229
+            "x": 50,
+            "y": 905,
+            "w": 160,
+            "h": 21,
+            "b": 926,
+            "r": 210
           },
           "parent": {
-            "x": 45,
-            "y": 841,
-            "r": 359,
-            "b": 861
+            "x": 35,
+            "y": 905,
+            "r": 355,
+            "b": 926
           },
           "clippedX": false,
           "clippedY": false,
-          "font": "system-ui, -apple-system, \"Segoe U",
-          "size": "13.5px",
-          "line": "20.25px",
-          "color": "rgb(0, 105, 110)",
+          "font": "\"Plus Jakarta Sans\", \"Noto Sans SC",
+          "size": "14px",
+          "line": "21px",
+          "color": "rgb(24, 28, 32)",
           "transparent": false,
           "insideParent": true
         },
@@ -485,25 +485,25 @@
           "sel": ".reveal-layer-tag b",
           "text": "三、情况 ② v 船 ​ >v 水 ​ ：最短位移就是河宽",
           "rect": {
-            "x": 73,
-            "y": 1042,
-            "w": 249,
+            "x": 50,
+            "y": 1099,
+            "w": 257,
             "h": 21,
-            "b": 1062,
-            "r": 322
+            "b": 1120,
+            "r": 307
           },
           "parent": {
-            "x": 45,
-            "y": 1042,
-            "r": 359,
-            "b": 1090
+            "x": 35,
+            "y": 1099,
+            "r": 355,
+            "b": 1120
           },
           "clippedX": false,
           "clippedY": false,
-          "font": "system-ui, -apple-system, \"Segoe U",
-          "size": "13.5px",
-          "line": "20.25px",
-          "color": "rgb(0, 105, 110)",
+          "font": "\"Plus Jakarta Sans\", \"Noto Sans SC",
+          "size": "14px",
+          "line": "21px",
+          "color": "rgb(24, 28, 32)",
           "transparent": false,
           "insideParent": true
         },
@@ -511,25 +511,25 @@
           "sel": ".reveal-layer-tag b",
           "text": "四、情况 ③ v 船 ​ <v 水 ​ ：用矢量圆找最短航程",
           "rect": {
-            "x": 73,
-            "y": 1267,
-            "w": 262,
+            "x": 50,
+            "y": 1311,
+            "w": 271,
             "h": 21,
-            "b": 1288,
-            "r": 335
+            "b": 1332,
+            "r": 321
           },
           "parent": {
-            "x": 45,
-            "y": 1267,
-            "r": 359,
-            "b": 1316
+            "x": 35,
+            "y": 1311,
+            "r": 355,
+            "b": 1332
           },
           "clippedX": false,
           "clippedY": false,
-          "font": "system-ui, -apple-system, \"Segoe U",
-          "size": "13.5px",
-          "line": "20.25px",
-          "color": "rgb(0, 105, 110)",
+          "font": "\"Plus Jakarta Sans\", \"Noto Sans SC",
+          "size": "14px",
+          "line": "21px",
+          "color": "rgb(24, 28, 32)",
           "transparent": false,
           "insideParent": true
         },
@@ -537,25 +537,25 @@
           "sel": ".read-table td",
           "text": "v 船 ​",
           "rect": {
-            "x": 40,
-            "y": 423,
-            "w": 159,
-            "h": 30,
-            "b": 453,
-            "r": 199
+            "x": 42,
+            "y": 432,
+            "w": 154,
+            "h": 32,
+            "b": 464,
+            "r": 196
           },
           "parent": {
-            "x": 40,
-            "y": 423,
-            "r": 350,
-            "b": 453
+            "x": 42,
+            "y": 432,
+            "r": 348,
+            "b": 464
           },
           "clippedX": false,
           "clippedY": false,
-          "font": "system-ui, -apple-system, \"Segoe U",
+          "font": "\"IBM Plex Mono\", \"Noto Sans SC\", m",
           "size": "12.5px",
           "line": "18.75px",
-          "color": "rgb(22, 29, 29)",
+          "color": "rgb(24, 28, 32)",
           "transparent": false,
           "insideParent": true
         },
@@ -563,25 +563,25 @@
           "sel": ".read-table td",
           "text": "5.0",
           "rect": {
-            "x": 199,
-            "y": 423,
-            "w": 85,
-            "h": 30,
-            "b": 453,
-            "r": 284
+            "x": 196,
+            "y": 432,
+            "w": 82,
+            "h": 32,
+            "b": 464,
+            "r": 279
           },
           "parent": {
-            "x": 40,
-            "y": 423,
-            "r": 350,
-            "b": 453
+            "x": 42,
+            "y": 432,
+            "r": 348,
+            "b": 464
           },
           "clippedX": false,
           "clippedY": false,
-          "font": "system-ui, -apple-system, \"Segoe U",
+          "font": "\"IBM Plex Mono\", \"Noto Sans SC\", m",
           "size": "12.5px",
           "line": "18.75px",
-          "color": "rgb(22, 29, 29)",
+          "color": "rgb(24, 28, 32)",
           "transparent": false,
           "insideParent": true
         },
@@ -589,25 +589,25 @@
           "sel": ".read-table td",
           "text": "m/s",
           "rect": {
-            "x": 284,
-            "y": 423,
-            "w": 66,
-            "h": 30,
-            "b": 453,
-            "r": 350
+            "x": 279,
+            "y": 432,
+            "w": 69,
+            "h": 32,
+            "b": 464,
+            "r": 348
           },
           "parent": {
-            "x": 40,
-            "y": 423,
-            "r": 350,
-            "b": 453
+            "x": 42,
+            "y": 432,
+            "r": 348,
+            "b": 464
           },
           "clippedX": false,
           "clippedY": false,
-          "font": "system-ui, -apple-system, \"Segoe U",
+          "font": "\"IBM Plex Mono\", \"Noto Sans SC\", m",
           "size": "12.5px",
           "line": "18.75px",
-          "color": "rgb(22, 29, 29)",
+          "color": "rgb(24, 28, 32)",
           "transparent": false,
           "insideParent": true
         },
@@ -615,25 +615,25 @@
           "sel": ".read-table td",
           "text": "v 水 ​",
           "rect": {
-            "x": 40,
-            "y": 453,
-            "w": 159,
-            "h": 30,
-            "b": 483,
-            "r": 199
+            "x": 42,
+            "y": 464,
+            "w": 154,
+            "h": 32,
+            "b": 496,
+            "r": 196
           },
           "parent": {
-            "x": 40,
-            "y": 453,
-            "r": 350,
-            "b": 483
+            "x": 42,
+            "y": 464,
+            "r": 348,
+            "b": 496
           },
           "clippedX": false,
           "clippedY": false,
-          "font": "system-ui, -apple-system, \"Segoe U",
+          "font": "\"IBM Plex Mono\", \"Noto Sans SC\", m",
           "size": "12.5px",
           "line": "18.75px",
-          "color": "rgb(22, 29, 29)",
+          "color": "rgb(24, 28, 32)",
           "transparent": false,
           "insideParent": true
         },
@@ -641,51 +641,51 @@
           "sel": ".canvas-math",
           "text": "t= v 船 ​ cosθ d ​ =40.0sx=v 合 ​ t=120.0m",
           "rect": {
-            "x": 55,
-            "y": -914,
-            "w": 262,
+            "x": 59,
+            "y": -980,
+            "w": 250,
             "h": 21,
-            "b": -893,
-            "r": 317
+            "b": -959,
+            "r": 309
           },
           "parent": {
-            "x": 25,
-            "y": -919,
-            "r": 365,
-            "b": -619
+            "x": 29,
+            "y": -986,
+            "r": 361,
+            "b": -598
           },
           "clippedX": false,
           "clippedY": false,
-          "font": "system-ui, -apple-system, \"Segoe U",
-          "size": "15px",
-          "line": "16.5px",
-          "color": "rgb(22, 29, 29)",
+          "font": "\"Plus Jakarta Sans\", \"Noto Sans SC",
+          "size": "14px",
+          "line": "15.4px",
+          "color": "rgb(24, 28, 32)",
           "transparent": false,
           "insideParent": true
         },
         {
           "sel": ".player-time",
-          "text": "t=0.03/40.00s",
+          "text": "t=0.04/40.00s",
           "rect": {
-            "x": 38,
-            "y": -551,
+            "x": 44,
+            "y": -532,
             "w": 84,
             "h": 18,
-            "b": -533,
-            "r": 122
+            "b": -514,
+            "r": 128
           },
           "parent": {
-            "x": 38,
-            "y": -598,
-            "r": 352,
-            "b": -533
+            "x": 44,
+            "y": -577,
+            "r": 346,
+            "b": -514
           },
           "clippedX": false,
           "clippedY": false,
-          "font": "system-ui, -apple-system, \"Segoe U",
+          "font": "\"IBM Plex Mono\", monospace",
           "size": "12px",
           "line": "18px",
-          "color": "rgb(63, 73, 73)",
+          "color": "rgb(63, 72, 80)",
           "transparent": false,
           "insideParent": true
         },
@@ -693,25 +693,25 @@
           "sel": "[data-speed]",
           "text": "0.25×",
           "rect": {
-            "x": 65,
-            "y": -457,
+            "x": 72,
+            "y": -434,
             "w": 48,
             "h": 25,
-            "b": -431,
-            "r": 113
+            "b": -409,
+            "r": 120
           },
           "parent": {
-            "x": 38,
-            "y": -457,
-            "r": 230,
-            "b": -431
+            "x": 44,
+            "y": -434,
+            "r": 240,
+            "b": -409
           },
           "clippedX": false,
           "clippedY": false,
-          "font": "system-ui, -apple-system, \"Segoe U",
+          "font": "\"Plus Jakarta Sans\", \"Noto Sans SC",
           "size": "11.5px",
           "line": "17.25px",
-          "color": "rgb(63, 73, 73)",
+          "color": "rgb(63, 72, 80)",
           "transparent": false,
           "insideParent": true
         },
@@ -719,25 +719,25 @@
           "sel": "[data-speed]",
           "text": "0.5×",
           "rect": {
-            "x": 116,
-            "y": -457,
+            "x": 124,
+            "y": -434,
             "w": 42,
             "h": 25,
-            "b": -431,
-            "r": 158
+            "b": -409,
+            "r": 166
           },
           "parent": {
-            "x": 38,
-            "y": -457,
-            "r": 230,
-            "b": -431
+            "x": 44,
+            "y": -434,
+            "r": 240,
+            "b": -409
           },
           "clippedX": false,
           "clippedY": false,
-          "font": "system-ui, -apple-system, \"Segoe U",
+          "font": "\"Plus Jakarta Sans\", \"Noto Sans SC",
           "size": "11.5px",
           "line": "17.25px",
-          "color": "rgb(63, 73, 73)",
+          "color": "rgb(63, 72, 80)",
           "transparent": false,
           "insideParent": true
         },
@@ -745,25 +745,25 @@
           "sel": "[data-speed]",
           "text": "1×",
           "rect": {
-            "x": 161,
-            "y": -457,
+            "x": 170,
+            "y": -434,
             "w": 33,
             "h": 25,
-            "b": -431,
-            "r": 194
+            "b": -409,
+            "r": 203
           },
           "parent": {
-            "x": 38,
-            "y": -457,
-            "r": 230,
-            "b": -431
+            "x": 44,
+            "y": -434,
+            "r": 240,
+            "b": -409
           },
           "clippedX": false,
           "clippedY": false,
-          "font": "system-ui, -apple-system, \"Segoe U",
+          "font": "\"Plus Jakarta Sans\", \"Noto Sans SC",
           "size": "11.5px",
           "line": "17.25px",
-          "color": "rgb(50, 75, 77)",
+          "color": "rgb(42, 74, 99)",
           "transparent": false,
           "insideParent": true
         },
@@ -771,25 +771,25 @@
           "sel": "[data-speed]",
           "text": "2×",
           "rect": {
-            "x": 197,
-            "y": -457,
+            "x": 207,
+            "y": -434,
             "w": 33,
             "h": 25,
-            "b": -431,
-            "r": 230
+            "b": -409,
+            "r": 240
           },
           "parent": {
-            "x": 38,
-            "y": -457,
-            "r": 230,
-            "b": -431
+            "x": 44,
+            "y": -434,
+            "r": 240,
+            "b": -409
           },
           "clippedX": false,
           "clippedY": false,
-          "font": "system-ui, -apple-system, \"Segoe U",
+          "font": "\"Plus Jakarta Sans\", \"Noto Sans SC",
           "size": "11.5px",
           "line": "17.25px",
-          "color": "rgb(63, 73, 73)",
+          "color": "rgb(63, 72, 80)",
           "transparent": false,
           "insideParent": true
         },
@@ -797,25 +797,25 @@
           "sel": ".seg2 button",
           "text": "最短时间",
           "rect": {
-            "x": 109,
-            "y": -295,
+            "x": 116,
+            "y": -276,
             "w": 72,
             "h": 28,
-            "b": -267,
-            "r": 181
+            "b": -248,
+            "r": 188
           },
           "parent": {
-            "x": 26,
-            "y": -298,
-            "r": 364,
-            "b": -229
+            "x": 30,
+            "y": -286,
+            "r": 360,
+            "b": -203
           },
           "clippedX": false,
           "clippedY": false,
-          "font": "system-ui, -apple-system, \"Segoe U",
+          "font": "\"Plus Jakarta Sans\", \"Noto Sans SC",
           "size": "12.5px",
           "line": "18.75px",
-          "color": "rgb(63, 73, 73)",
+          "color": "rgb(63, 72, 80)",
           "transparent": false,
           "insideParent": true
         },
@@ -823,25 +823,25 @@
           "sel": ".seg2 button",
           "text": "垂直到岸",
           "rect": {
-            "x": 187,
-            "y": -295,
+            "x": 194,
+            "y": -276,
             "w": 72,
             "h": 28,
-            "b": -267,
-            "r": 259
+            "b": -248,
+            "r": 266
           },
           "parent": {
-            "x": 26,
-            "y": -298,
-            "r": 364,
-            "b": -229
+            "x": 30,
+            "y": -286,
+            "r": 360,
+            "b": -203
           },
           "clippedX": false,
           "clippedY": false,
-          "font": "system-ui, -apple-system, \"Segoe U",
+          "font": "\"Plus Jakarta Sans\", \"Noto Sans SC",
           "size": "12.5px",
           "line": "18.75px",
-          "color": "rgb(63, 73, 73)",
+          "color": "rgb(63, 72, 80)",
           "transparent": false,
           "insideParent": true
         },
@@ -849,25 +849,25 @@
           "sel": ".seg2 button",
           "text": "船慢于水",
           "rect": {
-            "x": 265,
-            "y": -295,
+            "x": 272,
+            "y": -276,
             "w": 72,
             "h": 28,
-            "b": -267,
-            "r": 337
+            "b": -248,
+            "r": 344
           },
           "parent": {
-            "x": 26,
-            "y": -298,
-            "r": 364,
-            "b": -229
+            "x": 30,
+            "y": -286,
+            "r": 360,
+            "b": -203
           },
           "clippedX": false,
           "clippedY": false,
-          "font": "system-ui, -apple-system, \"Segoe U",
+          "font": "\"Plus Jakarta Sans\", \"Noto Sans SC",
           "size": "12.5px",
           "line": "18.75px",
-          "color": "rgb(63, 73, 73)",
+          "color": "rgb(63, 72, 80)",
           "transparent": false,
           "insideParent": true
         },
@@ -875,25 +875,25 @@
           "sel": ".seg2 button",
           "text": "绳 45°",
           "rect": {
-            "x": 29,
-            "y": -261,
-            "w": 61,
+            "x": 42,
+            "y": -242,
+            "w": 56,
             "h": 28,
-            "b": -233,
-            "r": 90
+            "b": -214,
+            "r": 98
           },
           "parent": {
-            "x": 26,
-            "y": -298,
-            "r": 364,
-            "b": -229
+            "x": 30,
+            "y": -286,
+            "r": 360,
+            "b": -203
           },
           "clippedX": false,
           "clippedY": false,
-          "font": "system-ui, -apple-system, \"Segoe U",
+          "font": "\"Plus Jakarta Sans\", \"Noto Sans SC",
           "size": "12.5px",
           "line": "18.75px",
-          "color": "rgb(63, 73, 73)",
+          "color": "rgb(63, 72, 80)",
           "transparent": false,
           "insideParent": true
         },
@@ -901,25 +901,25 @@
           "sel": ".chip2",
           "text": "频闪位置",
           "rect": {
-            "x": 90,
-            "y": -219,
+            "x": 92,
+            "y": -193,
             "w": 76,
             "h": 30,
-            "b": -189,
-            "r": 166
+            "b": -163,
+            "r": 168
           },
           "parent": {
-            "x": 26,
-            "y": -229,
-            "r": 364,
-            "b": -142
+            "x": 30,
+            "y": -203,
+            "r": 360,
+            "b": -116
           },
           "clippedX": false,
           "clippedY": false,
-          "font": "system-ui, -apple-system, \"Segoe U",
+          "font": "\"Plus Jakarta Sans\", \"Noto Sans SC",
           "size": "12.5px",
           "line": "18.75px",
-          "color": "rgb(63, 73, 73)",
+          "color": "rgb(63, 72, 80)",
           "transparent": false,
           "insideParent": true
         },
@@ -927,25 +927,25 @@
           "sel": ".chip2",
           "text": "分运动投影",
           "rect": {
-            "x": 172,
-            "y": -219,
+            "x": 174,
+            "y": -193,
             "w": 89,
             "h": 30,
-            "b": -189,
-            "r": 261
+            "b": -163,
+            "r": 263
           },
           "parent": {
-            "x": 26,
-            "y": -229,
-            "r": 364,
-            "b": -142
+            "x": 30,
+            "y": -203,
+            "r": 360,
+            "b": -116
           },
           "clippedX": false,
           "clippedY": false,
-          "font": "system-ui, -apple-system, \"Segoe U",
+          "font": "\"Plus Jakarta Sans\", \"Noto Sans SC",
           "size": "12.5px",
           "line": "18.75px",
-          "color": "rgb(63, 73, 73)",
+          "color": "rgb(63, 72, 80)",
           "transparent": false,
           "insideParent": true
         },
@@ -953,25 +953,25 @@
           "sel": ".chip2",
           "text": "速度合成",
           "rect": {
-            "x": 267,
-            "y": -219,
+            "x": 269,
+            "y": -193,
             "w": 76,
             "h": 30,
-            "b": -189,
-            "r": 343
+            "b": -163,
+            "r": 345
           },
           "parent": {
-            "x": 26,
-            "y": -229,
-            "r": 364,
-            "b": -142
+            "x": 30,
+            "y": -203,
+            "r": 360,
+            "b": -116
           },
           "clippedX": false,
           "clippedY": false,
-          "font": "system-ui, -apple-system, \"Segoe U",
+          "font": "\"Plus Jakarta Sans\", \"Noto Sans SC",
           "size": "12.5px",
           "line": "18.75px",
-          "color": "rgb(244, 250, 250)",
+          "color": "rgb(255, 255, 255)",
           "transparent": false,
           "insideParent": true
         },
@@ -979,25 +979,25 @@
           "sel": ".chip2",
           "text": "数值与公式",
           "rect": {
-            "x": 38,
-            "y": -183,
+            "x": 42,
+            "y": -157,
             "w": 89,
             "h": 30,
-            "b": -153,
-            "r": 127
+            "b": -127,
+            "r": 131
           },
           "parent": {
-            "x": 26,
-            "y": -229,
-            "r": 364,
-            "b": -142
+            "x": 30,
+            "y": -203,
+            "r": 360,
+            "b": -116
           },
           "clippedX": false,
           "clippedY": false,
-          "font": "system-ui, -apple-system, \"Segoe U",
+          "font": "\"Plus Jakarta Sans\", \"Noto Sans SC",
           "size": "12.5px",
           "line": "18.75px",
-          "color": "rgb(63, 73, 73)",
+          "color": "rgb(63, 72, 80)",
           "transparent": false,
           "insideParent": true
         },
@@ -1005,25 +1005,25 @@
           "sel": "[data-preset]",
           "text": "最短时间",
           "rect": {
-            "x": 109,
-            "y": -295,
+            "x": 116,
+            "y": -276,
             "w": 72,
             "h": 28,
-            "b": -267,
-            "r": 181
+            "b": -248,
+            "r": 188
           },
           "parent": {
-            "x": 26,
-            "y": -298,
-            "r": 364,
-            "b": -229
+            "x": 30,
+            "y": -286,
+            "r": 360,
+            "b": -203
           },
           "clippedX": false,
           "clippedY": false,
-          "font": "system-ui, -apple-system, \"Segoe U",
+          "font": "\"Plus Jakarta Sans\", \"Noto Sans SC",
           "size": "12.5px",
           "line": "18.75px",
-          "color": "rgb(63, 73, 73)",
+          "color": "rgb(63, 72, 80)",
           "transparent": false,
           "insideParent": true
         },
@@ -1031,25 +1031,25 @@
           "sel": "[data-preset]",
           "text": "垂直到岸",
           "rect": {
-            "x": 187,
-            "y": -295,
+            "x": 194,
+            "y": -276,
             "w": 72,
             "h": 28,
-            "b": -267,
-            "r": 259
+            "b": -248,
+            "r": 266
           },
           "parent": {
-            "x": 26,
-            "y": -298,
-            "r": 364,
-            "b": -229
+            "x": 30,
+            "y": -286,
+            "r": 360,
+            "b": -203
           },
           "clippedX": false,
           "clippedY": false,
-          "font": "system-ui, -apple-system, \"Segoe U",
+          "font": "\"Plus Jakarta Sans\", \"Noto Sans SC",
           "size": "12.5px",
           "line": "18.75px",
-          "color": "rgb(63, 73, 73)",
+          "color": "rgb(63, 72, 80)",
           "transparent": false,
           "insideParent": true
         },
@@ -1057,25 +1057,25 @@
           "sel": "[data-preset]",
           "text": "船慢于水",
           "rect": {
-            "x": 265,
-            "y": -295,
+            "x": 272,
+            "y": -276,
             "w": 72,
             "h": 28,
-            "b": -267,
-            "r": 337
+            "b": -248,
+            "r": 344
           },
           "parent": {
-            "x": 26,
-            "y": -298,
-            "r": 364,
-            "b": -229
+            "x": 30,
+            "y": -286,
+            "r": 360,
+            "b": -203
           },
           "clippedX": false,
           "clippedY": false,
-          "font": "system-ui, -apple-system, \"Segoe U",
+          "font": "\"Plus Jakarta Sans\", \"Noto Sans SC",
           "size": "12.5px",
           "line": "18.75px",
-          "color": "rgb(63, 73, 73)",
+          "color": "rgb(63, 72, 80)",
           "transparent": false,
           "insideParent": true
         },
@@ -1083,25 +1083,25 @@
           "sel": "[data-preset]",
           "text": "绳 45°",
           "rect": {
-            "x": 29,
-            "y": -261,
-            "w": 61,
+            "x": 42,
+            "y": -242,
+            "w": 56,
             "h": 28,
-            "b": -233,
-            "r": 90
+            "b": -214,
+            "r": 98
           },
           "parent": {
-            "x": 26,
-            "y": -298,
-            "r": 364,
-            "b": -229
+            "x": 30,
+            "y": -286,
+            "r": 360,
+            "b": -203
           },
           "clippedX": false,
           "clippedY": false,
-          "font": "system-ui, -apple-system, \"Segoe U",
+          "font": "\"Plus Jakarta Sans\", \"Noto Sans SC",
           "size": "12.5px",
           "line": "18.75px",
-          "color": "rgb(63, 73, 73)",
+          "color": "rgb(63, 72, 80)",
           "transparent": false,
           "insideParent": true
         }
@@ -1110,48 +1110,48 @@
         {
           "text": "θ=90 ∘ 时间最短",
           "box": {
-            "y": 65,
-            "b": 91,
-            "w": 137,
-            "h": 26
+            "y": 74,
+            "b": 103,
+            "w": 133,
+            "h": 29
           },
           "ico": {
-            "y": 71,
-            "cy": 78,
-            "b": 85
+            "y": 80,
+            "cy": 88,
+            "b": 96
           },
           "txt": {
-            "y": 70,
-            "cy": 78,
-            "b": 86
+            "y": 82,
+            "cy": 90,
+            "b": 98
           },
-          "scrollW": 135,
-          "clientW": 135,
-          "scrollH": 24,
-          "clientH": 24
+          "scrollW": 131,
+          "clientW": 131,
+          "scrollH": 27,
+          "clientH": 27
         },
         {
           "text": "θ 位移最短",
           "box": {
-            "y": 65,
-            "b": 91,
-            "w": 104,
-            "h": 26
+            "y": 74,
+            "b": 103,
+            "w": 100,
+            "h": 29
           },
           "ico": {
-            "y": 71,
-            "cy": 78,
-            "b": 85
+            "y": 80,
+            "cy": 88,
+            "b": 96
           },
           "txt": {
-            "y": 70,
-            "cy": 78,
-            "b": 86
+            "y": 82,
+            "cy": 90,
+            "b": 98
           },
-          "scrollW": 102,
-          "clientW": 102,
-          "scrollH": 24,
-          "clientH": 24
+          "scrollW": 98,
+          "clientW": 98,
+          "scrollH": 27,
+          "clientH": 27
         }
       ],
       "ink": {
@@ -1165,32 +1165,32 @@
         "vh": 844,
         "overlapBar": false,
         "overlapPlayer": false,
-        "capTop": 598,
+        "capTop": 596,
         "capBottom": 632,
         "z": "70"
       },
       "inkBB": {
         "visible": true,
         "pos": "fixed",
-        "demoHidden": true
+        "demoHidden": false
       },
       "drill": {
         "d": {
-          "y": 787,
+          "y": 791,
           "b": 844,
-          "h": 57,
+          "h": 53,
           "w": 390,
           "pos": "fixed"
         },
         "rc": {
-          "y": 919,
-          "b": 1008,
-          "h": 89,
-          "w": 328,
+          "y": 898,
+          "b": 980,
+          "h": 82,
+          "w": 320,
           "pos": "static"
         },
         "vh": 844,
-        "scrollY": 1563,
+        "scrollY": 1628,
         "btn": true
       }
     },
@@ -1203,118 +1203,118 @@
           "vh": 1024,
           "vw": 768,
           "scrollY": 0,
-          "scrollH": 2628,
+          "scrollH": 2884,
           "overflow": 0,
           "bar": {
             "x": 0,
-            "y": 965,
+            "y": 969,
             "w": 768,
-            "h": 59,
+            "h": 55,
             "b": 1024,
             "r": 768,
             "pos": "fixed",
             "z": "55",
-            "bg": "rgb(239, 245, 245)",
+            "bg": "rgb(241, 244, 250)",
             "vis": "visible",
             "display": "flex"
           },
           "btn": {
-            "x": 245,
+            "x": 233,
             "y": 987,
-            "w": 54,
-            "h": 16,
-            "b": 1003,
-            "r": 299
+            "w": 52,
+            "h": 19,
+            "b": 1006,
+            "r": 285
           },
           "hit": "btn-ico-row",
           "lastLayer": {
-            "x": 36,
-            "y": 2322,
-            "w": 695,
-            "h": 112,
-            "b": 2433,
-            "r": 732
+            "x": 38,
+            "y": 2562,
+            "w": 692,
+            "h": 151,
+            "b": 2713,
+            "r": 730
           },
-          "layerPad": "78px",
-          "lessonPad": "96px"
+          "layerPad": "66px",
+          "lessonPad": "84px"
         },
         {
           "vh": 1024,
           "vw": 768,
-          "scrollY": 802,
-          "scrollH": 2628,
+          "scrollY": 930,
+          "scrollH": 2884,
           "overflow": 0,
           "bar": {
             "x": 0,
-            "y": 965,
+            "y": 969,
             "w": 768,
-            "h": 59,
+            "h": 55,
             "b": 1024,
             "r": 768,
             "pos": "fixed",
             "z": "55",
-            "bg": "rgb(239, 245, 245)",
+            "bg": "rgb(241, 244, 250)",
             "vis": "visible",
             "display": "flex"
           },
           "btn": {
-            "x": 245,
+            "x": 233,
             "y": 987,
-            "w": 54,
-            "h": 16,
-            "b": 1003,
-            "r": 299
+            "w": 52,
+            "h": 19,
+            "b": 1006,
+            "r": 285
           },
           "hit": "btn-ico-row",
           "lastLayer": {
-            "x": 36,
-            "y": 1520,
-            "w": 695,
-            "h": 112,
-            "b": 1631,
-            "r": 732
+            "x": 38,
+            "y": 1632,
+            "w": 692,
+            "h": 151,
+            "b": 1783,
+            "r": 730
           },
-          "layerPad": "78px",
-          "lessonPad": "96px"
+          "layerPad": "66px",
+          "lessonPad": "84px"
         },
         {
           "vh": 1024,
           "vw": 768,
-          "scrollY": 1604,
-          "scrollH": 2628,
+          "scrollY": 1860,
+          "scrollH": 2884,
           "overflow": 0,
           "bar": {
             "x": 0,
-            "y": 965,
+            "y": 969,
             "w": 768,
-            "h": 59,
+            "h": 55,
             "b": 1024,
             "r": 768,
             "pos": "fixed",
             "z": "55",
-            "bg": "rgb(239, 245, 245)",
+            "bg": "rgb(241, 244, 250)",
             "vis": "visible",
             "display": "flex"
           },
           "btn": {
-            "x": 245,
+            "x": 233,
             "y": 987,
-            "w": 54,
-            "h": 16,
-            "b": 1003,
-            "r": 299
+            "w": 52,
+            "h": 19,
+            "b": 1006,
+            "r": 285
           },
           "hit": "btn-ico-row",
           "lastLayer": {
-            "x": 36,
-            "y": 718,
-            "w": 695,
-            "h": 112,
-            "b": 829,
-            "r": 732
+            "x": 38,
+            "y": 702,
+            "w": 692,
+            "h": 151,
+            "b": 853,
+            "r": 730
           },
-          "layerPad": "78px",
-          "lessonPad": "96px"
+          "layerPad": "66px",
+          "lessonPad": "84px"
         }
       ],
       "chars": {
@@ -1322,60 +1322,60 @@
           {
             "text": "θ=90\n∘\n 时间最短",
             "rect": {
-              "x": 43,
-              "y": 228,
-              "w": 137,
-              "h": 26,
-              "b": 254,
-              "r": 181
+              "x": 45,
+              "y": 204,
+              "w": 133,
+              "h": 29,
+              "b": 233,
+              "r": 178
             },
-            "color": "rgb(22, 29, 29)",
-            "border": "color(srgb 0.878431 0.192157 0.192157 / 0.55)",
+            "color": "rgb(24, 28, 32)",
+            "border": "rgb(191, 199, 210)",
             "inParent": true
           },
           {
             "text": "θ\n 位移最短",
             "rect": {
-              "x": 187,
-              "y": 228,
-              "w": 104,
-              "h": 26,
-              "b": 254,
-              "r": 291
+              "x": 45,
+              "y": 239,
+              "w": 100,
+              "h": 29,
+              "b": 267,
+              "r": 145
             },
-            "color": "rgb(22, 29, 29)",
-            "border": "color(srgb 0.878431 0.192157 0.192157 / 0.55)",
+            "color": "rgb(24, 28, 32)",
+            "border": "rgb(191, 199, 210)",
             "inParent": true
           }
         ],
         "ticks": [
-          "rgb(224, 49, 49)",
-          "rgb(224, 49, 49)",
-          "rgb(224, 49, 49)",
-          "rgb(224, 49, 49)",
-          "rgb(224, 49, 49)",
-          "rgb(224, 49, 49)",
-          "rgb(224, 49, 49)",
-          "rgb(224, 49, 49)"
+          "rgb(0, 99, 152)",
+          "rgb(0, 99, 152)",
+          "rgb(0, 99, 152)",
+          "rgb(0, 99, 152)",
+          "rgb(0, 99, 152)",
+          "rgb(0, 99, 152)",
+          "rgb(0, 99, 152)",
+          "rgb(0, 99, 152)"
         ],
         "status": {
           "rect": {
-            "x": 31,
-            "y": 265,
-            "w": 705,
-            "h": 72,
-            "b": 337,
-            "r": 737
+            "x": 33,
+            "y": 278,
+            "w": 702,
+            "h": 70,
+            "b": 348,
+            "r": 735
           },
           "text": "v\n合\n\t​\n\n=v\n船\n\t​\n\n+v\n水\n\t​\n\n，t=\nv\n船\n\t​\n\ncosθ\nd\n\t​\n\n=40.0s，最短位移 200.0m\n能垂直到达：合速度垂直河岸时位移最短，等于河宽。",
           "key": {
             "rect": {
-              "x": 44,
-              "y": 303,
-              "w": 679,
-              "h": 23,
-              "b": 327,
-              "r": 724
+              "x": 45,
+              "y": 315,
+              "w": 678,
+              "h": 22,
+              "b": 337,
+              "r": 723
             },
             "text": "能垂直到达：合速度垂直河岸时位移最短，等于河宽。"
           }
@@ -1383,12 +1383,12 @@
         "statusKeyInside": true,
         "canvasMath": {
           "rect": {
-            "x": 60,
-            "y": -488,
-            "w": 262,
+            "x": 62,
+            "y": -627,
+            "w": 250,
             "h": 21,
-            "b": -468,
-            "r": 322
+            "b": -606,
+            "r": 312
           },
           "text": "t=\nv\n船\n\t​\n\ncosθ\nd\n\t​\n\n=40.0sx=v\n合\n\t​\n\nt=120.0m"
         },
@@ -1396,10 +1396,10 @@
         "table": {
           "rect": {
             "x": 45,
-            "y": 533,
-            "w": 677,
-            "h": 149,
-            "b": 682,
+            "y": 542,
+            "w": 678,
+            "h": 161,
+            "b": 703,
             "r": 723
           },
           "text": "量\t数值\t单位\nv\n船\n\t​\n\n\t5.0\tm/s\nv\n水\n\t​\n\n\t3.0\tm/s\nt\t40.0\ts\n最短位移 x\nmin\n\t​\n\n\t200.0\tm"
@@ -1408,36 +1408,36 @@
         "katexErr": 0,
         "badFragments": 0,
         "fontKaTeX": true,
-        "fontCJK": "system-ui, -apple-system, \"Segoe UI\", \"WenQuanYi Micro Hei\", sans-serif",
-        "redKeyColor": "rgb(224, 49, 49)",
-        "critArrow": "rgb(224, 49, 49)",
-        "lastLayerBottom": 2433,
-        "docH": 2628
+        "fontCJK": "\"Plus Jakarta Sans\", \"Noto Sans SC\", -apple-system, BlinkMacSystemFont, sans-serif",
+        "redKeyColor": "rgb(0, 99, 152)",
+        "critArrow": "rgb(24, 28, 32)",
+        "lastLayerBottom": 2713,
+        "docH": 2884
       },
       "glyph": [
         {
           "sel": ".cpill",
           "text": "θ=90 ∘ 时间最短",
           "rect": {
-            "x": 43,
-            "y": 228,
-            "w": 137,
-            "h": 26,
-            "b": 254,
-            "r": 181
+            "x": 45,
+            "y": 204,
+            "w": 133,
+            "h": 29,
+            "b": 233,
+            "r": 178
           },
           "parent": {
-            "x": 43,
-            "y": 213,
-            "r": 725,
-            "b": 254
+            "x": 45,
+            "y": 204,
+            "r": 259,
+            "b": 267
           },
           "clippedX": false,
           "clippedY": false,
-          "font": "system-ui, -apple-system, \"Segoe U",
+          "font": "\"Plus Jakarta Sans\", \"Noto Sans SC",
           "size": "12px",
-          "line": "16.2px",
-          "color": "rgb(22, 29, 29)",
+          "line": "18px",
+          "color": "rgb(24, 28, 32)",
           "transparent": false,
           "insideParent": true
         },
@@ -1445,25 +1445,25 @@
           "sel": ".cpill",
           "text": "θ 位移最短",
           "rect": {
-            "x": 187,
-            "y": 228,
-            "w": 104,
-            "h": 26,
-            "b": 254,
-            "r": 291
+            "x": 45,
+            "y": 239,
+            "w": 100,
+            "h": 29,
+            "b": 267,
+            "r": 145
           },
           "parent": {
-            "x": 43,
-            "y": 213,
-            "r": 725,
-            "b": 254
+            "x": 45,
+            "y": 204,
+            "r": 259,
+            "b": 267
           },
           "clippedX": false,
           "clippedY": false,
-          "font": "system-ui, -apple-system, \"Segoe U",
+          "font": "\"Plus Jakarta Sans\", \"Noto Sans SC",
           "size": "12px",
-          "line": "16.2px",
-          "color": "rgb(22, 29, 29)",
+          "line": "18px",
+          "color": "rgb(24, 28, 32)",
           "transparent": false,
           "insideParent": true
         },
@@ -1471,25 +1471,25 @@
           "sel": ".status-main",
           "text": "v 合 ​ =v 船 ​ +v 水 ​ ，t= v 船 ​ cosθ d ​ =40.0s，",
           "rect": {
-            "x": 44,
-            "y": 274,
-            "w": 679,
-            "h": 24,
-            "b": 298,
-            "r": 724
+            "x": 45,
+            "y": 288,
+            "w": 678,
+            "h": 23,
+            "b": 311,
+            "r": 723
           },
           "parent": {
-            "x": 31,
-            "y": 265,
-            "r": 737,
-            "b": 337
+            "x": 33,
+            "y": 278,
+            "r": 735,
+            "b": 348
           },
           "clippedX": false,
           "clippedY": false,
-          "font": "system-ui, -apple-system, \"Segoe U",
-          "size": "13.5px",
-          "line": "24.3px",
-          "color": "rgb(22, 29, 29)",
+          "font": "\"Plus Jakarta Sans\", \"Noto Sans SC",
+          "size": "13px",
+          "line": "22.75px",
+          "color": "rgb(24, 28, 32)",
           "transparent": false,
           "insideParent": true
         },
@@ -1497,25 +1497,25 @@
           "sel": ".status-key",
           "text": "能垂直到达：合速度垂直河岸时位移最短，等于河宽。",
           "rect": {
-            "x": 44,
-            "y": 303,
-            "w": 679,
-            "h": 23,
-            "b": 327,
-            "r": 724
+            "x": 45,
+            "y": 315,
+            "w": 678,
+            "h": 22,
+            "b": 337,
+            "r": 723
           },
           "parent": {
-            "x": 31,
-            "y": 265,
-            "r": 737,
-            "b": 337
+            "x": 33,
+            "y": 278,
+            "r": 735,
+            "b": 348
           },
           "clippedX": false,
           "clippedY": false,
-          "font": "system-ui, -apple-system, \"Segoe U",
-          "size": "13px",
-          "line": "23.4px",
-          "color": "rgb(224, 49, 49)",
+          "font": "\"Plus Jakarta Sans\", \"Noto Sans SC",
+          "size": "12.5px",
+          "line": "21.875px",
+          "color": "rgb(0, 99, 152)",
           "transparent": false,
           "insideParent": true
         },
@@ -1523,25 +1523,25 @@
           "sel": ".jx-note",
           "text": "等时性：t=d/v ⊥ ​ ，其中 v ⊥ ​ 是合速度垂直河岸的分量；河宽固定，先定 v ",
           "rect": {
-            "x": 50,
-            "y": 860,
-            "w": 681,
-            "h": 36,
-            "b": 896,
-            "r": 732
+            "x": 38,
+            "y": 888,
+            "w": 692,
+            "h": 35,
+            "b": 923,
+            "r": 730
           },
           "parent": {
-            "x": 50,
-            "y": 810,
-            "r": 732,
-            "b": 896
+            "x": 38,
+            "y": 839,
+            "r": 730,
+            "b": 923
           },
           "clippedX": false,
           "clippedY": false,
-          "font": "system-ui, -apple-system, \"Segoe U",
+          "font": "\"Plus Jakarta Sans\", \"Noto Sans SC",
           "size": "12.5px",
           "line": "18.75px",
-          "color": "rgb(63, 73, 73)",
+          "color": "rgb(63, 72, 80)",
           "transparent": false,
           "insideParent": true
         },
@@ -1549,25 +1549,25 @@
           "sel": ".jx-note",
           "text": "t min ​ =d/v 船 ​ ；漂移 x=v 水 ​ d/v 船 ​ ；渡河位移 d 2",
           "rect": {
-            "x": 50,
-            "y": 989,
-            "w": 681,
-            "h": 36,
-            "b": 1025,
-            "r": 732
+            "x": 38,
+            "y": 1032,
+            "w": 692,
+            "h": 35,
+            "b": 1068,
+            "r": 730
           },
           "parent": {
-            "x": 50,
-            "y": 937,
-            "r": 732,
-            "b": 1025
+            "x": 38,
+            "y": 983,
+            "r": 730,
+            "b": 1068
           },
           "clippedX": false,
           "clippedY": false,
-          "font": "system-ui, -apple-system, \"Segoe U",
+          "font": "\"Plus Jakarta Sans\", \"Noto Sans SC",
           "size": "12.5px",
           "line": "18.75px",
-          "color": "rgb(63, 73, 73)",
+          "color": "rgb(63, 72, 80)",
           "transparent": false,
           "insideParent": true
         },
@@ -1575,25 +1575,25 @@
           "sel": ".jx-note",
           "text": "cosθ=v 水 ​ /v 船 ​ （θ 为船头与上游河岸夹角）；v 合 ​ = v 船 2",
           "rect": {
-            "x": 50,
-            "y": 1118,
-            "w": 681,
-            "h": 36,
-            "b": 1153,
-            "r": 732
+            "x": 38,
+            "y": 1177,
+            "w": 692,
+            "h": 35,
+            "b": 1212,
+            "r": 730
           },
           "parent": {
-            "x": 50,
-            "y": 1067,
-            "r": 732,
-            "b": 1153
+            "x": 38,
+            "y": 1128,
+            "r": 730,
+            "b": 1212
           },
           "clippedX": false,
           "clippedY": false,
-          "font": "system-ui, -apple-system, \"Segoe U",
+          "font": "\"Plus Jakarta Sans\", \"Noto Sans SC",
           "size": "12.5px",
           "line": "18.75px",
-          "color": "rgb(63, 73, 73)",
+          "color": "rgb(63, 72, 80)",
           "transparent": false,
           "insideParent": true
         },
@@ -1601,25 +1601,25 @@
           "sel": ".jx-note",
           "text": "sinα=v 船 ​ /v 水 ​ （相切时 v 合 ​ ⊥v 船 ​ ）；x min ​ ",
           "rect": {
-            "x": 50,
-            "y": 1271,
-            "w": 681,
-            "h": 36,
-            "b": 1307,
-            "r": 732
+            "x": 38,
+            "y": 1346,
+            "w": 692,
+            "h": 35,
+            "b": 1381,
+            "r": 730
           },
           "parent": {
-            "x": 50,
-            "y": 1195,
-            "r": 732,
-            "b": 1307
+            "x": 38,
+            "y": 1272,
+            "r": 730,
+            "b": 1381
           },
           "clippedX": false,
           "clippedY": false,
-          "font": "system-ui, -apple-system, \"Segoe U",
+          "font": "\"Plus Jakarta Sans\", \"Noto Sans SC",
           "size": "12.5px",
           "line": "18.75px",
-          "color": "rgb(63, 73, 73)",
+          "color": "rgb(63, 72, 80)",
           "transparent": false,
           "insideParent": true
         },
@@ -1627,25 +1627,25 @@
           "sel": ".reveal-layer-tag b",
           "text": "一、渡河的两个分运动",
           "rect": {
-            "x": 78,
-            "y": 783,
-            "w": 135,
-            "h": 20,
-            "b": 803,
-            "r": 213
+            "x": 53,
+            "y": 810,
+            "w": 140,
+            "h": 21,
+            "b": 831,
+            "r": 193
           },
           "parent": {
-            "x": 50,
-            "y": 783,
-            "r": 732,
-            "b": 803
+            "x": 38,
+            "y": 810,
+            "r": 730,
+            "b": 831
           },
           "clippedX": false,
           "clippedY": false,
-          "font": "system-ui, -apple-system, \"Segoe U",
-          "size": "13.5px",
-          "line": "20.25px",
-          "color": "rgb(0, 105, 110)",
+          "font": "\"Plus Jakarta Sans\", \"Noto Sans SC",
+          "size": "14px",
+          "line": "21px",
+          "color": "rgb(24, 28, 32)",
           "transparent": false,
           "insideParent": true
         },
@@ -1653,25 +1653,25 @@
           "sel": ".reveal-layer-tag b",
           "text": "二、情况 ① 渡河时间最短",
           "rect": {
-            "x": 78,
-            "y": 910,
-            "w": 156,
-            "h": 20,
-            "b": 930,
-            "r": 234
+            "x": 53,
+            "y": 954,
+            "w": 160,
+            "h": 21,
+            "b": 975,
+            "r": 213
           },
           "parent": {
-            "x": 50,
-            "y": 910,
-            "r": 732,
-            "b": 930
+            "x": 38,
+            "y": 954,
+            "r": 730,
+            "b": 975
           },
           "clippedX": false,
           "clippedY": false,
-          "font": "system-ui, -apple-system, \"Segoe U",
-          "size": "13.5px",
-          "line": "20.25px",
-          "color": "rgb(0, 105, 110)",
+          "font": "\"Plus Jakarta Sans\", \"Noto Sans SC",
+          "size": "14px",
+          "line": "21px",
+          "color": "rgb(24, 28, 32)",
           "transparent": false,
           "insideParent": true
         },
@@ -1679,25 +1679,25 @@
           "sel": ".reveal-layer-tag b",
           "text": "三、情况 ② v 船 ​ >v 水 ​ ：最短位移就是河宽",
           "rect": {
-            "x": 78,
-            "y": 1039,
-            "w": 249,
+            "x": 53,
+            "y": 1099,
+            "w": 257,
             "h": 21,
-            "b": 1060,
-            "r": 327
+            "b": 1120,
+            "r": 309
           },
           "parent": {
-            "x": 50,
-            "y": 1039,
-            "r": 732,
-            "b": 1060
+            "x": 38,
+            "y": 1099,
+            "r": 730,
+            "b": 1120
           },
           "clippedX": false,
           "clippedY": false,
-          "font": "system-ui, -apple-system, \"Segoe U",
-          "size": "13.5px",
-          "line": "20.25px",
-          "color": "rgb(0, 105, 110)",
+          "font": "\"Plus Jakarta Sans\", \"Noto Sans SC",
+          "size": "14px",
+          "line": "21px",
+          "color": "rgb(24, 28, 32)",
           "transparent": false,
           "insideParent": true
         },
@@ -1705,25 +1705,25 @@
           "sel": ".reveal-layer-tag b",
           "text": "四、情况 ③ v 船 ​ <v 水 ​ ：用矢量圆找最短航程",
           "rect": {
-            "x": 78,
-            "y": 1167,
-            "w": 262,
+            "x": 53,
+            "y": 1243,
+            "w": 271,
             "h": 21,
-            "b": 1188,
-            "r": 341
+            "b": 1264,
+            "r": 323
           },
           "parent": {
-            "x": 50,
-            "y": 1167,
-            "r": 732,
-            "b": 1188
+            "x": 38,
+            "y": 1243,
+            "r": 730,
+            "b": 1264
           },
           "clippedX": false,
           "clippedY": false,
-          "font": "system-ui, -apple-system, \"Segoe U",
-          "size": "13.5px",
-          "line": "20.25px",
-          "color": "rgb(0, 105, 110)",
+          "font": "\"Plus Jakarta Sans\", \"Noto Sans SC",
+          "size": "14px",
+          "line": "21px",
+          "color": "rgb(24, 28, 32)",
           "transparent": false,
           "insideParent": true
         },
@@ -1732,24 +1732,24 @@
           "text": "v 船 ​",
           "rect": {
             "x": 45,
-            "y": 562,
-            "w": 346,
-            "h": 30,
-            "b": 592,
-            "r": 392
+            "y": 573,
+            "w": 342,
+            "h": 32,
+            "b": 606,
+            "r": 387
           },
           "parent": {
             "x": 45,
-            "y": 562,
+            "y": 573,
             "r": 723,
-            "b": 592
+            "b": 606
           },
           "clippedX": false,
           "clippedY": false,
-          "font": "system-ui, -apple-system, \"Segoe U",
+          "font": "\"IBM Plex Mono\", \"Noto Sans SC\", m",
           "size": "12.5px",
           "line": "18.75px",
-          "color": "rgb(22, 29, 29)",
+          "color": "rgb(24, 28, 32)",
           "transparent": false,
           "insideParent": true
         },
@@ -1757,25 +1757,25 @@
           "sel": ".read-table td",
           "text": "5.0",
           "rect": {
-            "x": 392,
-            "y": 562,
-            "w": 187,
-            "h": 30,
-            "b": 592,
-            "r": 578
+            "x": 387,
+            "y": 573,
+            "w": 183,
+            "h": 32,
+            "b": 606,
+            "r": 570
           },
           "parent": {
             "x": 45,
-            "y": 562,
+            "y": 573,
             "r": 723,
-            "b": 592
+            "b": 606
           },
           "clippedX": false,
           "clippedY": false,
-          "font": "system-ui, -apple-system, \"Segoe U",
+          "font": "\"IBM Plex Mono\", \"Noto Sans SC\", m",
           "size": "12.5px",
           "line": "18.75px",
-          "color": "rgb(22, 29, 29)",
+          "color": "rgb(24, 28, 32)",
           "transparent": false,
           "insideParent": true
         },
@@ -1783,25 +1783,25 @@
           "sel": ".read-table td",
           "text": "m/s",
           "rect": {
-            "x": 578,
-            "y": 562,
-            "w": 144,
-            "h": 30,
-            "b": 592,
+            "x": 570,
+            "y": 573,
+            "w": 153,
+            "h": 32,
+            "b": 606,
             "r": 723
           },
           "parent": {
             "x": 45,
-            "y": 562,
+            "y": 573,
             "r": 723,
-            "b": 592
+            "b": 606
           },
           "clippedX": false,
           "clippedY": false,
-          "font": "system-ui, -apple-system, \"Segoe U",
+          "font": "\"IBM Plex Mono\", \"Noto Sans SC\", m",
           "size": "12.5px",
           "line": "18.75px",
-          "color": "rgb(22, 29, 29)",
+          "color": "rgb(24, 28, 32)",
           "transparent": false,
           "insideParent": true
         },
@@ -1810,24 +1810,24 @@
           "text": "v 水 ​",
           "rect": {
             "x": 45,
-            "y": 592,
-            "w": 346,
-            "h": 30,
-            "b": 622,
-            "r": 392
+            "y": 606,
+            "w": 342,
+            "h": 32,
+            "b": 638,
+            "r": 387
           },
           "parent": {
             "x": 45,
-            "y": 592,
+            "y": 606,
             "r": 723,
-            "b": 622
+            "b": 638
           },
           "clippedX": false,
           "clippedY": false,
-          "font": "system-ui, -apple-system, \"Segoe U",
+          "font": "\"IBM Plex Mono\", \"Noto Sans SC\", m",
           "size": "12.5px",
           "line": "18.75px",
-          "color": "rgb(22, 29, 29)",
+          "color": "rgb(24, 28, 32)",
           "transparent": false,
           "insideParent": true
         },
@@ -1835,51 +1835,51 @@
           "sel": ".canvas-math",
           "text": "t= v 船 ​ cosθ d ​ =40.0sx=v 合 ​ t=120.0m",
           "rect": {
-            "x": 60,
-            "y": -488,
-            "w": 262,
+            "x": 62,
+            "y": -627,
+            "w": 250,
             "h": 21,
-            "b": -468,
-            "r": 322
+            "b": -606,
+            "r": 312
           },
           "parent": {
-            "x": 30,
-            "y": -494,
-            "r": 738,
-            "b": -194
+            "x": 32,
+            "y": -632,
+            "r": 736,
+            "b": -161
           },
           "clippedX": false,
           "clippedY": false,
-          "font": "system-ui, -apple-system, \"Segoe U",
-          "size": "15px",
-          "line": "16.5px",
-          "color": "rgb(22, 29, 29)",
+          "font": "\"Plus Jakarta Sans\", \"Noto Sans SC",
+          "size": "14px",
+          "line": "15.4px",
+          "color": "rgb(24, 28, 32)",
           "transparent": false,
           "insideParent": true
         },
         {
           "sel": ".player-time",
-          "text": "t=0.03/40.00s",
+          "text": "t=0.00/40.00s",
           "rect": {
-            "x": 349,
-            "y": -161,
+            "x": 337,
+            "y": -119,
             "w": 84,
             "h": 18,
-            "b": -143,
-            "r": 433
+            "b": -101,
+            "r": 421
           },
           "parent": {
-            "x": 43,
-            "y": -173,
-            "r": 433,
-            "b": -131
+            "x": 47,
+            "y": -129,
+            "r": 421,
+            "b": -91
           },
           "clippedX": false,
           "clippedY": false,
-          "font": "system-ui, -apple-system, \"Segoe U",
+          "font": "\"IBM Plex Mono\", monospace",
           "size": "12px",
           "line": "18px",
-          "color": "rgb(63, 73, 73)",
+          "color": "rgb(63, 72, 80)",
           "transparent": false,
           "insideParent": true
         },
@@ -1887,25 +1887,25 @@
           "sel": "[data-speed]",
           "text": "0.25×",
           "rect": {
-            "x": 70,
-            "y": -55,
+            "x": 75,
+            "y": -70,
             "w": 48,
             "h": 25,
-            "b": -30,
-            "r": 118
+            "b": -45,
+            "r": 123
           },
           "parent": {
-            "x": 43,
-            "y": -55,
-            "r": 235,
-            "b": -30
+            "x": 47,
+            "y": -70,
+            "r": 243,
+            "b": -45
           },
           "clippedX": false,
           "clippedY": false,
-          "font": "system-ui, -apple-system, \"Segoe U",
+          "font": "\"Plus Jakarta Sans\", \"Noto Sans SC",
           "size": "11.5px",
           "line": "17.25px",
-          "color": "rgb(63, 73, 73)",
+          "color": "rgb(63, 72, 80)",
           "transparent": false,
           "insideParent": true
         },
@@ -1913,25 +1913,25 @@
           "sel": "[data-speed]",
           "text": "0.5×",
           "rect": {
-            "x": 121,
-            "y": -55,
+            "x": 127,
+            "y": -70,
             "w": 42,
             "h": 25,
-            "b": -30,
-            "r": 163
+            "b": -45,
+            "r": 169
           },
           "parent": {
-            "x": 43,
-            "y": -55,
-            "r": 235,
-            "b": -30
+            "x": 47,
+            "y": -70,
+            "r": 243,
+            "b": -45
           },
           "clippedX": false,
           "clippedY": false,
-          "font": "system-ui, -apple-system, \"Segoe U",
+          "font": "\"Plus Jakarta Sans\", \"Noto Sans SC",
           "size": "11.5px",
           "line": "17.25px",
-          "color": "rgb(63, 73, 73)",
+          "color": "rgb(63, 72, 80)",
           "transparent": false,
           "insideParent": true
         },
@@ -1939,25 +1939,25 @@
           "sel": "[data-speed]",
           "text": "1×",
           "rect": {
-            "x": 166,
-            "y": -55,
+            "x": 173,
+            "y": -70,
             "w": 33,
             "h": 25,
-            "b": -30,
-            "r": 199
+            "b": -45,
+            "r": 206
           },
           "parent": {
-            "x": 43,
-            "y": -55,
-            "r": 235,
-            "b": -30
+            "x": 47,
+            "y": -70,
+            "r": 243,
+            "b": -45
           },
           "clippedX": false,
           "clippedY": false,
-          "font": "system-ui, -apple-system, \"Segoe U",
+          "font": "\"Plus Jakarta Sans\", \"Noto Sans SC",
           "size": "11.5px",
           "line": "17.25px",
-          "color": "rgb(50, 75, 77)",
+          "color": "rgb(42, 74, 99)",
           "transparent": false,
           "insideParent": true
         },
@@ -1965,25 +1965,25 @@
           "sel": "[data-speed]",
           "text": "2×",
           "rect": {
-            "x": 202,
-            "y": -55,
+            "x": 210,
+            "y": -70,
             "w": 33,
             "h": 25,
-            "b": -30,
-            "r": 235
+            "b": -45,
+            "r": 243
           },
           "parent": {
-            "x": 43,
-            "y": -55,
-            "r": 235,
-            "b": -30
+            "x": 47,
+            "y": -70,
+            "r": 243,
+            "b": -45
           },
           "clippedX": false,
           "clippedY": false,
-          "font": "system-ui, -apple-system, \"Segoe U",
+          "font": "\"Plus Jakarta Sans\", \"Noto Sans SC",
           "size": "11.5px",
           "line": "17.25px",
-          "color": "rgb(63, 73, 73)",
+          "color": "rgb(63, 72, 80)",
           "transparent": false,
           "insideParent": true
         },
@@ -1991,25 +1991,25 @@
           "sel": ".seg2 button",
           "text": "最短时间",
           "rect": {
-            "x": 114,
-            "y": 58,
+            "x": 119,
+            "y": 44,
             "w": 72,
             "h": 28,
-            "b": 86,
-            "r": 186
+            "b": 72,
+            "r": 191
           },
           "parent": {
-            "x": 31,
-            "y": 55,
-            "r": 737,
-            "b": 90
+            "x": 33,
+            "y": 34,
+            "r": 735,
+            "b": 83
           },
           "clippedX": false,
           "clippedY": false,
-          "font": "system-ui, -apple-system, \"Segoe U",
+          "font": "\"Plus Jakarta Sans\", \"Noto Sans SC",
           "size": "12.5px",
           "line": "18.75px",
-          "color": "rgb(63, 73, 73)",
+          "color": "rgb(63, 72, 80)",
           "transparent": false,
           "insideParent": true
         },
@@ -2017,25 +2017,25 @@
           "sel": ".seg2 button",
           "text": "垂直到岸",
           "rect": {
-            "x": 192,
-            "y": 58,
+            "x": 197,
+            "y": 44,
             "w": 72,
             "h": 28,
-            "b": 86,
-            "r": 264
+            "b": 72,
+            "r": 269
           },
           "parent": {
-            "x": 31,
-            "y": 55,
-            "r": 737,
-            "b": 90
+            "x": 33,
+            "y": 34,
+            "r": 735,
+            "b": 83
           },
           "clippedX": false,
           "clippedY": false,
-          "font": "system-ui, -apple-system, \"Segoe U",
+          "font": "\"Plus Jakarta Sans\", \"Noto Sans SC",
           "size": "12.5px",
           "line": "18.75px",
-          "color": "rgb(63, 73, 73)",
+          "color": "rgb(63, 72, 80)",
           "transparent": false,
           "insideParent": true
         },
@@ -2043,25 +2043,25 @@
           "sel": ".seg2 button",
           "text": "船慢于水",
           "rect": {
-            "x": 270,
-            "y": 58,
+            "x": 275,
+            "y": 44,
             "w": 72,
             "h": 28,
-            "b": 86,
-            "r": 342
+            "b": 72,
+            "r": 347
           },
           "parent": {
-            "x": 31,
-            "y": 55,
-            "r": 737,
-            "b": 90
+            "x": 33,
+            "y": 34,
+            "r": 735,
+            "b": 83
           },
           "clippedX": false,
           "clippedY": false,
-          "font": "system-ui, -apple-system, \"Segoe U",
+          "font": "\"Plus Jakarta Sans\", \"Noto Sans SC",
           "size": "12.5px",
           "line": "18.75px",
-          "color": "rgb(63, 73, 73)",
+          "color": "rgb(63, 72, 80)",
           "transparent": false,
           "insideParent": true
         },
@@ -2069,25 +2069,25 @@
           "sel": ".seg2 button",
           "text": "绳 45°",
           "rect": {
-            "x": 348,
-            "y": 58,
-            "w": 61,
+            "x": 353,
+            "y": 44,
+            "w": 56,
             "h": 28,
-            "b": 86,
+            "b": 72,
             "r": 409
           },
           "parent": {
-            "x": 31,
-            "y": 55,
-            "r": 737,
-            "b": 90
+            "x": 33,
+            "y": 34,
+            "r": 735,
+            "b": 83
           },
           "clippedX": false,
           "clippedY": false,
-          "font": "system-ui, -apple-system, \"Segoe U",
+          "font": "\"Plus Jakarta Sans\", \"Noto Sans SC",
           "size": "12.5px",
           "line": "18.75px",
-          "color": "rgb(63, 73, 73)",
+          "color": "rgb(63, 72, 80)",
           "transparent": false,
           "insideParent": true
         },
@@ -2096,24 +2096,24 @@
           "text": "频闪位置",
           "rect": {
             "x": 95,
-            "y": 100,
+            "y": 93,
             "w": 76,
             "h": 30,
-            "b": 130,
+            "b": 123,
             "r": 171
           },
           "parent": {
-            "x": 31,
-            "y": 90,
-            "r": 737,
-            "b": 141
+            "x": 33,
+            "y": 83,
+            "r": 735,
+            "b": 134
           },
           "clippedX": false,
           "clippedY": false,
-          "font": "system-ui, -apple-system, \"Segoe U",
+          "font": "\"Plus Jakarta Sans\", \"Noto Sans SC",
           "size": "12.5px",
           "line": "18.75px",
-          "color": "rgb(63, 73, 73)",
+          "color": "rgb(63, 72, 80)",
           "transparent": false,
           "insideParent": true
         },
@@ -2122,24 +2122,24 @@
           "text": "分运动投影",
           "rect": {
             "x": 177,
-            "y": 100,
+            "y": 93,
             "w": 89,
             "h": 30,
-            "b": 130,
-            "r": 266
+            "b": 123,
+            "r": 265
           },
           "parent": {
-            "x": 31,
-            "y": 90,
-            "r": 737,
-            "b": 141
+            "x": 33,
+            "y": 83,
+            "r": 735,
+            "b": 134
           },
           "clippedX": false,
           "clippedY": false,
-          "font": "system-ui, -apple-system, \"Segoe U",
+          "font": "\"Plus Jakarta Sans\", \"Noto Sans SC",
           "size": "12.5px",
           "line": "18.75px",
-          "color": "rgb(63, 73, 73)",
+          "color": "rgb(63, 72, 80)",
           "transparent": false,
           "insideParent": true
         },
@@ -2147,25 +2147,25 @@
           "sel": ".chip2",
           "text": "速度合成",
           "rect": {
-            "x": 272,
-            "y": 100,
+            "x": 271,
+            "y": 93,
             "w": 76,
             "h": 30,
-            "b": 130,
-            "r": 348
+            "b": 123,
+            "r": 347
           },
           "parent": {
-            "x": 31,
-            "y": 90,
-            "r": 737,
-            "b": 141
+            "x": 33,
+            "y": 83,
+            "r": 735,
+            "b": 134
           },
           "clippedX": false,
           "clippedY": false,
-          "font": "system-ui, -apple-system, \"Segoe U",
+          "font": "\"Plus Jakarta Sans\", \"Noto Sans SC",
           "size": "12.5px",
           "line": "18.75px",
-          "color": "rgb(244, 250, 250)",
+          "color": "rgb(255, 255, 255)",
           "transparent": false,
           "insideParent": true
         },
@@ -2173,25 +2173,25 @@
           "sel": ".chip2",
           "text": "数值与公式",
           "rect": {
-            "x": 354,
-            "y": 100,
+            "x": 353,
+            "y": 93,
             "w": 89,
             "h": 30,
-            "b": 130,
+            "b": 123,
             "r": 442
           },
           "parent": {
-            "x": 31,
-            "y": 90,
-            "r": 737,
-            "b": 141
+            "x": 33,
+            "y": 83,
+            "r": 735,
+            "b": 134
           },
           "clippedX": false,
           "clippedY": false,
-          "font": "system-ui, -apple-system, \"Segoe U",
+          "font": "\"Plus Jakarta Sans\", \"Noto Sans SC",
           "size": "12.5px",
           "line": "18.75px",
-          "color": "rgb(63, 73, 73)",
+          "color": "rgb(63, 72, 80)",
           "transparent": false,
           "insideParent": true
         },
@@ -2199,25 +2199,25 @@
           "sel": "[data-preset]",
           "text": "最短时间",
           "rect": {
-            "x": 114,
-            "y": 58,
+            "x": 119,
+            "y": 44,
             "w": 72,
             "h": 28,
-            "b": 86,
-            "r": 186
+            "b": 72,
+            "r": 191
           },
           "parent": {
-            "x": 31,
-            "y": 55,
-            "r": 737,
-            "b": 90
+            "x": 33,
+            "y": 34,
+            "r": 735,
+            "b": 83
           },
           "clippedX": false,
           "clippedY": false,
-          "font": "system-ui, -apple-system, \"Segoe U",
+          "font": "\"Plus Jakarta Sans\", \"Noto Sans SC",
           "size": "12.5px",
           "line": "18.75px",
-          "color": "rgb(63, 73, 73)",
+          "color": "rgb(63, 72, 80)",
           "transparent": false,
           "insideParent": true
         },
@@ -2225,25 +2225,25 @@
           "sel": "[data-preset]",
           "text": "垂直到岸",
           "rect": {
-            "x": 192,
-            "y": 58,
+            "x": 197,
+            "y": 44,
             "w": 72,
             "h": 28,
-            "b": 86,
-            "r": 264
+            "b": 72,
+            "r": 269
           },
           "parent": {
-            "x": 31,
-            "y": 55,
-            "r": 737,
-            "b": 90
+            "x": 33,
+            "y": 34,
+            "r": 735,
+            "b": 83
           },
           "clippedX": false,
           "clippedY": false,
-          "font": "system-ui, -apple-system, \"Segoe U",
+          "font": "\"Plus Jakarta Sans\", \"Noto Sans SC",
           "size": "12.5px",
           "line": "18.75px",
-          "color": "rgb(63, 73, 73)",
+          "color": "rgb(63, 72, 80)",
           "transparent": false,
           "insideParent": true
         },
@@ -2251,25 +2251,25 @@
           "sel": "[data-preset]",
           "text": "船慢于水",
           "rect": {
-            "x": 270,
-            "y": 58,
+            "x": 275,
+            "y": 44,
             "w": 72,
             "h": 28,
-            "b": 86,
-            "r": 342
+            "b": 72,
+            "r": 347
           },
           "parent": {
-            "x": 31,
-            "y": 55,
-            "r": 737,
-            "b": 90
+            "x": 33,
+            "y": 34,
+            "r": 735,
+            "b": 83
           },
           "clippedX": false,
           "clippedY": false,
-          "font": "system-ui, -apple-system, \"Segoe U",
+          "font": "\"Plus Jakarta Sans\", \"Noto Sans SC",
           "size": "12.5px",
           "line": "18.75px",
-          "color": "rgb(63, 73, 73)",
+          "color": "rgb(63, 72, 80)",
           "transparent": false,
           "insideParent": true
         },
@@ -2277,25 +2277,25 @@
           "sel": "[data-preset]",
           "text": "绳 45°",
           "rect": {
-            "x": 348,
-            "y": 58,
-            "w": 61,
+            "x": 353,
+            "y": 44,
+            "w": 56,
             "h": 28,
-            "b": 86,
+            "b": 72,
             "r": 409
           },
           "parent": {
-            "x": 31,
-            "y": 55,
-            "r": 737,
-            "b": 90
+            "x": 33,
+            "y": 34,
+            "r": 735,
+            "b": 83
           },
           "clippedX": false,
           "clippedY": false,
-          "font": "system-ui, -apple-system, \"Segoe U",
+          "font": "\"Plus Jakarta Sans\", \"Noto Sans SC",
           "size": "12.5px",
           "line": "18.75px",
-          "color": "rgb(63, 73, 73)",
+          "color": "rgb(63, 72, 80)",
           "transparent": false,
           "insideParent": true
         }
@@ -2304,48 +2304,48 @@
         {
           "text": "θ=90 ∘ 时间最短",
           "box": {
-            "y": 228,
-            "b": 254,
-            "w": 137,
-            "h": 26
+            "y": 204,
+            "b": 233,
+            "w": 133,
+            "h": 29
           },
           "ico": {
-            "y": 234,
-            "cy": 241,
-            "b": 248
+            "y": 210,
+            "cy": 218,
+            "b": 226
           },
           "txt": {
-            "y": 233,
-            "cy": 241,
-            "b": 249
+            "y": 212,
+            "cy": 220,
+            "b": 228
           },
-          "scrollW": 135,
-          "clientW": 135,
-          "scrollH": 24,
-          "clientH": 24
+          "scrollW": 131,
+          "clientW": 131,
+          "scrollH": 27,
+          "clientH": 27
         },
         {
           "text": "θ 位移最短",
           "box": {
-            "y": 228,
-            "b": 254,
-            "w": 104,
-            "h": 26
+            "y": 239,
+            "b": 267,
+            "w": 100,
+            "h": 29
           },
           "ico": {
-            "y": 234,
-            "cy": 241,
-            "b": 248
+            "y": 245,
+            "cy": 253,
+            "b": 261
           },
           "txt": {
-            "y": 233,
-            "cy": 241,
-            "b": 249
+            "y": 246,
+            "cy": 254,
+            "b": 262
           },
-          "scrollW": 102,
-          "clientW": 102,
-          "scrollH": 24,
-          "clientH": 24
+          "scrollW": 98,
+          "clientW": 98,
+          "scrollH": 27,
+          "clientH": 27
         }
       ],
       "ink": {
@@ -2359,32 +2359,32 @@
         "vh": 1024,
         "overlapBar": false,
         "overlapPlayer": false,
-        "capTop": 778,
+        "capTop": 776,
         "capBottom": 812,
         "z": "70"
       },
       "inkBB": {
         "visible": true,
         "pos": "fixed",
-        "demoHidden": true
+        "demoHidden": false
       },
       "drill": {
         "d": {
-          "y": 967,
+          "y": 971,
           "b": 1024,
-          "h": 57,
+          "h": 53,
           "w": 768,
           "pos": "fixed"
         },
         "rc": {
-          "y": 874,
-          "b": 916,
-          "h": 42,
-          "w": 695,
+          "y": 881,
+          "b": 919,
+          "h": 38,
+          "w": 692,
           "pos": "static"
         },
         "vh": 1024,
-        "scrollY": 1111,
+        "scrollY": 1153,
         "btn": true
       }
     },
@@ -2397,118 +2397,118 @@
           "vh": 1000,
           "vw": 1280,
           "scrollY": 0,
-          "scrollH": 1630,
+          "scrollH": 1932,
           "overflow": 0,
           "bar": {
-            "x": 25,
-            "y": 936,
-            "w": 538,
-            "h": 64,
+            "x": 29,
+            "y": 916,
+            "w": 438,
+            "h": 85,
             "b": 1000,
-            "r": 563,
+            "r": 467,
             "pos": "sticky",
             "z": "40",
-            "bg": "color(srgb 0.937255 0.960784 0.960784 / 0.94)",
+            "bg": "color(srgb 0.945098 0.956863 0.980392 / 0.95)",
             "vis": "visible",
             "display": "flex"
           },
           "btn": {
-            "x": 269,
-            "y": 960,
-            "w": 54,
-            "h": 16,
-            "b": 976,
-            "r": 323
+            "x": 264,
+            "y": 936,
+            "w": 52,
+            "h": 19,
+            "b": 955,
+            "r": 316
           },
-          "hit": "btn-ico-row",
+          "hit": "relative select-none cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--md-sys-color-primary)] overflow-hidden m3-btn m3-btn-filled",
           "lastLayer": {
-            "x": 45,
-            "y": 1280,
-            "w": 498,
-            "h": 156,
-            "b": 1436,
-            "r": 543
+            "x": 49,
+            "y": 1518,
+            "w": 398,
+            "h": 195,
+            "b": 1712,
+            "r": 447
           },
           "layerPad": "66px",
-          "lessonPad": "48px"
+          "lessonPad": "52px"
         },
         {
           "vh": 1000,
           "vw": 1280,
-          "scrollY": 315,
-          "scrollH": 1630,
+          "scrollY": 466,
+          "scrollH": 1932,
           "overflow": 0,
           "bar": {
-            "x": 25,
-            "y": 936,
-            "w": 538,
-            "h": 64,
+            "x": 29,
+            "y": 916,
+            "w": 438,
+            "h": 85,
             "b": 1000,
-            "r": 563,
+            "r": 467,
             "pos": "sticky",
             "z": "40",
-            "bg": "color(srgb 0.937255 0.960784 0.960784 / 0.94)",
+            "bg": "color(srgb 0.945098 0.956863 0.980392 / 0.95)",
             "vis": "visible",
             "display": "flex"
           },
           "btn": {
-            "x": 269,
-            "y": 960,
-            "w": 54,
-            "h": 16,
-            "b": 976,
-            "r": 323
+            "x": 264,
+            "y": 936,
+            "w": 52,
+            "h": 19,
+            "b": 955,
+            "r": 316
           },
-          "hit": "btn-ico-row",
+          "hit": "relative select-none cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--md-sys-color-primary)] overflow-hidden m3-btn m3-btn-filled",
           "lastLayer": {
-            "x": 45,
-            "y": 965,
-            "w": 498,
-            "h": 156,
-            "b": 1121,
-            "r": 543
+            "x": 49,
+            "y": 1052,
+            "w": 398,
+            "h": 195,
+            "b": 1246,
+            "r": 447
           },
           "layerPad": "66px",
-          "lessonPad": "48px"
+          "lessonPad": "52px"
         },
         {
           "vh": 1000,
           "vw": 1280,
-          "scrollY": 630,
-          "scrollH": 1630,
+          "scrollY": 932,
+          "scrollH": 1932,
           "overflow": 0,
           "bar": {
-            "x": 25,
-            "y": 888,
-            "w": 538,
-            "h": 64,
-            "b": 951,
-            "r": 563,
+            "x": 29,
+            "y": 862,
+            "w": 438,
+            "h": 85,
+            "b": 947,
+            "r": 467,
             "pos": "sticky",
             "z": "40",
-            "bg": "color(srgb 0.937255 0.960784 0.960784 / 0.94)",
+            "bg": "color(srgb 0.945098 0.956863 0.980392 / 0.95)",
             "vis": "visible",
             "display": "flex"
           },
           "btn": {
-            "x": 269,
-            "y": 911,
-            "w": 54,
-            "h": 16,
-            "b": 927,
-            "r": 323
+            "x": 264,
+            "y": 883,
+            "w": 52,
+            "h": 19,
+            "b": 902,
+            "r": 316
           },
-          "hit": "btn-ico-row",
+          "hit": "relative select-none cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--md-sys-color-primary)] overflow-hidden m3-btn m3-btn-filled",
           "lastLayer": {
-            "x": 45,
-            "y": 650,
-            "w": 498,
-            "h": 156,
-            "b": 806,
-            "r": 543
+            "x": 49,
+            "y": 586,
+            "w": 398,
+            "h": 195,
+            "b": 780,
+            "r": 447
           },
           "layerPad": "66px",
-          "lessonPad": "48px"
+          "lessonPad": "52px"
         }
       ],
       "chars": {
@@ -2516,60 +2516,60 @@
           {
             "text": "θ=90\n∘\n 时间最短",
             "rect": {
-              "x": 608,
-              "y": 755,
-              "w": 137,
-              "h": 26,
-              "b": 781,
-              "r": 746
+              "x": 514,
+              "y": 617,
+              "w": 133,
+              "h": 29,
+              "b": 646,
+              "r": 648
             },
-            "color": "rgb(22, 29, 29)",
-            "border": "color(srgb 0.878431 0.192157 0.192157 / 0.55)",
+            "color": "rgb(24, 28, 32)",
+            "border": "rgb(191, 199, 210)",
             "inParent": true
           },
           {
             "text": "θ\n 位移最短",
             "rect": {
-              "x": 752,
-              "y": 755,
-              "w": 104,
-              "h": 26,
-              "b": 781,
-              "r": 856
+              "x": 514,
+              "y": 652,
+              "w": 100,
+              "h": 29,
+              "b": 680,
+              "r": 614
             },
-            "color": "rgb(22, 29, 29)",
-            "border": "color(srgb 0.878431 0.192157 0.192157 / 0.55)",
+            "color": "rgb(24, 28, 32)",
+            "border": "rgb(191, 199, 210)",
             "inParent": true
           }
         ],
         "ticks": [
-          "rgb(224, 49, 49)",
-          "rgb(224, 49, 49)",
-          "rgb(224, 49, 49)",
-          "rgb(224, 49, 49)",
-          "rgb(224, 49, 49)",
-          "rgb(224, 49, 49)",
-          "rgb(224, 49, 49)",
-          "rgb(224, 49, 49)"
+          "rgb(0, 99, 152)",
+          "rgb(0, 99, 152)",
+          "rgb(0, 99, 152)",
+          "rgb(0, 99, 152)",
+          "rgb(0, 99, 152)",
+          "rgb(0, 99, 152)",
+          "rgb(0, 99, 152)",
+          "rgb(0, 99, 152)"
         ],
         "status": {
           "rect": {
-            "x": 596,
-            "y": 792,
-            "w": 644,
-            "h": 72,
-            "b": 863,
-            "r": 1240
+            "x": 502,
+            "y": 691,
+            "w": 734,
+            "h": 70,
+            "b": 761,
+            "r": 1236
           },
           "text": "v\n合\n\t​\n\n=v\n船\n\t​\n\n+v\n水\n\t​\n\n，t=\nv\n船\n\t​\n\ncosθ\nd\n\t​\n\n=40.0s，最短位移 200.0m\n能垂直到达：合速度垂直河岸时位移最短，等于河宽。",
           "key": {
             "rect": {
-              "x": 609,
-              "y": 830,
-              "w": 618,
-              "h": 23,
-              "b": 853,
-              "r": 1227
+              "x": 514,
+              "y": 728,
+              "w": 710,
+              "h": 22,
+              "b": 750,
+              "r": 1224
             },
             "text": "能垂直到达：合速度垂直河岸时位移最短，等于河宽。"
           }
@@ -2577,24 +2577,24 @@
         "statusKeyInside": true,
         "canvasMath": {
           "rect": {
-            "x": 625,
-            "y": -50,
-            "w": 262,
+            "x": 531,
+            "y": -203,
+            "w": 250,
             "h": 21,
-            "b": -30,
-            "r": 887
+            "b": -182,
+            "r": 781
           },
           "text": "t=\nv\n船\n\t​\n\ncosθ\nd\n\t​\n\n=40.0sx=v\n合\n\t​\n\nt=120.0m"
         },
         "canvasInside": true,
         "table": {
           "rect": {
-            "x": 610,
-            "y": 1060,
-            "w": 616,
-            "h": 149,
-            "b": 1209,
-            "r": 1226
+            "x": 514,
+            "y": 955,
+            "w": 710,
+            "h": 161,
+            "b": 1116,
+            "r": 1224
           },
           "text": "量\t数值\t单位\nv\n船\n\t​\n\n\t5.0\tm/s\nv\n水\n\t​\n\n\t3.0\tm/s\nt\t40.0\ts\n最短位移 x\nmin\n\t​\n\n\t200.0\tm"
         },
@@ -2602,36 +2602,36 @@
         "katexErr": 0,
         "badFragments": 0,
         "fontKaTeX": true,
-        "fontCJK": "system-ui, -apple-system, \"Segoe UI\", \"WenQuanYi Micro Hei\", sans-serif",
-        "redKeyColor": "rgb(224, 49, 49)",
-        "critArrow": "rgb(224, 49, 49)",
-        "lastLayerBottom": 1436,
-        "docH": 1630
+        "fontCJK": "\"Plus Jakarta Sans\", \"Noto Sans SC\", -apple-system, BlinkMacSystemFont, sans-serif",
+        "redKeyColor": "rgb(0, 99, 152)",
+        "critArrow": "rgb(24, 28, 32)",
+        "lastLayerBottom": 1712,
+        "docH": 1932
       },
       "glyph": [
         {
           "sel": ".cpill",
           "text": "θ=90 ∘ 时间最短",
           "rect": {
-            "x": 608,
-            "y": 755,
-            "w": 137,
-            "h": 26,
-            "b": 781,
-            "r": 746
+            "x": 514,
+            "y": 617,
+            "w": 133,
+            "h": 29,
+            "b": 646,
+            "r": 648
           },
           "parent": {
-            "x": 608,
-            "y": 740,
-            "r": 1228,
-            "b": 781
+            "x": 514,
+            "y": 617,
+            "r": 739,
+            "b": 680
           },
           "clippedX": false,
           "clippedY": false,
-          "font": "system-ui, -apple-system, \"Segoe U",
+          "font": "\"Plus Jakarta Sans\", \"Noto Sans SC",
           "size": "12px",
-          "line": "16.2px",
-          "color": "rgb(22, 29, 29)",
+          "line": "18px",
+          "color": "rgb(24, 28, 32)",
           "transparent": false,
           "insideParent": true
         },
@@ -2639,25 +2639,25 @@
           "sel": ".cpill",
           "text": "θ 位移最短",
           "rect": {
-            "x": 752,
-            "y": 755,
-            "w": 104,
-            "h": 26,
-            "b": 781,
-            "r": 856
+            "x": 514,
+            "y": 652,
+            "w": 100,
+            "h": 29,
+            "b": 680,
+            "r": 614
           },
           "parent": {
-            "x": 608,
-            "y": 740,
-            "r": 1228,
-            "b": 781
+            "x": 514,
+            "y": 617,
+            "r": 739,
+            "b": 680
           },
           "clippedX": false,
           "clippedY": false,
-          "font": "system-ui, -apple-system, \"Segoe U",
+          "font": "\"Plus Jakarta Sans\", \"Noto Sans SC",
           "size": "12px",
-          "line": "16.2px",
-          "color": "rgb(22, 29, 29)",
+          "line": "18px",
+          "color": "rgb(24, 28, 32)",
           "transparent": false,
           "insideParent": true
         },
@@ -2665,25 +2665,25 @@
           "sel": ".status-main",
           "text": "v 合 ​ =v 船 ​ +v 水 ​ ，t= v 船 ​ cosθ d ​ =40.0s，",
           "rect": {
-            "x": 609,
-            "y": 801,
-            "w": 618,
-            "h": 24,
-            "b": 825,
-            "r": 1227
+            "x": 514,
+            "y": 701,
+            "w": 710,
+            "h": 23,
+            "b": 724,
+            "r": 1224
           },
           "parent": {
-            "x": 596,
-            "y": 792,
-            "r": 1240,
-            "b": 863
+            "x": 502,
+            "y": 691,
+            "r": 1236,
+            "b": 761
           },
           "clippedX": false,
           "clippedY": false,
-          "font": "system-ui, -apple-system, \"Segoe U",
-          "size": "13.5px",
-          "line": "24.3px",
-          "color": "rgb(22, 29, 29)",
+          "font": "\"Plus Jakarta Sans\", \"Noto Sans SC",
+          "size": "13px",
+          "line": "22.75px",
+          "color": "rgb(24, 28, 32)",
           "transparent": false,
           "insideParent": true
         },
@@ -2691,25 +2691,25 @@
           "sel": ".status-key",
           "text": "能垂直到达：合速度垂直河岸时位移最短，等于河宽。",
           "rect": {
-            "x": 609,
-            "y": 830,
-            "w": 618,
-            "h": 23,
-            "b": 853,
-            "r": 1227
+            "x": 514,
+            "y": 728,
+            "w": 710,
+            "h": 22,
+            "b": 750,
+            "r": 1224
           },
           "parent": {
-            "x": 596,
-            "y": 792,
-            "r": 1240,
-            "b": 863
+            "x": 502,
+            "y": 691,
+            "r": 1236,
+            "b": 761
           },
           "clippedX": false,
           "clippedY": false,
-          "font": "system-ui, -apple-system, \"Segoe U",
-          "size": "13px",
-          "line": "23.4px",
-          "color": "rgb(224, 49, 49)",
+          "font": "\"Plus Jakarta Sans\", \"Noto Sans SC",
+          "size": "12.5px",
+          "line": "21.875px",
+          "color": "rgb(0, 99, 152)",
           "transparent": false,
           "insideParent": true
         },
@@ -2717,25 +2717,25 @@
           "sel": ".jx-note",
           "text": "等时性：t=d/v ⊥ ​ ，其中 v ⊥ ​ 是合速度垂直河岸的分量；河宽固定，先定 v ",
           "rect": {
-            "x": 59,
-            "y": 96,
-            "w": 484,
+            "x": 49,
+            "y": -29,
+            "w": 398,
             "h": 55,
-            "b": 151,
-            "r": 543
+            "b": 25,
+            "r": 447
           },
           "parent": {
-            "x": 59,
-            "y": 21,
-            "r": 543,
-            "b": 151
+            "x": 49,
+            "y": -127,
+            "r": 447,
+            "b": 25
           },
           "clippedX": false,
           "clippedY": false,
-          "font": "system-ui, -apple-system, \"Segoe U",
+          "font": "\"Plus Jakarta Sans\", \"Noto Sans SC",
           "size": "12.5px",
           "line": "18.75px",
-          "color": "rgb(63, 73, 73)",
+          "color": "rgb(63, 72, 80)",
           "transparent": false,
           "insideParent": true
         },
@@ -2743,25 +2743,25 @@
           "sel": ".jx-note",
           "text": "t min ​ =d/v 船 ​ ；漂移 x=v 水 ​ d/v 船 ​ ；渡河位移 d 2",
           "rect": {
-            "x": 59,
-            "y": 270,
-            "w": 484,
-            "h": 36,
-            "b": 306,
-            "r": 543
+            "x": 49,
+            "y": 183,
+            "w": 398,
+            "h": 35,
+            "b": 219,
+            "r": 447
           },
           "parent": {
-            "x": 59,
-            "y": 192,
-            "r": 543,
-            "b": 306
+            "x": 49,
+            "y": 85,
+            "r": 447,
+            "b": 219
           },
           "clippedX": false,
           "clippedY": false,
-          "font": "system-ui, -apple-system, \"Segoe U",
+          "font": "\"Plus Jakarta Sans\", \"Noto Sans SC",
           "size": "12.5px",
           "line": "18.75px",
-          "color": "rgb(63, 73, 73)",
+          "color": "rgb(63, 72, 80)",
           "transparent": false,
           "insideParent": true
         },
@@ -2769,25 +2769,25 @@
           "sel": ".jx-note",
           "text": "cosθ=v 水 ​ /v 船 ​ （θ 为船头与上游河岸夹角）；v 合 ​ = v 船 2",
           "rect": {
-            "x": 59,
-            "y": 423,
-            "w": 484,
-            "h": 36,
-            "b": 459,
-            "r": 543
+            "x": 49,
+            "y": 377,
+            "w": 398,
+            "h": 55,
+            "b": 431,
+            "r": 447
           },
           "parent": {
-            "x": 59,
-            "y": 347,
-            "r": 543,
-            "b": 459
+            "x": 49,
+            "y": 279,
+            "r": 447,
+            "b": 431
           },
           "clippedX": false,
           "clippedY": false,
-          "font": "system-ui, -apple-system, \"Segoe U",
+          "font": "\"Plus Jakarta Sans\", \"Noto Sans SC",
           "size": "12.5px",
           "line": "18.75px",
-          "color": "rgb(63, 73, 73)",
+          "color": "rgb(63, 72, 80)",
           "transparent": false,
           "insideParent": true
         },
@@ -2795,25 +2795,25 @@
           "sel": ".jx-note",
           "text": "sinα=v 船 ​ /v 水 ​ （相切时 v 合 ​ ⊥v 船 ​ ）；x min ​ ",
           "rect": {
-            "x": 59,
-            "y": 578,
-            "w": 484,
-            "h": 56,
-            "b": 633,
-            "r": 543
+            "x": 49,
+            "y": 589,
+            "w": 398,
+            "h": 55,
+            "b": 644,
+            "r": 447
           },
           "parent": {
-            "x": 59,
-            "y": 501,
-            "r": 543,
-            "b": 633
+            "x": 49,
+            "y": 491,
+            "r": 447,
+            "b": 644
           },
           "clippedX": false,
           "clippedY": false,
-          "font": "system-ui, -apple-system, \"Segoe U",
+          "font": "\"Plus Jakarta Sans\", \"Noto Sans SC",
           "size": "12.5px",
           "line": "18.75px",
-          "color": "rgb(63, 73, 73)",
+          "color": "rgb(63, 72, 80)",
           "transparent": false,
           "insideParent": true
         },
@@ -2821,25 +2821,25 @@
           "sel": ".reveal-layer-tag b",
           "text": "一、渡河的两个分运动",
           "rect": {
-            "x": 87,
-            "y": -6,
-            "w": 135,
-            "h": 20,
-            "b": 14,
-            "r": 222
+            "x": 64,
+            "y": -156,
+            "w": 140,
+            "h": 21,
+            "b": -135,
+            "r": 204
           },
           "parent": {
-            "x": 59,
-            "y": -6,
-            "r": 543,
-            "b": 14
+            "x": 49,
+            "y": -156,
+            "r": 447,
+            "b": -135
           },
           "clippedX": false,
           "clippedY": false,
-          "font": "system-ui, -apple-system, \"Segoe U",
-          "size": "13.5px",
-          "line": "20.25px",
-          "color": "rgb(0, 105, 110)",
+          "font": "\"Plus Jakarta Sans\", \"Noto Sans SC",
+          "size": "14px",
+          "line": "21px",
+          "color": "rgb(24, 28, 32)",
           "transparent": false,
           "insideParent": true
         },
@@ -2847,25 +2847,25 @@
           "sel": ".reveal-layer-tag b",
           "text": "二、情况 ① 渡河时间最短",
           "rect": {
-            "x": 87,
-            "y": 165,
-            "w": 156,
-            "h": 20,
-            "b": 185,
-            "r": 243
+            "x": 64,
+            "y": 56,
+            "w": 160,
+            "h": 21,
+            "b": 77,
+            "r": 224
           },
           "parent": {
-            "x": 59,
-            "y": 165,
-            "r": 543,
-            "b": 185
+            "x": 49,
+            "y": 56,
+            "r": 447,
+            "b": 77
           },
           "clippedX": false,
           "clippedY": false,
-          "font": "system-ui, -apple-system, \"Segoe U",
-          "size": "13.5px",
-          "line": "20.25px",
-          "color": "rgb(0, 105, 110)",
+          "font": "\"Plus Jakarta Sans\", \"Noto Sans SC",
+          "size": "14px",
+          "line": "21px",
+          "color": "rgb(24, 28, 32)",
           "transparent": false,
           "insideParent": true
         },
@@ -2873,25 +2873,25 @@
           "sel": ".reveal-layer-tag b",
           "text": "三、情况 ② v 船 ​ >v 水 ​ ：最短位移就是河宽",
           "rect": {
-            "x": 87,
-            "y": 320,
-            "w": 249,
+            "x": 64,
+            "y": 250,
+            "w": 257,
             "h": 21,
-            "b": 340,
-            "r": 336
+            "b": 271,
+            "r": 321
           },
           "parent": {
-            "x": 59,
-            "y": 320,
-            "r": 543,
-            "b": 340
+            "x": 49,
+            "y": 250,
+            "r": 447,
+            "b": 271
           },
           "clippedX": false,
           "clippedY": false,
-          "font": "system-ui, -apple-system, \"Segoe U",
-          "size": "13.5px",
-          "line": "20.25px",
-          "color": "rgb(0, 105, 110)",
+          "font": "\"Plus Jakarta Sans\", \"Noto Sans SC",
+          "size": "14px",
+          "line": "21px",
+          "color": "rgb(24, 28, 32)",
           "transparent": false,
           "insideParent": true
         },
@@ -2899,25 +2899,25 @@
           "sel": ".reveal-layer-tag b",
           "text": "四、情况 ③ v 船 ​ <v 水 ​ ：用矢量圆找最短航程",
           "rect": {
-            "x": 87,
-            "y": 473,
-            "w": 262,
+            "x": 64,
+            "y": 462,
+            "w": 271,
             "h": 21,
-            "b": 494,
-            "r": 349
+            "b": 483,
+            "r": 335
           },
           "parent": {
-            "x": 59,
-            "y": 473,
-            "r": 543,
-            "b": 494
+            "x": 49,
+            "y": 462,
+            "r": 447,
+            "b": 483
           },
           "clippedX": false,
           "clippedY": false,
-          "font": "system-ui, -apple-system, \"Segoe U",
-          "size": "13.5px",
-          "line": "20.25px",
-          "color": "rgb(0, 105, 110)",
+          "font": "\"Plus Jakarta Sans\", \"Noto Sans SC",
+          "size": "14px",
+          "line": "21px",
+          "color": "rgb(24, 28, 32)",
           "transparent": false,
           "insideParent": true
         },
@@ -2925,25 +2925,25 @@
           "sel": ".read-table td",
           "text": "v 船 ​",
           "rect": {
-            "x": 610,
-            "y": 1089,
-            "w": 315,
-            "h": 30,
-            "b": 1119,
-            "r": 925
+            "x": 514,
+            "y": 986,
+            "w": 358,
+            "h": 32,
+            "b": 1019,
+            "r": 873
           },
           "parent": {
-            "x": 610,
-            "y": 1089,
-            "r": 1226,
-            "b": 1119
+            "x": 514,
+            "y": 986,
+            "r": 1224,
+            "b": 1019
           },
           "clippedX": false,
           "clippedY": false,
-          "font": "system-ui, -apple-system, \"Segoe U",
+          "font": "\"IBM Plex Mono\", \"Noto Sans SC\", m",
           "size": "12.5px",
           "line": "18.75px",
-          "color": "rgb(22, 29, 29)",
+          "color": "rgb(24, 28, 32)",
           "transparent": false,
           "insideParent": true
         },
@@ -2951,25 +2951,25 @@
           "sel": ".read-table td",
           "text": "5.0",
           "rect": {
-            "x": 925,
-            "y": 1089,
-            "w": 170,
-            "h": 30,
-            "b": 1119,
-            "r": 1095
+            "x": 873,
+            "y": 986,
+            "w": 191,
+            "h": 32,
+            "b": 1019,
+            "r": 1064
           },
           "parent": {
-            "x": 610,
-            "y": 1089,
-            "r": 1226,
-            "b": 1119
+            "x": 514,
+            "y": 986,
+            "r": 1224,
+            "b": 1019
           },
           "clippedX": false,
           "clippedY": false,
-          "font": "system-ui, -apple-system, \"Segoe U",
+          "font": "\"IBM Plex Mono\", \"Noto Sans SC\", m",
           "size": "12.5px",
           "line": "18.75px",
-          "color": "rgb(22, 29, 29)",
+          "color": "rgb(24, 28, 32)",
           "transparent": false,
           "insideParent": true
         },
@@ -2977,25 +2977,25 @@
           "sel": ".read-table td",
           "text": "m/s",
           "rect": {
-            "x": 1095,
-            "y": 1089,
-            "w": 131,
-            "h": 30,
-            "b": 1119,
-            "r": 1226
+            "x": 1064,
+            "y": 986,
+            "w": 160,
+            "h": 32,
+            "b": 1019,
+            "r": 1224
           },
           "parent": {
-            "x": 610,
-            "y": 1089,
-            "r": 1226,
-            "b": 1119
+            "x": 514,
+            "y": 986,
+            "r": 1224,
+            "b": 1019
           },
           "clippedX": false,
           "clippedY": false,
-          "font": "system-ui, -apple-system, \"Segoe U",
+          "font": "\"IBM Plex Mono\", \"Noto Sans SC\", m",
           "size": "12.5px",
           "line": "18.75px",
-          "color": "rgb(22, 29, 29)",
+          "color": "rgb(24, 28, 32)",
           "transparent": false,
           "insideParent": true
         },
@@ -3003,25 +3003,25 @@
           "sel": ".read-table td",
           "text": "v 水 ​",
           "rect": {
-            "x": 610,
-            "y": 1119,
-            "w": 315,
-            "h": 30,
-            "b": 1149,
-            "r": 925
+            "x": 514,
+            "y": 1019,
+            "w": 358,
+            "h": 32,
+            "b": 1051,
+            "r": 873
           },
           "parent": {
-            "x": 610,
-            "y": 1119,
-            "r": 1226,
-            "b": 1149
+            "x": 514,
+            "y": 1019,
+            "r": 1224,
+            "b": 1051
           },
           "clippedX": false,
           "clippedY": false,
-          "font": "system-ui, -apple-system, \"Segoe U",
+          "font": "\"IBM Plex Mono\", \"Noto Sans SC\", m",
           "size": "12.5px",
           "line": "18.75px",
-          "color": "rgb(22, 29, 29)",
+          "color": "rgb(24, 28, 32)",
           "transparent": false,
           "insideParent": true
         },
@@ -3029,25 +3029,25 @@
           "sel": ".canvas-math",
           "text": "t= v 船 ​ cosθ d ​ =40.0sx=v 合 ​ t=120.0m",
           "rect": {
-            "x": 625,
-            "y": -50,
-            "w": 262,
+            "x": 531,
+            "y": -203,
+            "w": 250,
             "h": 21,
-            "b": -30,
-            "r": 887
+            "b": -182,
+            "r": 781
           },
           "parent": {
-            "x": 595,
-            "y": -56,
-            "r": 1241,
-            "b": 364
+            "x": 501,
+            "y": -208,
+            "r": 1237,
+            "b": 252
           },
           "clippedX": false,
           "clippedY": false,
-          "font": "system-ui, -apple-system, \"Segoe U",
-          "size": "15px",
-          "line": "16.5px",
-          "color": "rgb(22, 29, 29)",
+          "font": "\"Plus Jakarta Sans\", \"Noto Sans SC",
+          "size": "14px",
+          "line": "15.4px",
+          "color": "rgb(24, 28, 32)",
           "transparent": false,
           "insideParent": true
         },
@@ -3055,25 +3055,25 @@
           "sel": ".player-time",
           "text": "t=0.03/40.00s",
           "rect": {
-            "x": 914,
-            "y": 397,
+            "x": 806,
+            "y": 294,
             "w": 84,
             "h": 18,
-            "b": 415,
-            "r": 998
+            "b": 312,
+            "r": 891
           },
           "parent": {
-            "x": 608,
-            "y": 385,
-            "r": 998,
-            "b": 427
+            "x": 516,
+            "y": 284,
+            "r": 891,
+            "b": 322
           },
           "clippedX": false,
           "clippedY": false,
-          "font": "system-ui, -apple-system, \"Segoe U",
+          "font": "\"IBM Plex Mono\", monospace",
           "size": "12px",
           "line": "18px",
-          "color": "rgb(63, 73, 73)",
+          "color": "rgb(63, 72, 80)",
           "transparent": false,
           "insideParent": true
         },
@@ -3081,25 +3081,25 @@
           "sel": "[data-speed]",
           "text": "0.25×",
           "rect": {
-            "x": 1063,
-            "y": 454,
+            "x": 544,
+            "y": 343,
             "w": 48,
             "h": 25,
-            "b": 479,
-            "r": 1111
+            "b": 368,
+            "r": 592
           },
           "parent": {
-            "x": 1036,
-            "y": 454,
-            "r": 1228,
-            "b": 479
+            "x": 516,
+            "y": 343,
+            "r": 713,
+            "b": 368
           },
           "clippedX": false,
           "clippedY": false,
-          "font": "system-ui, -apple-system, \"Segoe U",
+          "font": "\"Plus Jakarta Sans\", \"Noto Sans SC",
           "size": "11.5px",
           "line": "17.25px",
-          "color": "rgb(63, 73, 73)",
+          "color": "rgb(63, 72, 80)",
           "transparent": false,
           "insideParent": true
         },
@@ -3107,25 +3107,25 @@
           "sel": "[data-speed]",
           "text": "0.5×",
           "rect": {
-            "x": 1114,
-            "y": 454,
+            "x": 596,
+            "y": 343,
             "w": 42,
             "h": 25,
-            "b": 479,
-            "r": 1156
+            "b": 368,
+            "r": 639
           },
           "parent": {
-            "x": 1036,
-            "y": 454,
-            "r": 1228,
-            "b": 479
+            "x": 516,
+            "y": 343,
+            "r": 713,
+            "b": 368
           },
           "clippedX": false,
           "clippedY": false,
-          "font": "system-ui, -apple-system, \"Segoe U",
+          "font": "\"Plus Jakarta Sans\", \"Noto Sans SC",
           "size": "11.5px",
           "line": "17.25px",
-          "color": "rgb(63, 73, 73)",
+          "color": "rgb(63, 72, 80)",
           "transparent": false,
           "insideParent": true
         },
@@ -3133,25 +3133,25 @@
           "sel": "[data-speed]",
           "text": "1×",
           "rect": {
-            "x": 1159,
-            "y": 454,
+            "x": 643,
+            "y": 343,
             "w": 33,
             "h": 25,
-            "b": 479,
-            "r": 1192
+            "b": 368,
+            "r": 676
           },
           "parent": {
-            "x": 1036,
-            "y": 454,
-            "r": 1228,
-            "b": 479
+            "x": 516,
+            "y": 343,
+            "r": 713,
+            "b": 368
           },
           "clippedX": false,
           "clippedY": false,
-          "font": "system-ui, -apple-system, \"Segoe U",
+          "font": "\"Plus Jakarta Sans\", \"Noto Sans SC",
           "size": "11.5px",
           "line": "17.25px",
-          "color": "rgb(50, 75, 77)",
+          "color": "rgb(42, 74, 99)",
           "transparent": false,
           "insideParent": true
         },
@@ -3159,25 +3159,25 @@
           "sel": "[data-speed]",
           "text": "2×",
           "rect": {
-            "x": 1195,
-            "y": 454,
+            "x": 680,
+            "y": 343,
             "w": 33,
             "h": 25,
-            "b": 479,
-            "r": 1228
+            "b": 368,
+            "r": 713
           },
           "parent": {
-            "x": 1036,
-            "y": 454,
-            "r": 1228,
-            "b": 479
+            "x": 516,
+            "y": 343,
+            "r": 713,
+            "b": 368
           },
           "clippedX": false,
           "clippedY": false,
-          "font": "system-ui, -apple-system, \"Segoe U",
+          "font": "\"Plus Jakarta Sans\", \"Noto Sans SC",
           "size": "11.5px",
           "line": "17.25px",
-          "color": "rgb(63, 73, 73)",
+          "color": "rgb(63, 72, 80)",
           "transparent": false,
           "insideParent": true
         },
@@ -3185,25 +3185,25 @@
           "sel": ".seg2 button",
           "text": "最短时间",
           "rect": {
-            "x": 679,
-            "y": 585,
+            "x": 588,
+            "y": 457,
             "w": 72,
             "h": 28,
-            "b": 613,
-            "r": 751
+            "b": 485,
+            "r": 660
           },
           "parent": {
-            "x": 596,
-            "y": 582,
-            "r": 1240,
-            "b": 617
+            "x": 502,
+            "y": 447,
+            "r": 1236,
+            "b": 496
           },
           "clippedX": false,
           "clippedY": false,
-          "font": "system-ui, -apple-system, \"Segoe U",
+          "font": "\"Plus Jakarta Sans\", \"Noto Sans SC",
           "size": "12.5px",
           "line": "18.75px",
-          "color": "rgb(63, 73, 73)",
+          "color": "rgb(63, 72, 80)",
           "transparent": false,
           "insideParent": true
         },
@@ -3211,25 +3211,25 @@
           "sel": ".seg2 button",
           "text": "垂直到岸",
           "rect": {
-            "x": 757,
-            "y": 585,
+            "x": 666,
+            "y": 457,
             "w": 72,
             "h": 28,
-            "b": 613,
-            "r": 829
+            "b": 485,
+            "r": 738
           },
           "parent": {
-            "x": 596,
-            "y": 582,
-            "r": 1240,
-            "b": 617
+            "x": 502,
+            "y": 447,
+            "r": 1236,
+            "b": 496
           },
           "clippedX": false,
           "clippedY": false,
-          "font": "system-ui, -apple-system, \"Segoe U",
+          "font": "\"Plus Jakarta Sans\", \"Noto Sans SC",
           "size": "12.5px",
           "line": "18.75px",
-          "color": "rgb(63, 73, 73)",
+          "color": "rgb(63, 72, 80)",
           "transparent": false,
           "insideParent": true
         },
@@ -3237,25 +3237,25 @@
           "sel": ".seg2 button",
           "text": "船慢于水",
           "rect": {
-            "x": 835,
-            "y": 585,
+            "x": 744,
+            "y": 457,
             "w": 72,
             "h": 28,
-            "b": 613,
-            "r": 907
+            "b": 485,
+            "r": 817
           },
           "parent": {
-            "x": 596,
-            "y": 582,
-            "r": 1240,
-            "b": 617
+            "x": 502,
+            "y": 447,
+            "r": 1236,
+            "b": 496
           },
           "clippedX": false,
           "clippedY": false,
-          "font": "system-ui, -apple-system, \"Segoe U",
+          "font": "\"Plus Jakarta Sans\", \"Noto Sans SC",
           "size": "12.5px",
           "line": "18.75px",
-          "color": "rgb(63, 73, 73)",
+          "color": "rgb(63, 72, 80)",
           "transparent": false,
           "insideParent": true
         },
@@ -3263,25 +3263,25 @@
           "sel": ".seg2 button",
           "text": "绳 45°",
           "rect": {
-            "x": 913,
-            "y": 585,
-            "w": 61,
+            "x": 823,
+            "y": 457,
+            "w": 56,
             "h": 28,
-            "b": 613,
-            "r": 974
+            "b": 485,
+            "r": 878
           },
           "parent": {
-            "x": 596,
-            "y": 582,
-            "r": 1240,
-            "b": 617
+            "x": 502,
+            "y": 447,
+            "r": 1236,
+            "b": 496
           },
           "clippedX": false,
           "clippedY": false,
-          "font": "system-ui, -apple-system, \"Segoe U",
+          "font": "\"Plus Jakarta Sans\", \"Noto Sans SC",
           "size": "12.5px",
           "line": "18.75px",
-          "color": "rgb(63, 73, 73)",
+          "color": "rgb(63, 72, 80)",
           "transparent": false,
           "insideParent": true
         },
@@ -3289,25 +3289,25 @@
           "sel": ".chip2",
           "text": "频闪位置",
           "rect": {
-            "x": 660,
-            "y": 627,
+            "x": 564,
+            "y": 506,
             "w": 76,
             "h": 30,
-            "b": 657,
-            "r": 736
+            "b": 536,
+            "r": 640
           },
           "parent": {
-            "x": 596,
-            "y": 617,
-            "r": 1240,
-            "b": 668
+            "x": 502,
+            "y": 496,
+            "r": 1236,
+            "b": 547
           },
           "clippedX": false,
           "clippedY": false,
-          "font": "system-ui, -apple-system, \"Segoe U",
+          "font": "\"Plus Jakarta Sans\", \"Noto Sans SC",
           "size": "12.5px",
           "line": "18.75px",
-          "color": "rgb(63, 73, 73)",
+          "color": "rgb(63, 72, 80)",
           "transparent": false,
           "insideParent": true
         },
@@ -3315,25 +3315,25 @@
           "sel": ".chip2",
           "text": "分运动投影",
           "rect": {
-            "x": 742,
-            "y": 627,
+            "x": 646,
+            "y": 506,
             "w": 89,
             "h": 30,
-            "b": 657,
-            "r": 831
+            "b": 536,
+            "r": 735
           },
           "parent": {
-            "x": 596,
-            "y": 617,
-            "r": 1240,
-            "b": 668
+            "x": 502,
+            "y": 496,
+            "r": 1236,
+            "b": 547
           },
           "clippedX": false,
           "clippedY": false,
-          "font": "system-ui, -apple-system, \"Segoe U",
+          "font": "\"Plus Jakarta Sans\", \"Noto Sans SC",
           "size": "12.5px",
           "line": "18.75px",
-          "color": "rgb(63, 73, 73)",
+          "color": "rgb(63, 72, 80)",
           "transparent": false,
           "insideParent": true
         },
@@ -3341,25 +3341,25 @@
           "sel": ".chip2",
           "text": "速度合成",
           "rect": {
-            "x": 837,
-            "y": 627,
+            "x": 741,
+            "y": 506,
             "w": 76,
             "h": 30,
-            "b": 657,
-            "r": 913
+            "b": 536,
+            "r": 817
           },
           "parent": {
-            "x": 596,
-            "y": 617,
-            "r": 1240,
-            "b": 668
+            "x": 502,
+            "y": 496,
+            "r": 1236,
+            "b": 547
           },
           "clippedX": false,
           "clippedY": false,
-          "font": "system-ui, -apple-system, \"Segoe U",
+          "font": "\"Plus Jakarta Sans\", \"Noto Sans SC",
           "size": "12.5px",
           "line": "18.75px",
-          "color": "rgb(244, 250, 250)",
+          "color": "rgb(255, 255, 255)",
           "transparent": false,
           "insideParent": true
         },
@@ -3367,25 +3367,25 @@
           "sel": ".chip2",
           "text": "数值与公式",
           "rect": {
-            "x": 919,
-            "y": 627,
+            "x": 823,
+            "y": 506,
             "w": 89,
             "h": 30,
-            "b": 657,
-            "r": 1007
+            "b": 536,
+            "r": 912
           },
           "parent": {
-            "x": 596,
-            "y": 617,
-            "r": 1240,
-            "b": 668
+            "x": 502,
+            "y": 496,
+            "r": 1236,
+            "b": 547
           },
           "clippedX": false,
           "clippedY": false,
-          "font": "system-ui, -apple-system, \"Segoe U",
+          "font": "\"Plus Jakarta Sans\", \"Noto Sans SC",
           "size": "12.5px",
           "line": "18.75px",
-          "color": "rgb(63, 73, 73)",
+          "color": "rgb(63, 72, 80)",
           "transparent": false,
           "insideParent": true
         },
@@ -3393,25 +3393,25 @@
           "sel": "[data-preset]",
           "text": "最短时间",
           "rect": {
-            "x": 679,
-            "y": 585,
+            "x": 588,
+            "y": 457,
             "w": 72,
             "h": 28,
-            "b": 613,
-            "r": 751
+            "b": 485,
+            "r": 660
           },
           "parent": {
-            "x": 596,
-            "y": 582,
-            "r": 1240,
-            "b": 617
+            "x": 502,
+            "y": 447,
+            "r": 1236,
+            "b": 496
           },
           "clippedX": false,
           "clippedY": false,
-          "font": "system-ui, -apple-system, \"Segoe U",
+          "font": "\"Plus Jakarta Sans\", \"Noto Sans SC",
           "size": "12.5px",
           "line": "18.75px",
-          "color": "rgb(63, 73, 73)",
+          "color": "rgb(63, 72, 80)",
           "transparent": false,
           "insideParent": true
         },
@@ -3419,25 +3419,25 @@
           "sel": "[data-preset]",
           "text": "垂直到岸",
           "rect": {
-            "x": 757,
-            "y": 585,
+            "x": 666,
+            "y": 457,
             "w": 72,
             "h": 28,
-            "b": 613,
-            "r": 829
+            "b": 485,
+            "r": 738
           },
           "parent": {
-            "x": 596,
-            "y": 582,
-            "r": 1240,
-            "b": 617
+            "x": 502,
+            "y": 447,
+            "r": 1236,
+            "b": 496
           },
           "clippedX": false,
           "clippedY": false,
-          "font": "system-ui, -apple-system, \"Segoe U",
+          "font": "\"Plus Jakarta Sans\", \"Noto Sans SC",
           "size": "12.5px",
           "line": "18.75px",
-          "color": "rgb(63, 73, 73)",
+          "color": "rgb(63, 72, 80)",
           "transparent": false,
           "insideParent": true
         },
@@ -3445,25 +3445,25 @@
           "sel": "[data-preset]",
           "text": "船慢于水",
           "rect": {
-            "x": 835,
-            "y": 585,
+            "x": 744,
+            "y": 457,
             "w": 72,
             "h": 28,
-            "b": 613,
-            "r": 907
+            "b": 485,
+            "r": 817
           },
           "parent": {
-            "x": 596,
-            "y": 582,
-            "r": 1240,
-            "b": 617
+            "x": 502,
+            "y": 447,
+            "r": 1236,
+            "b": 496
           },
           "clippedX": false,
           "clippedY": false,
-          "font": "system-ui, -apple-system, \"Segoe U",
+          "font": "\"Plus Jakarta Sans\", \"Noto Sans SC",
           "size": "12.5px",
           "line": "18.75px",
-          "color": "rgb(63, 73, 73)",
+          "color": "rgb(63, 72, 80)",
           "transparent": false,
           "insideParent": true
         },
@@ -3471,25 +3471,25 @@
           "sel": "[data-preset]",
           "text": "绳 45°",
           "rect": {
-            "x": 913,
-            "y": 585,
-            "w": 61,
+            "x": 823,
+            "y": 457,
+            "w": 56,
             "h": 28,
-            "b": 613,
-            "r": 974
+            "b": 485,
+            "r": 878
           },
           "parent": {
-            "x": 596,
-            "y": 582,
-            "r": 1240,
-            "b": 617
+            "x": 502,
+            "y": 447,
+            "r": 1236,
+            "b": 496
           },
           "clippedX": false,
           "clippedY": false,
-          "font": "system-ui, -apple-system, \"Segoe U",
+          "font": "\"Plus Jakarta Sans\", \"Noto Sans SC",
           "size": "12.5px",
           "line": "18.75px",
-          "color": "rgb(63, 73, 73)",
+          "color": "rgb(63, 72, 80)",
           "transparent": false,
           "insideParent": true
         }
@@ -3498,48 +3498,48 @@
         {
           "text": "θ=90 ∘ 时间最短",
           "box": {
-            "y": 755,
-            "b": 781,
-            "w": 137,
-            "h": 26
+            "y": 617,
+            "b": 646,
+            "w": 133,
+            "h": 29
           },
           "ico": {
-            "y": 761,
-            "cy": 768,
-            "b": 775
+            "y": 623,
+            "cy": 631,
+            "b": 639
           },
           "txt": {
-            "y": 760,
-            "cy": 768,
-            "b": 776
+            "y": 625,
+            "cy": 633,
+            "b": 641
           },
-          "scrollW": 135,
-          "clientW": 135,
-          "scrollH": 24,
-          "clientH": 24
+          "scrollW": 131,
+          "clientW": 131,
+          "scrollH": 27,
+          "clientH": 27
         },
         {
           "text": "θ 位移最短",
           "box": {
-            "y": 755,
-            "b": 781,
-            "w": 104,
-            "h": 26
+            "y": 652,
+            "b": 680,
+            "w": 100,
+            "h": 29
           },
           "ico": {
-            "y": 761,
-            "cy": 768,
-            "b": 775
+            "y": 658,
+            "cy": 666,
+            "b": 674
           },
           "txt": {
-            "y": 760,
-            "cy": 768,
-            "b": 776
+            "y": 659,
+            "cy": 667,
+            "b": 675
           },
-          "scrollW": 102,
-          "clientW": 102,
-          "scrollH": 24,
-          "clientH": 24
+          "scrollW": 98,
+          "clientW": 98,
+          "scrollH": 27,
+          "clientH": 27
         }
       ],
       "ink": {
@@ -3553,28 +3553,28 @@
         "vh": 1000,
         "overlapBar": false,
         "overlapPlayer": false,
-        "capTop": 950,
+        "capTop": 948,
         "capBottom": 984,
         "z": "70"
       },
       "inkBB": {
         "visible": true,
         "pos": "fixed",
-        "demoHidden": true
+        "demoHidden": false
       },
       "drill": {
         "d": {
-          "y": 677,
-          "b": 739,
-          "h": 62,
-          "w": 524,
+          "y": 737,
+          "b": 794,
+          "h": 57,
+          "w": 438,
           "pos": "sticky"
         },
         "rc": {
-          "y": 1426,
-          "b": 1492,
-          "h": 65,
-          "w": 498,
+          "y": 907,
+          "b": 970,
+          "h": 64,
+          "w": 398,
           "pos": "static"
         },
         "vh": 1000,

@@ -182,8 +182,12 @@ const fs = require('node:fs');
     const badGlyph = glyph.filter(g => !g.text || g.clippedX || g.clippedY || g.transparent ||
       !g.insideParent || parseFloat(g.size) < 9 || g.rect.w < 4 || g.rect.h < 4);
     ck(badGlyph.length === 0, `${V.tag} 字符级显示：无空文本/裁切/透明色/越出容器`, badGlyph.slice(0, 6));
-    ck(glyph.some(g => g.sel === '.status-key' && /rgb\(1[0-9]{2},|rgb\(2[0-9]{2},/.test(g.color)),
-      `${V.tag} 红字关键行使用强调红且非空`, glyph.filter(g => g.sel === '.status-key').map(g => g.color));
+    // 升级版主题把关键行强调色从红改为主色；仍要求它是可见强调色且与状态正文色不同
+    const keyGlyph = glyph.filter(g => g.sel === '.status-key');
+    const mainGlyph = glyph.filter(g => g.sel === '.status-main');
+    ck(keyGlyph.length > 0 && keyGlyph.every(g => /^rgb\(/.test(g.color)) &&
+       (!mainGlyph.length || keyGlyph[0].color !== mainGlyph[0].color),
+      `${V.tag} 关键行使用主题强调色且与正文可区分`, keyGlyph.map(g => g.color));
     console.log(`  ${V.tag} 字符样本 ${glyph.length} 个，示例：` +
       glyph.slice(0, 6).map(g => `${g.sel}"${g.text}"[${g.rect.w}x${g.rect.h}@${g.rect.x},${g.rect.y}]`).join(' '));
 

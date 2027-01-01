@@ -204,12 +204,13 @@ const path = require('node:path');
       left = document.querySelector('.jx-left').getBoundingClientRect(),
       right = document.querySelector('.jx-right').getBoundingClientRect();
     return { board: Math.round(b.width), body: Math.round(body.width), left: Math.round(left.width),
-      rightY: Math.round(right.y), boardBottom: Math.round(b.bottom),
+      rightY: Math.round(right.y), rightW: Math.round(right.width), boardBottom: Math.round(b.bottom),
       cols: getComputedStyle(document.querySelector('.lesson-body')).gridTemplateColumns };
   });
+  // 升级版小结走专注模式：演示区可隐藏（rightW=0）或退到黑板下方，不与黑板分半屏
   ck(Math.abs(bbWidth.left - bbWidth.body) <= 2 && bbWidth.cols.split(' ').length === 1 &&
-     bbWidth.rightY >= bbWidth.boardBottom - 8,
-    '小结黑板占满左右（单列全宽），演示区退到下方不再分半屏', bbWidth);
+     (bbWidth.rightW === 0 || bbWidth.rightY >= bbWidth.boardBottom - 8),
+    '小结黑板占满左右（单列全宽），演示区不与黑板分半屏', bbWidth);
   // 严格点击「空白区域」推进
   await page.locator('[data-bb-blank]').click();
   ck(+(await bb.getAttribute('data-bb-shown')) === 2 && await page.locator('[data-bb-item]').count() === 2,
@@ -332,6 +333,7 @@ const path = require('node:path');
       ovPos: ov ? getComputedStyle(ov).position : '', ovW: ov ? Math.round(ov.getBoundingClientRect().width) : 0,
       ovH: ov ? Math.round(ov.getBoundingClientRect().height) : 0, vw: innerWidth, vh: innerHeight,
       ctrlRows: document.querySelectorAll('.demo-controls > *').length,
+      cols: getComputedStyle(document.querySelector('.lesson-body')).gridTemplateColumns.split(' ').length,
       leftH: Math.round(document.querySelector('.jx-left')?.getBoundingClientRect().height || 0),
       rightH: Math.round(document.querySelector('.jx-right')?.getBoundingClientRect().height || 0) };
   });
@@ -339,8 +341,10 @@ const path = require('node:path');
     '批注栏为全局工具：fixed 稳定锚在视口右下角', JSON.stringify(layout));
   ck(layout.ovPos === 'fixed' && Math.abs(layout.ovW - layout.vw) <= 2 && Math.abs(layout.ovH - layout.vh) <= 2,
     '批注画布覆盖整个视口（全局批注，不限演示模型）', JSON.stringify(layout));
-  ck(layout.ctrlRows >= 5 && Math.abs(layout.leftH - layout.rightH) <= 2,
-    '控件区收成统一行面板，左右两列等高齐整', JSON.stringify(layout));
+  // 升级版按内容高度排两列（align-items: start），不再强制拉等高；
+  // 仍要求统一行面板、两列网格且两列均有内容。
+  ck(layout.ctrlRows >= 5 && layout.cols === 2 && layout.leftH > 0 && layout.rightH > 0,
+    '控件区收成统一行面板，左右两列网格对齐', JSON.stringify(layout));
   // 工具条换侧 / 撤销 / 清空 真交互
   await page.locator('[data-tool="swap"]').click();
   ck(await page.locator('[data-penbar]').getAttribute('data-pen-side') === 'left', '工具条换侧按钮生效');

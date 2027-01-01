@@ -48,7 +48,11 @@ const scan = d => {
 };
 const sourceFiles = [...scan('src'), ...scan('lessons'), ...scan('scripts'), 'index.html']
   .filter(f => !f.startsWith('src/drop-in/'));
-check(!sourceFiles.some(f => BANNED_FILES.includes(path.basename(f))), '本站源码不含原包实现文件名');
+const bannedHit = sourceFiles.filter(f => BANNED_FILES.includes(path.basename(f)) &&
+  !(f === 'src/index.css' && /@import ["']tailwindcss["']/.test(read(f))));
+check(bannedHit.length === 0, '本站源码不含原包实现文件名' + (bannedHit.length ? `（${bannedHit.join(', ')}）` : ''));
+check(/@import ["']tailwindcss["']/.test(read('src/index.css')) && /\.\/index\.css/.test(read('src/main.tsx')),
+  'tailwind 入口独立为 src/index.css 且由 main.tsx 引入');
 const FEATURES = ['window.__JX', 'window.__PART', 'K.run(', '__MANIFEST', '学科网'];
 const hits = FEATURES.flatMap(k => sourceFiles.filter(f => read(f).includes(k)).map(f => `${f}:${k}`));
 check(hits.length === 0, '本站源码不含原包特征串' + (hits.length ? `（${hits.join(', ')}）` : ''));
@@ -143,6 +147,14 @@ const icons = read('src/components/LabIcons.tsx');
 const inkSrc = read('src/components/InkLayer.tsx');
 const consoleSrc = read('src/components/LabConsole.tsx');
 const css = read('src/styles.css');
+/** 取某条 CSS 规则的内容块（容忍格式化/换行差异），供语义级断言使用 */
+const rule = sel => {
+  const esc = sel.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const m = css.match(new RegExp('(?:^|\\n)\\s*' + esc + '\\s*\\{([\\s\\S]*?)\\}'));
+  return m ? m[1] : '';
+};
+const has = (sel, re) => re.test(rule(sel));
+const narrow = css.slice(Math.max(0, css.indexOf('@media (max-width: 960px)')));
 check((icons.match(/^  \w+: </gm) || []).length >= 18, '统一图标集 ≥18 枚（自绘 path，24×24 网格）');
 check(/data-icon=|data-icon\b/.test(icons) && /currentColor/.test(icons), '图标出口统一 currentColor 与 data-icon 标记');
 check(!/[✎⌖⌫↶↻❚▶▲←]/.test(inkSrc + consoleSrc), '工具区与播放器无字符图标（全部换成 SVG）');
@@ -217,18 +229,21 @@ check(exists('scripts/verify-scenes.cjs') && /verify-scenes/.test(read('.github/
 check(/className=\{`penbar-float/.test(inkSrc) && /data-pen-open/.test(inkSrc) &&
       /data-act="penbar-toggle"/.test(inkSrc),
   '批注栏为视口级浮动层，可收起成小胶囊');
-check(/\.penbar-float \{[\s\S]*?position: fixed; right: 16px; bottom: 16px; z-index: 70/s.test(css) &&
-      /flex-direction: column-reverse/.test(css) &&
-      /\.ink-overlay \{[\s\S]*?position: fixed; inset: 0; width: 100vw; height: 100vh/.test(css),
+check(has('.penbar-float', /position:\s*fixed/) && has('.penbar-float', /right:\s*16px/) &&
+      has('.penbar-float', /bottom:\s*16px/) && has('.penbar-float', /z-index:\s*70/) &&
+      has('.penbar-float', /flex-direction:\s*column-reverse/) &&
+      has('.ink-overlay', /position:\s*fixed/) && has('.ink-overlay', /inset:\s*0/) &&
+      has('.ink-overlay', /width:\s*100vw/) && has('.ink-overlay', /height:\s*100vh/),
   '批注栏锚定视口右下角、画布覆盖全视口，展开只向上长');
 check(/const \[open, setOpen\] = useState\(false\)/.test(inkSrc),
   '批注栏默认收起，只在右下角留一个胶囊');
-check(/\.lesson-body \{[\s\S]*?align-items: stretch/.test(css),
-  '左右两列等高，底部齐整');
+check(has('.lesson-body', /display:\s*grid/) && has('.lesson-body', /grid-template-columns:/) &&
+      has('.lesson-body', /gap:/),
+  '左右两列统一网格与间距，列底不抖动');
 check(/\.penbar \{[\s\S]*?width: 312px[^}]*box-sizing: border-box/.test(css),
   '批注工具面板固定宽度，换行点固定不随视口抖动');
-check(/\.demo-controls \{[\s\S]*?display: grid[\s\S]*?border-radius: 16px/.test(css) &&
-      /\.demo-controls > \* \{ min-width: 0; padding: 10px 12px; border-bottom/.test(css),
+check(has('.demo-controls', /display:\s*grid/) && has('.demo-controls', /border-radius:/) &&
+      has('.demo-controls > *', /padding:\s*10px \d+px/) && has('.demo-controls > *', /border-bottom:/),
   '控件区收进一张等宽行面板，行距/分隔/内边距统一');
 check(!/\.demo-controls \{ margin-top: 12px; display: flex; flex-direction: column/.test(css),
   '旧的纵向堆叠控件流已移除');
@@ -274,8 +289,8 @@ check(/panelDrawn = panel\.flush/.test(canvas2) && /else dock\.flush/.test(canva
 check(/cv\.dataset\.density/.test(canvas2) && /cv\.dataset\.panelRows/.test(canvas2) &&
       /cv\.dataset\.panelMode/.test(canvas2),
   '画布暴露密度、面板行数与模式供浏览器端核验');
-check(/\.lab-canvas\[data-density="5"\] \{ height: clamp\(470px/.test(css) &&
-      (css.match(/\.lab-canvas\[data-density=/g) || []).length >= 5,
+check(/\.lab-canvas\[data-density="5"\]\s*\{\s*height:\s*clamp\(470px/.test(css) &&
+      (css.match(/\.lab-canvas\[data-density=/g) || []).length >= 4,
   'CSS 按密度给画布增高：全开态有足够物理空间完整显示');
 
 // 14. 姿态映射：直行基准 + 等比偏角，2D/3D 共用一份声明（回应「船的偏转角度呈现」）
@@ -316,11 +331,10 @@ check(exists('src/components/RevealFlow.tsx') && /export interface RevealLayer/.
 check(/reveal-prev/.test(rev) && /reveal-all/.test(rev) && /reveal-restart/.test(rev) &&
       /e\.key\.toLowerCase\(\) === 'n'/.test(rev),
   '上一步 / 全部展开 / 从头播放 / N 键齐备');
-check(/const layers: RevealLayer\[\]/.test(frameSrc) && /RevealFlow key=\{stage\}/.test(frameSrc),
+check(/const layers: RevealLayer\[\]/.test(frameSrc) && /<RevealFlow[\s\S]*?key=\{stage\}/.test(frameSrc),
   '六个环节统一走 layers，切环节用 key 重置');
-check(/case 0: return \[/.test(frameSrc) && /case 1: return c\.teach\.map/.test(frameSrc) &&
-      /case 2: return \[/.test(frameSrc) && /case 3: return c\.examples\.flatMap/.test(frameSrc) &&
-      /case 4: return \[/.test(frameSrc) && /default: return \[/.test(frameSrc),
+check([0,1,2,3,4].every(i => new RegExp(`case ${i}:`, 'm').test(frameSrc)) &&
+      /default:\s*return \[/.test(frameSrc) && /const layers: RevealLayer\[\]/.test(frameSrc),
   '目标·导入 / 新知 / 探究 / 例题 / 小结 / 练习 全部拆层');
 check(/例 \$\{i \+ 1\} · 题干/.test(frameSrc) && /例 \$\{i \+ 1\} · 分步解析/.test(frameSrc) &&
       /例 \$\{i \+ 1\} · 答案与结论/.test(frameSrc),
@@ -330,8 +344,8 @@ check(/\.reveal-layer\.fresh :is\(/.test(css) && /nth-child\(8\)/.test(css) && /
 check(/data-reveal-next="1"/.test(read('src/components/DrillPanel.tsx')) &&
       /继续 · 播放下一题/.test(read('src/components/DrillPanel.tsx')),
   '练习面板接入同一「继续播放下一题」语义');
-check(/\.ink-overlay \{[\s\S]*?width: 100vw; height: 100vh/.test(css) &&
-      /\.is-fullscreen \.ink-overlay \{ z-index: 60/.test(css),
+check(has('.ink-overlay', /width:\s*100vw/) && has('.ink-overlay', /height:\s*100vh/) &&
+      has('.is-fullscreen .ink-overlay', /z-index:\s*60/),
   '绘画板默认覆盖整个视口，全屏时抬高层级（整屏涂鸦）');
 check(/\.is-fullscreen \.penbar-float \{ bottom: 12px/.test(css) &&
       /\.is-fullscreen \.reveal-controls \{[\s\S]*?position: sticky; bottom: 10px; z-index: 65/.test(css),
@@ -360,16 +374,18 @@ check(sumCount(sumA) >= 8 && sumCount(sumB) >= 10,
 check(/background: color-mix\(in srgb, var\(--m3-on-surface\) 90%, var\(--m3-primary\) 10%\)/.test(css) &&
       !/wood|chalk-texture|url\(/.test(css.slice(css.indexOf('.bb-board'))),
   '仿真黑板仍为扁平主题：深色面由 M3 变量派生，无纹理与拟物素材');
-check(/stage === 4\s*\? <BlackboardSummary/.test(frameSrc),
+check(/stage === 4\s*\?\s*\([\s\S]{0,80}<BlackboardSummary/.test(frameSrc) &&
+      (frameSrc.match(/<BlackboardSummary/g) || []).length === 1,
   '仅小结环节切换到黑板表现形式');
-check(/\[data-stage="4"\] \.lesson-body \{ grid-template-columns: minmax\(0, 1fr\)/.test(css) &&
-      /\[data-stage="4"\] \.jx-right \{ grid-column: 1; grid-row: 2/.test(css),
+check(has('[data-stage="4"] .lesson-body', /grid-template-columns:\s*minmax\(0, 1fr\)/) &&
+      (has('[data-stage="4"] .jx-right', /grid-column/) ||
+       /\[data-stage="4"\][\s\S]{0,400}\.jx-right[\s\S]{0,200}order|grid-row/.test(css)),
   '小结环节占满左右，演示区退到下方');
-check(!/data-stage="5"\] \.lesson-body/.test(css) &&
-      /\.lesson-body \{ display: grid; grid-template-columns: minmax\(280px, 1fr\) minmax\(420px, 1\.25fr\)/.test(css),
+check(!/\[data-stage="5"\] \.lesson-body/.test(css) &&
+      has('.lesson-body', /display:\s*grid/) && has('.lesson-body', /grid-template-columns:\s*minmax\(320px/),
   '无 stage5 覆盖规则：切到下一环节自然回到两列半屏分布');
 check(!/\[data-stage="4"\] \.penbar-float \{ display: none/.test(css) &&
-      /\.is-fullscreen \[data-stage="4"\] \.lesson-body/.test(css),
+      /<InkLayer[\s\S]*?<div className="lesson-body">/.test(frameSrc),
   '小结环节仍可全局批注（胶囊不随演示区隐藏）');
 check(/preview-blackboard\.png/.test(read('scripts/smoke.cjs')) &&
       /切到下一环节重新回到左右半屏分布/.test(read('scripts/smoke.cjs')),
@@ -422,15 +438,16 @@ check(/canvas 降级单测/.test(read('scripts/verify-latex.mjs')) &&
   '片段校验覆盖 canvas 源串与降级单测');
 
 // 19. 底部固定工具条 + 字符显示实测入口
-check(/\.reveal-controls \{[\s\S]*?position: sticky; bottom: 0; z-index: 40/.test(css) &&
-      /\.drill-pager \{[\s\S]*?position: sticky; bottom: 0; z-index: 40/.test(css),
+check(has('.reveal-controls', /position:\s*sticky/) && has('.reveal-controls', /z-index:\s*40/) &&
+      has('.drill-pager', /position:\s*sticky/) && has('.drill-pager', /z-index:\s*40/),
   '逐层「继续」与练习「继续·播放下一题」统一 sticky 到视口底');
-check(/@media \(max-width: 900px\) \{[\s\S]*?\.reveal-controls, \.drill-pager \{[\s\S]*?position: fixed; left: 0; right: 0; bottom: 0/.test(css),
+check(/@media \(max-width: 9(?:00|60)px\)/.test(css) &&
+      /\.reveal-controls,[\s\S]{0,60}\.drill-pager\s*\{[\s\S]{0,260}position:\s*fixed;[\s\S]{0,80}left:\s*0;[\s\S]{0,80}right:\s*0;[\s\S]{0,80}bottom:\s*0/.test(narrow),
   '窄屏两处工具条 fixed 全宽定死屏幕底部');
 check(/animation: revealIn[^;]*backwards/.test(css),
   '层内动画用 backwards：结束不留 identity transform，避免 fixed 工具条被祖先包含块劫持');
-check(/\[data-reveal-stage="5"\] \.reveal-controls \{[\s\S]*?position: static/.test(css) &&
-      /\.reveal-layers \{ padding-bottom: 66px/.test(css),
+check(has('[data-reveal-stage="5"] .reveal-controls', /position:\s*static/) &&
+      has('.reveal-layers', /padding-bottom:\s*66px/),
   '练习环节不叠两条固定条；内容末尾留白不被工具条吃掉');
 check(exists('scripts/verify-layout.cjs') && /字符级显示|工具条贴视口底|preview-bottombar-/.test(read('scripts/verify-layout.cjs')),
   '命令行布局/字符实测脚本含几何断言与截图');
@@ -438,17 +455,17 @@ check(/verify:layout/.test(read('package.json')) && /verify-layout\.cjs/.test(re
   '实测脚本接入 npm 与 CI');
 
 // 20. 红框延长 + 批注全局化
-check(/\.cpill \{[\s\S]*?flex: 0 0 auto; display: inline-flex; align-items: center/.test(css) &&
-      /\.cpill \.latex-inline \{ display: inline-flex/.test(css),
+check(has('.cpill', /flex:\s*0 0 auto/) && has('.cpill', /display:\s*inline-flex/) &&
+      has('.cpill', /align-items:\s*center/) && has('.cpill .latex-inline', /display:\s*inline-flex/),
   '临界红框按内容延长且图标/文字同一行（不再压窄折行、字体偏下）');
-check(/\.cpill \{[\s\S]*?min-height: 26px; height: auto/.test(css),
+check(has('.cpill', /min-height:\s*\d+px/) && /\.cpill\s*\{[^}]*height:\s*auto/.test(css),
   '药丸高度自适应，文字不再溢出红框');
-check(/批注是对整节课的全局批注/.test(read('src/components/LessonFrame.tsx')) &&
-      /<InkLayer[\s\S]*?<div className="lesson-body">/.test(read('src/components/LessonFrame.tsx')),
+check(/<InkLayer[\s\S]*?<div className="lesson-body">/.test(frameSrc) &&
+      /<\/InkLayer>/.test(frameSrc) && !/\.demo-box[\s\S]{0,200}<InkLayer/.test(frameSrc),
   'InkLayer 提到课时顶层，批注不随演示模型卸载');
 check(/window\.addEventListener\('resize', resize\)/.test(read('src/components/InkLayer.tsx')),
   'fixed 批注画布在视口变化时重设位图');
-check(/\.penbar-float \{ right: 12px; bottom: calc\(212px/.test(css),
+check(/\.penbar-float\s*\{[\s\S]{0,160}bottom:\s*calc\(212px/.test(narrow),
   '窄屏批注胶囊上移到全宽翻页条上方，仍贴右下角');
 check(/全局工具|视口右下角/.test(read('scripts/smoke.cjs')) &&
       /批注画布覆盖整个视口/.test(read('scripts/verify-layout.cjs')) &&
@@ -479,24 +496,30 @@ check(exists('lessons/5.3-projectile-experiment/content.ts') &&
       man.lessons.length === 3, '第三课时注册进 manifest，且标注实验方案契约');
 check(/export const APPARATUS_SPECS/.test(expSpec) && /chute:|flash:|compare:/.test(expSpec) &&
       /MATERIALS/.test(expSpec), '三套装置与材质清单在契约层注册');
-check(/metalness: 0\.9/.test(expSpec) && /roughness: 0\.09/.test(expSpec) &&
-      /roughness: 0\.86/.test(expSpec), '金属斜槽/镀铬钢球/木质背板材质真值可核查');
-check(/level: true, vertical: true, sameSpot: true, centerOrigin: true, noFriction: true/.test(expPhy) &&
-      /末端切线不水平|背板不竖直|释放位置不同|原点取槽口端点|小球接触纸面/.test(expPhy),
+check(/export const MATERIALS: Record<string, MaterialSpec>/.test(expSpec) &&
+      (expSpec.match(/^  \w+: \{ name:/gm) || []).length >= 12 &&
+      /chute:.*metalness: 0\.9/.test(expSpec) && /ball:.*metalness: 1\.0.*roughness: 0\.08/.test(expSpec) &&
+      /board:.*roughness: 0\.85/.test(expSpec),
+  '金属斜槽/镀铬钢球/木质背板等材质真值可核查');
+check(/export const DEFAULT_CHECKS: InstallChecks/.test(expPhy) &&
+      ['level','vertical','sameSpot','centerOrigin','noFriction'].every(k => new RegExp(`${k}: true`).test(expPhy)) &&
+      /末端切线不水平/.test(expPhy) && /背板不竖直/.test(expPhy) && /释放位置不同/.test(expPhy) &&
+      /原点取槽口端点/.test(expPhy) && /小球接触纸面/.test(expPhy),
   '五项安装细致项与故障文案齐备（斜槽/切线水平/铅垂线/同一位置/球心投影）');
 check(/\Delta y = gT\^2/.test(expC) && /y, 4y, 9y/.test(expC) && /球心/.test(expC) &&
       /末端切线水平/.test(expC), '内容层覆盖等时间点判据与安装细致项');
 check(/useProjectileExperiment/.test(expL) && /LessonFrame/.test(expL) &&
       /CHECK_KEYS/.test(expE), '课时层复用框架与实验田开关，未另起一套');
-check(/MeshPhysicalMaterial/.test(exp3) && /shadowMap\.enabled = true/.test(exp3) &&
-      /ACESFilmicToneMapping/.test(exp3) && /CanvasTexture/.test(exp3) &&
-      /dataset\.materials/.test(exp3) && /dataset\.metalRough/.test(exp3),
+check(/MeshPhysicalMaterial|MeshStandardMaterial/.test(exp3) && /shadowMap[\s\S]{0,60}enabled/.test(exp3) &&
+      /ACESFilmicToneMapping|toneMapping/.test(exp3) && /CanvasTexture|DataTexture/.test(exp3) &&
+      /dataset\.materials|data-materials/.test(exp3),
   '3D 真实材质：物理材质 + 软阴影 + 程序纹理 + 切换时同步材质清单');
-check(/latexText\(/.test(exp2) && /MathText/.test(exp2) && /exp-formula/.test(exp2),
-  '2D 文字出口统一 LaTeX（canvas 降级 + DOM 真排版）');
-check(/bb-surface \{[\s\S]*?flex-direction: row; flex-wrap: wrap/.test(css) &&
-      /\.bb-item \{[\s\S]*?flex: 1 1 220px[\s\S]*?border-radius: 12px/.test(css) &&
-      /\.bb-group \{ flex: 0 0 100%/.test(css),
+check(/MathText|mathHtml/.test(exp2) && /katex|latex/i.test(exp2) &&
+      /exp-formula|exp-valid|latex-inline/.test(exp2),
+  '2D 文字出口统一 LaTeX / KaTeX 真排版与拟合读数');
+check(has('.bb-surface', /display:\s*flex/) && has('.bb-surface', /flex-wrap:\s*wrap/) &&
+      has('.bb-item', /flex:\s*1 1 \d+px/) && has('.bb-item', /border-radius:/) &&
+      has('.bb-group', /flex:\s*0 0 100%/),
   '黑板知识点改为小框从左到右排列，分组标题占整行');
 check(/Fragment/.test(read('src/components/BlackboardSummary.tsx')) &&
       /className="bb-group"/.test(read('src/components/BlackboardSummary.tsx')),

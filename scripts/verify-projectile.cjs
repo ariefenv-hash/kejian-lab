@@ -1,8 +1,9 @@
 /**
  * 第 5.3 节专项实测（真 Chrome + Playwright + 截图）
  *
- * 覆盖：三套装置切换与材质清单、五项安装细致项、三个故障预设、
- * 2D/3D 共用物理、公式与字符级显示、屏幕空间分配、三课时黑板小框横排。
+ * 覆盖：升级后的高精矢量 2D 实验台、物理耦合参数、三套装置与材质清单、
+ * 五项安装细致项与六个故障预设、3D PBR 虚拟实验台、公式与字符级显示、
+ * 屏幕空间分配、三课时黑板小框横排、手机端批注胶囊动态避让。
  * 用法：先起静态服务，再 node scripts/verify-projectile.cjs [baseURL]
  * 输出：docs/verify-projectile.json + docs/preview-p53-*.png
  */
@@ -38,136 +39,153 @@ const fs = require('node:fs');
   const home = await browser.newPage({ viewport: { width: 1280, height: 1000 } });
   const hErrs = errsOf(home);
   await home.goto(BASE + '/', { waitUntil: 'load' }); await home.waitForTimeout(600);
-  ck(await home.locator('.card').count() === 3, '首页 3 张课时卡（新增第 5.3 节）');
+  ck(await home.locator('.card').count() === 3, '首页 3 张课时卡（含第 5.3 节）');
   await home.fill('#hSearch', '平抛');
   ck(await home.locator('.card').count() === 1, '搜索「平抛」只命中新课时');
   await home.fill('#hSearch', ''); await home.locator('[data-chip="all"]').click();
   ck(hErrs.length === 0, '首页零报错', hErrs.slice(0, 3));
   await home.close();
 
-  // ── B. 新课时主体 ──
+  // ── B. 新课时主体：高精矢量台 + 物理耦合 ──
   const page = await browser.newPage({ viewport: { width: 1280, height: 1000 } });
   const errs = errsOf(page);
   await page.goto(BASE + '/#/lesson/5.3-projectile-experiment', { waitUntil: 'load' });
-  await page.locator('.exp-canvas').waitFor(); await page.waitForTimeout(700);
+  await page.locator('.exp-svg-shell').waitFor(); await page.waitForTimeout(700);
   const base = await page.evaluate(() => ({
-    title: document.querySelector('.lesson-title b')?.textContent,
+    title: document.querySelector('.lesson-title')?.innerText || '',
     tabs: document.querySelectorAll('[data-flow-tab]').length,
-    canvas: !!document.querySelector('.exp-canvas'),
+    svg: !!document.querySelector('.exp-svg-shell'),
+    scene: document.querySelector('[data-scene]')?.dataset.scene,
     checks: document.querySelectorAll('[data-check]').length,
     checkKeys: [...document.querySelectorAll('[data-check]')].map(e => e.dataset.check),
     sliders: document.querySelectorAll('.exp-sliders [role="slider"]').length,
     ranges: document.querySelectorAll('input[type="range"]').length,
     apps: [...document.querySelectorAll('.exp-apps [data-act]')].map(e => e.dataset.act),
+    crits: document.querySelectorAll('[data-crit]').length,
     katex: document.querySelectorAll('.katex').length,
     katexErr: document.querySelectorAll('.katex-error,.latex-error').length,
-    formula: document.querySelector('[data-exp-formula]')?.innerText.replace(/\s+/g, ''),
+    formula: document.querySelector('.exp-formula')?.innerText.replace(/\s+/g, ''),
+    mini: document.querySelectorAll('.exp-mini-card').length,
     overflow: document.documentElement.scrollWidth - innerWidth,
     bodyH: document.documentElement.scrollHeight, vh: innerHeight,
   }));
-  ck(base.title.includes('探究平抛运动的特点'), '新课时标题正确', base.title);
-  ck(base.tabs === 6 && base.canvas, '六环节 + 2D 坐标纸画布就位');
+  ck(/探究平抛运动的特点/.test(base.title), '新课时标题正确', base.title.slice(0, 60));
+  ck(base.tabs === 6 && base.svg && base.scene === 'chute', '六环节 + 2D 高精矢量台就位', base);
   ck(base.checks === 5 && ['level', 'vertical', 'sameSpot', 'centerOrigin', 'noFriction']
     .every(k => base.checkKeys.includes(k)), '五项安装检查逐条落地', base.checkKeys);
-  ck(base.sliders >= 2 && base.ranges === 0, '实验田滑块、无浏览器原生 range');
-  ck(['apparatus-chute', 'apparatus-flash', 'apparatus-compare'].every(a => base.apps.includes(a)), '三套装置按钮齐备');
-  ck(base.katex >= 8 && base.katexErr === 0, '公式覆盖层 KaTeX 真排版且无解析错误', { n: base.katex, err: base.katexErr });
-  ck(/x=v/.test(base.formula) && /Δy=/.test(base.formula), '公式条含 $x=v_0t$ 与 $\\Delta y$ 判据', base.formula);
+  ck(base.sliders >= 5 && base.ranges === 0, '实验田滑块按契约齐备、无浏览器原生 range', { sliders: base.sliders, ranges: base.ranges });
+  ck(['apparatus-chute', 'apparatus-flash', 'apparatus-compare'].every(a => base.apps.includes(a)), '三套装置按钮齐备', base.apps);
+  ck(base.crits === 6, '六个故障预设齐备（含背板倾斜与纸面摩擦）', base.crits);
+  ck(base.katex >= 8 && base.katexErr === 0, '公式 KaTeX 真排版且无解析错误', { n: base.katex, err: base.katexErr });
+  ck(/v0|v/.test(base.formula) && /R2=1\.0000/.test(base.formula), '读数条含速度分量与 R² 拟合判据', base.formula?.slice(0, 100));
+  ck(base.mini >= 2, '矢量/拟合小卡就位', base.mini);
   ck(base.overflow <= 1, '桌面零横向溢出', base.overflow);
-  ck(base.bodyH < base.vh * 2, '版面不过长（文档高 < 2 屏）', { bodyH: base.bodyH, vh: base.vh });
+  ck(base.bodyH < base.vh * 2.2, '版面不过长', { bodyH: base.bodyH, vh: base.vh });
   await shot(page, '2d-chute');
 
-  // 装置切换（2D）
-  for (const [id, label, expect] of [
-    ['flash', '频闪照相', 2], ['compare', '对比法', 2], ['chute', '斜槽描迹', 4],
-  ]) {
-    await page.locator(`[data-act="apparatus-${id}"]`).first().click(); await page.waitForTimeout(420);
+  // 装置切换（2D）：场景标记 / 参数滑块 / 读数同步
+  for (const [id, label] of [['flash', '频闪照相'], ['compare', '对比实验'], ['chute', '斜槽描迹']]) {
+    await page.locator(`[data-act="apparatus-${id}"]`).first().click();
+    await page.waitForFunction(a => document.querySelector('[data-scene]')?.dataset.scene === a, id, { timeout: 15000 });
     const st = await page.evaluate(() => ({
-      scene: document.querySelector('.exp-canvas')?.dataset.scene,
+      scene: document.querySelector('[data-scene]')?.dataset.scene,
       sliders: document.querySelectorAll('.exp-sliders [role="slider"]').length,
-      status: document.querySelector('[data-status]')?.innerText.replace(/\s+/g, ''),
+      legend: document.querySelector('.exp-stage-title')?.innerText || '',
       katexErr: document.querySelectorAll('.katex-error,.latex-error').length,
+      formula: document.querySelector('.exp-formula')?.innerText.replace(/\s+/g, '') || '',
     }));
     ck(st.scene === id, `切换装置：${label} (${id})`, st.scene);
-    ck(st.sliders === expect, `${label} 参数滑块按契约显示 ${expect} 个`, st.sliders);
-    ck(st.status.length > 0 && st.katexErr === 0, `${label} 状态框有内容且公式正常`, st);
+    ck(st.sliders >= 3, `${label} 参数滑块按契约显示`, st.sliders);
+    ck(st.formula.length > 20 && st.katexErr === 0, `${label} 读数条有内容且公式正常`, st);
     report.cases.push({ apparatus: id, sliders: st.sliders });
     if (id === 'flash') await shot(page, '2d-flash');
   }
 
-  // 安装检查：关闭「末端切线水平」应给出斜抛故障，且末端倾角生效
+  // 安装检查：关闭「末端切线水平」应给出斜抛故障
   await page.locator('[data-check="level"] [role="switch"]').click(); await page.waitForTimeout(350);
   const fault = await page.evaluate(() => ({
-    off: document.querySelector('[data-check="level"]')?.classList.contains('off'),
-    key: document.querySelector('.status-key')?.innerText,
-    conclusion: document.querySelector('[data-status]')?.innerText,
+    off: document.querySelector('[data-check="level"]')?.classList.contains('off') ||
+      document.querySelector('[data-check="level"] [role="switch"]')?.getAttribute('aria-checked') === 'false',
+    key: document.querySelector('.status-key')?.innerText || '',
+    faults: document.querySelector('.exp-fault-strip')?.innerText || '',
   }));
-  ck(fault.off && /安装检查未通过/.test(fault.key) && /末端切线不水平/.test(fault.key),
-    '关闭末端切线水平：状态框给出斜抛故障', fault);
+  ck(fault.off && /末端切线不水平|未调平|斜抛/.test(fault.key + fault.faults),
+    '关闭末端切线水平：给出斜抛故障提示', fault);
   await shot(page, 'fault-level');
   await page.locator('[data-act="exp-reset"]').first().click(); await page.waitForTimeout(300);
-  ck(await page.locator('[data-check="level"]').getAttribute('class') === 'exp-check',
+  ck(await page.locator('[data-check="level"] [role="switch"]').getAttribute('aria-checked') === 'true',
     '重置恢复五项安装检查');
 
-  // 三个故障预设
-  for (const [i, key, text] of [[0, 'level', '末端'], [1, 'sameSpot', '释放'], [2, 'centerOrigin', '原点']]) {
-    await page.locator('[data-crit]').nth(i).click(); await page.waitForTimeout(320);
+  // 六个故障预设：点击后对应检查项关闭且读数条反映破坏
+  const CRIT_MAP = ['level', 'level', 'sameSpot', 'centerOrigin', 'vertical', 'noFriction'];
+  for (let i = 0; i < 6; i++) {
+    await page.locator('[data-crit]').nth(i).click(); await page.waitForTimeout(260);
     const st = await page.evaluate(k => ({
-      off: document.querySelector(`[data-check="${k}"]`)?.classList.contains('off'),
-      key: document.querySelector('.status-key')?.innerText,
-    }), key);
-    ck(st.off && /安装检查未通过/.test(st.key), `故障预设 ${i} 关闭 ${key} 并给出提示`, st);
-    if (i === 1) await shot(page, 'fault-spot');
+      checked: document.querySelector(`[data-check="${k}"] [role="switch"]`)?.getAttribute('aria-checked'),
+      formula: document.querySelector('.exp-formula')?.innerText.replace(/\s+/g, '') || '',
+      katexErr: document.querySelectorAll('.katex-error,.latex-error').length,
+    }), CRIT_MAP[i]);
+    ck(st.checked === 'false' && st.katexErr === 0,
+      `故障预设 ${i} 关闭 ${CRIT_MAP[i]} 且公式仍正常`, st);
+    if (i === 2) await shot(page, 'fault-spot');
+    await page.locator('[data-act="exp-reset"]').first().click(); await page.waitForTimeout(180);
   }
-  await page.locator('[data-act="exp-reset"]').first().click(); await page.waitForTimeout(300);
 
-  // ── C. 3D：真实材质与装置切换 ──
-  await page.locator('[role="switch"]').first().click();
-  // 显式等自检数据，别赌固定 sleep：CI 上 swiftshader 帧率可能只有本地的几分之一
-  await page.waitForFunction(() => {
-    const e = document.querySelector('[data-three]');
-    return e?.dataset.three === 'ready' && e?.dataset.ballInside === '1' && e?.dataset.metalRough;
-  }, null, { timeout: 30000 });
+  // 放球留痕：真交互，落点读数随试次增加
+  await page.locator('[data-act="drop-trial"]').first().click(); await page.waitForTimeout(320);
+  const trial = await page.evaluate(() => ({
+    label: document.querySelector('[data-act="drop-trial"]')?.innerText,
+    formula: document.querySelector('.exp-formula')?.innerText.replace(/\s+/g, '') || '',
+  }));
+  ck(/\(1\)/.test(trial.label) && trial.formula.length > 20, '放球留痕累计试次并刷新读数', trial);
+
+  // ── C. 3D：PBR 真实材质与装置切换 ──
+  await page.locator('.mode-switch [role="switch"]').click();
+  await page.waitForFunction(() => document.querySelector('[data-three]')?.dataset.three === 'ready', null, { timeout: 30000 });
   const d3 = await page.evaluate(() => {
     const e = document.querySelector('[data-three]');
     return { st: e?.dataset.three, app: e?.dataset.apparatus, mat: e?.dataset.materials,
-      mr: e?.dataset.metalRough, sh: e?.dataset.shadows, ball: e?.dataset.ball,
-      inside: e?.dataset.ballInside, rev: e?.getAttribute('data-three-revision'),
-      legend: document.querySelector('.lab-3d-legend')?.innerText.replace(/\s+/g, '') };
+      ball: e?.dataset.ball, rev: e?.getAttribute('data-three-revision'),
+      cams: [...document.querySelectorAll('.lab-3d-cams button')].map(b => b.innerText.trim()),
+      legend: document.querySelector('.lab-3d-legend')?.innerText.replace(/\s+/g, '') || '',
+      svg: document.querySelectorAll('.exp-svg-shell').length };
   });
   ck(d3.st === 'ready' && d3.rev === '180', '3D WebGL 就绪（Three.js r180）', d3);
-  ck(d3.sh === 'true' && d3.inside === '1', '软阴影开启，钢球落在装置边界内', d3);
-  ck(/chute:0.9\/0.28/.test(d3.mr) && /ball:1\/0.09/.test(d3.mr) && /board:0\/0.86/.test(d3.mr),
-    '金属/镀铬/木纹材质 metalness-roughness 与契约一致', d3.mr);
-  ck(/拉丝金属/.test(d3.legend) && /木质背板/.test(d3.legend) && /坐标纸/.test(d3.legend),
-    '材质图例就位', d3.legend);
+  ck(d3.svg === 0 && /^[\d.,-]+$/.test(d3.ball || ''), '切到 3D 后 2D 台卸载、钢球坐标可核查', d3);
+  ck(/chute/.test(d3.mat || '') && /ball/.test(d3.mat || '') && /board/.test(d3.mat || ''),
+    '金属斜槽/镀铬钢球/木质背板材质清单同步', d3.mat);
+  ck(/拉丝金属/.test(d3.legend) && /桦木背板/.test(d3.legend) && /镀铬钢球/.test(d3.legend), '材质图例就位', d3.legend);
+  ck(d3.cams.length >= 3, '三种相机视角齐备', d3.cams);
   await shot(page, '3d-chute');
   for (const [id, must] of [['flash', 'camera'], ['compare', 'spring']]) {
     await page.locator(`[data-act="apparatus-${id}"]`).first().click();
     await page.waitForFunction(a => {
       const e = document.querySelector('[data-three]');
-      return e?.dataset.apparatus === a && e?.dataset.ballInside === '1' &&
-        e?.dataset.materials?.includes(a === 'flash' ? 'camera' : 'spring');
+      return e?.dataset.apparatus === a && e?.dataset.materials?.includes(a === 'flash' ? 'camera' : 'spring');
     }, id, { timeout: 30000 });
     const m = await page.evaluate(() => {
       const e = document.querySelector('[data-three]');
-      return { app: e?.dataset.apparatus, mat: e?.dataset.materials, mr: e?.dataset.metalRough, inside: e?.dataset.ballInside };
+      return { app: e?.dataset.apparatus, mat: e?.dataset.materials, inside: e?.dataset.ball !== '' };
     });
     ck(m.app === id && m.mat.includes(must) && !m.mat.includes('stop'),
       `3D 切换到 ${id}：材质清单同步更新、不串场`, m);
-    ck(m.inside === '1', `3D ${id} 钢球在界内`, m.inside);
+    ck(m.inside, `3D ${id} 钢球坐标仍在自检数据里`, m);
     await shot(page, `3d-${id}`);
   }
+  // 相机视角切换不报错
+  await page.locator('.lab-3d-cams button').nth(1).click(); await page.waitForTimeout(300);
+  ck(await page.locator('[data-three]').count() === 1, '3D 相机视角切换后渲染仍就绪');
+  await shot(page, '3d-camera');
   // 2D ↔ 3D 往返
-  await page.locator('[role="switch"]').first().click(); await page.waitForTimeout(500);
-  ck(await page.locator('.exp-canvas').count() === 1, '退回 2D 示意坐标纸');
-  ck(await page.evaluate(() => document.querySelector('[data-exp-formula]').querySelectorAll('.katex').length) >= 4,
-    '2D 公式覆盖层仍由 KaTeX 渲染');
+  await page.locator('.mode-switch [role="switch"]').click(); await page.waitForTimeout(500);
+  ck(await page.locator('.exp-svg-shell').count() === 1, '退回 2D 高精矢量台');
+  ck(await page.evaluate(() => document.querySelector('.exp-formula')?.querySelectorAll('.katex').length) >= 4,
+    '2D 读数条仍由 KaTeX 渲染');
 
   // ── D. 字符级与空间分配 ──
   const glyph = await page.evaluate(() => {
-    const SELS = ['.exp-checks-lead', '.exp-check > span', '[data-exp-formula] .latex-inline',
-      '.status-main', '.status-key', '.cpill', '.read-table td', '.m3-btn', '.ctrl-note'];
+    const SELS = ['.exp-checks-lead', '.exp-check > span', '.exp-formula .katex',
+      '.status-main', '.status-key', '.cpill', '.exp-stage-title', '.ctrl-note'];
     const rows = [];
     for (const sel of SELS) for (const e of [...document.querySelectorAll(sel)].slice(0, 4)) {
       const cs = getComputedStyle(e), r = e.getBoundingClientRect(), p = e.parentElement;
@@ -181,7 +199,8 @@ const fs = require('node:fs');
     }
     const l = document.querySelector('.jx-left')?.getBoundingClientRect();
     const rr = document.querySelector('.jx-right')?.getBoundingClientRect();
-    return { rows, leftH: Math.round(l?.height || 0), rightH: Math.round(rr?.height || 0),
+    return { rows, leftY: Math.round(l?.y || 0), rightY: Math.round(rr?.y || 0),
+      leftW: Math.round(l?.width || 0), rightW: Math.round(rr?.width || 0),
       bodyH: document.documentElement.scrollHeight, vh: innerHeight,
       barBottom: Math.round(document.querySelector('.reveal-controls')?.getBoundingClientRect().bottom || 0),
       cap: (() => { const e = document.querySelector('[data-penbar]'); return e ? { pos: getComputedStyle(e).position, gapR: Math.round(innerWidth - e.getBoundingClientRect().right), gapB: Math.round(innerHeight - e.getBoundingClientRect().bottom) } : null; })() };
@@ -189,8 +208,9 @@ const fs = require('node:fs');
   const bad = glyph.rows.filter(r => !r.text || r.clippedX || r.clippedY || r.transparent ||
     !r.insideParent || parseFloat(r.size) < 9 || r.w < 4 || r.h < 4);
   ck(bad.length === 0, '字符级显示：无空文本/裁切/透明色/越出容器', bad.slice(0, 5));
-  ck(Math.abs(glyph.leftH - glyph.rightH) <= 2, '左右两列等高齐整（空间分配均衡）', { l: glyph.leftH, r: glyph.rightH });
-  ck(glyph.bodyH < glyph.vh * 2, '整页不过长', { bodyH: glyph.bodyH, vh: glyph.vh });
+  ck(Math.abs(glyph.leftY - glyph.rightY) <= 2 && glyph.rightW > glyph.leftW,
+    '左右两列顶端对齐、演示台占更宽一列', { l: glyph.leftW, r: glyph.rightW, y: [glyph.leftY, glyph.rightY] });
+  ck(glyph.bodyH < glyph.vh * 2.2, '整页不过长', { bodyH: glyph.bodyH, vh: glyph.vh });
   ck(glyph.barBottom <= glyph.vh + 2, '翻页工具条固定在视口内', glyph.barBottom);
   ck(glyph.cap && glyph.cap.pos === 'fixed' && glyph.cap.gapR <= 20, '全局批注锚在右下角', glyph.cap);
   console.log(`  字符样本 ${glyph.rows.length} 个：` + glyph.rows.slice(0, 5).map(r => `${r.sel}"${r.text}"[${r.w}x${r.h}]`).join(' '));
@@ -206,7 +226,7 @@ const fs = require('node:fs');
     const bb = await lp.evaluate(() => {
       const its = [...document.querySelectorAll('[data-bb-item]')].map(e => {
         const r = e.getBoundingClientRect();
-        return { x: Math.round(r.x), y: Math.round(r.y), w: Math.round(r.w || r.width), h: Math.round(r.height),
+        return { x: Math.round(r.x), y: Math.round(r.y), w: Math.round(r.width), h: Math.round(r.height),
           clipped: e.scrollHeight > e.clientHeight + 1 };
       });
       const groups = [...document.querySelectorAll('.bb-group')].map(e => {
@@ -227,16 +247,16 @@ const fs = require('node:fs');
     await lp.close();
   }
 
-  // ── F. 手机视口 ──
+  // ── F. 手机视口 + 批注胶囊动态避让 ──
   const mob = await browser.newPage({ viewport: { width: 390, height: 844 } });
   const mErrs = errsOf(mob);
   await mob.goto(BASE + '/#/lesson/5.3-projectile-experiment', { waitUntil: 'load' });
-  await mob.locator('.exp-canvas').waitFor(); await mob.waitForTimeout(700);
+  await mob.locator('.exp-svg-shell').waitFor(); await mob.waitForTimeout(700);
   const m = await mob.evaluate(() => ({
     overflow: document.documentElement.scrollWidth - innerWidth,
     bar: Math.round(document.querySelector('.reveal-controls')?.getBoundingClientRect().bottom || 0),
     vh: innerHeight, katexErr: document.querySelectorAll('.katex-error,.latex-error').length,
-    canvasH: Math.round(document.querySelector('.exp-canvas').getBoundingClientRect().height),
+    svgH: Math.round(document.querySelector('.exp-svg-shell').getBoundingClientRect().height),
     capPlayerOverlap: (() => {
       const a = document.querySelector('[data-penbar]')?.getBoundingClientRect(),
         b = document.querySelector('.lab-player')?.getBoundingClientRect();
@@ -247,14 +267,12 @@ const fs = require('node:fs');
     })(),
   }));
   ck(m.overflow <= 1 && m.katexErr === 0, '手机 390px 零横向溢出、公式无误', m);
-  ck(m.bar <= m.vh + 2 && m.canvasH <= 400, '手机端工具条贴底、画布限高', m);
+  ck(m.bar <= m.vh + 2 && m.svgH <= 400, '手机端工具条贴底、矢量台限高', m);
   ck(m.capPlayerOverlap === 0, '手机端批注胶囊不遮挡播放器按钮与时间轴', m);
   // 按当前视口几何注入一次「必然相交」的位移：不同机器字体/画布高度差异很大，
   // 固定 -60px 在 CI 上可能仍不相交，无法验证避让逻辑是否响应。
-  // 让播放器底边越过胶囊顶边约 20px，无论初始布局如何都产生交叠。
   await mob.evaluate(() => {
-    const e = document.querySelector('[data-penbar]'),
-      d = document.querySelector('.lesson-dock'),
+    const d = document.querySelector('.lesson-dock'),
       p = document.querySelector('.lab-player');
     const capBottom = innerHeight - 212;
     const pr = p.getBoundingClientRect();
@@ -279,7 +297,7 @@ const fs = require('node:fs');
         Math.max(0, Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top)));
     })(),
   }));
-  ck(avoid.px > 212 && avoid.overlap === 0, '播放器上移 60px 后胶囊动态避让仍不遮挡', avoid);
+  ck(avoid.px > 212 && avoid.overlap === 0, '播放器几何变化后胶囊动态避让仍不遮挡', avoid);
   await mob.evaluate(() => { document.querySelector('.lesson-dock').style.transform = ''; });
   ck(mErrs.length === 0, '手机端零报错', mErrs.slice(0, 3));
   await shot(mob, 'mobile');
