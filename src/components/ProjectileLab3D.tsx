@@ -220,7 +220,7 @@ export const ProjectileLab3D: React.FC<Props> = ({ params, theme }) => {
       paper.visible = a === 'chute' || a === 'flash';
       board.visible = true;
       // 材质清单随装置切换，供静态与浏览器核查「不串场」
-      if (frame % 12 === 0) {
+      if (frame === 1 || frame % 6 === 0) {
         el.dataset.apparatus = a;
         el.dataset.materials = spec.parts.join(',');
         el.dataset.metalRough = spec.parts.map(k => `${k}:${MATERIALS[k].metalness}/${MATERIALS[k].roughness}`).join(' ');
@@ -246,7 +246,7 @@ export const ProjectileLab3D: React.FC<Props> = ({ params, theme }) => {
         dummy.updateMatrix(); marks.setMatrixAt(i, dummy.matrix);
       }
       marks.instanceMatrix.needsUpdate = true;
-      if (frame % 12 === 0) {
+      if (frame === 1 || frame % 6 === 0) {
         el.dataset.ball = `${bx.toFixed(3)},${by.toFixed(3)}`;
         el.dataset.ballInside = (bx >= -0.1 && bx <= spec.world.halfX + 0.2 && by >= 0 && by <= spec.world.halfY + 0.2) ? '1' : '0';
         el.dataset.tilt = S.tilt.toFixed(2);

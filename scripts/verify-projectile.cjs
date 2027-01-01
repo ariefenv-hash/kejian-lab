@@ -122,7 +122,12 @@ const fs = require('node:fs');
   await page.locator('[data-act="exp-reset"]').first().click(); await page.waitForTimeout(300);
 
   // ── C. 3D：真实材质与装置切换 ──
-  await page.locator('[role="switch"]').first().click(); await page.waitForTimeout(1400);
+  await page.locator('[role="switch"]').first().click();
+  // 显式等自检数据，别赌固定 sleep：CI 上 swiftshader 帧率可能只有本地的几分之一
+  await page.waitForFunction(() => {
+    const e = document.querySelector('[data-three]');
+    return e?.dataset.three === 'ready' && e?.dataset.ballInside === '1' && e?.dataset.metalRough;
+  }, null, { timeout: 30000 });
   const d3 = await page.evaluate(() => {
     const e = document.querySelector('[data-three]');
     return { st: e?.dataset.three, app: e?.dataset.apparatus, mat: e?.dataset.materials,
@@ -138,7 +143,12 @@ const fs = require('node:fs');
     '材质图例就位', d3.legend);
   await shot(page, '3d-chute');
   for (const [id, must] of [['flash', 'camera'], ['compare', 'spring']]) {
-    await page.locator(`[data-act="apparatus-${id}"]`).first().click(); await page.waitForTimeout(700);
+    await page.locator(`[data-act="apparatus-${id}"]`).first().click();
+    await page.waitForFunction(a => {
+      const e = document.querySelector('[data-three]');
+      return e?.dataset.apparatus === a && e?.dataset.ballInside === '1' &&
+        e?.dataset.materials?.includes(a === 'flash' ? 'camera' : 'spring');
+    }, id, { timeout: 30000 });
     const m = await page.evaluate(() => {
       const e = document.querySelector('[data-three]');
       return { app: e?.dataset.apparatus, mat: e?.dataset.materials, mr: e?.dataset.metalRough, inside: e?.dataset.ballInside };
