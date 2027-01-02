@@ -1,11 +1,13 @@
 {
-  "checks": 70,
+  "checks": 76,
   "failed": [],
   "screenshots": [
     "preview-p53-2d-chute.png",
+    "preview-p53-2d-roll.png",
     "preview-p53-2d-flash.png",
     "preview-p53-fault-level.png",
     "preview-p53-fault-spot.png",
+    "preview-p53-3d-roll.png",
     "preview-p53-3d-chute.png",
     "preview-p53-3d-flash.png",
     "preview-p53-3d-compare.png",

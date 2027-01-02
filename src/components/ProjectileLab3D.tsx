@@ -15,6 +15,8 @@ interface Props {
   params: ProjectileParams;
   theme: M3ThemeTokens;
   recordedMarks?: RecordedMark[];
+  /** 斜槽滚下阶段进度 0..1；1 表示球已到达槽口 */
+  rollProgress?: number;
 }
 
 type CamPreset = 'front' | 'studio' | 'chute';
@@ -146,10 +148,10 @@ function buildMaterials(theme: M3ThemeTokens) {
  * - RoomEnvironment IBL 环境反射 + 三点工作室布光 + 软阴影
  * - 背板倾斜/末端倾角/挡板 N 升降/小锤挥动弹性金属片/频闪曝光残影全部与 projectile.ts 同步
  */
-export const ProjectileLab3D: React.FC<Props> = ({ params, theme, recordedMarks = [] }) => {
+export const ProjectileLab3D: React.FC<Props> = ({ params, theme, recordedMarks = [], rollProgress = 1 }) => {
   const host = useRef<HTMLDivElement>(null);
-  const data = useRef({ params, theme, recordedMarks });
-  data.current = { params, theme, recordedMarks };
+  const data = useRef({ params, theme, recordedMarks, rollProgress });
+  data.current = { params, theme, recordedMarks, rollProgress };
 
   const [ready, setReady] = useState(false);
   const [err, setErr] = useState('');
@@ -161,9 +163,9 @@ export const ProjectileLab3D: React.FC<Props> = ({ params, theme, recordedMarks 
     if (preset === 'front') {
       camTargetRef.current = { pos: new THREE.Vector3(0.65, 1.08, 2.75), look: new THREE.Vector3(0.65, 1.0, 0.02) };
     } else if (preset === 'studio') {
-      camTargetRef.current = { pos: new THREE.Vector3(1.55, 1.48, 2.45), look: new THREE.Vector3(0.55, 0.96, 0.06) };
+      camTargetRef.current = { pos: new THREE.Vector3(1.55, 1.60, 2.55), look: new THREE.Vector3(0.55, 1.08, 0.06) };
     } else {
-      camTargetRef.current = { pos: new THREE.Vector3(-0.35, 1.72, 1.28), look: new THREE.Vector3(0.05, 1.45, 0.12) };
+      camTargetRef.current = { pos: new THREE.Vector3(-0.35, 1.80, 1.28), look: new THREE.Vector3(0.02, 1.68, 0.12) };
     }
   };
 
@@ -195,10 +197,10 @@ export const ProjectileLab3D: React.FC<Props> = ({ params, theme, recordedMarks 
     sc.environmentIntensity = theme.isDark ? 0.65 : 0.9;
 
     const camera = new THREE.PerspectiveCamera(40, 1.5, 0.08, 40);
-    camera.position.set(1.55, 1.48, 2.45);
+    camera.position.set(1.55, 1.60, 2.55);
 
     const controls = new OrbitControls(camera, renderer.domElement);
-    controls.target.set(0.55, 0.96, 0.06);
+    controls.target.set(0.55, 1.08, 0.06);
     controls.enableDamping = true;
     controls.dampingFactor = 0.06;
     controls.maxDistance = 7;
@@ -265,11 +267,12 @@ export const ProjectileLab3D: React.FC<Props> = ({ params, theme, recordedMarks 
 
     // ── 装置 1：斜槽描迹 ──
     const chute = new THREE.Group();
+    // 末端落在槽口原点 (0.02, 1.85)，与坐标纸原点、平抛轨迹起点三者重合
     const curve = new THREE.CatmullRomCurve3([
-      new THREE.Vector3(-0.66, 1.78, 0.14),
-      new THREE.Vector3(-0.46, 1.54, 0.14),
-      new THREE.Vector3(-0.24, 1.42, 0.14),
-      new THREE.Vector3(-0.08, 1.39, 0.14),
+      new THREE.Vector3(-0.66, 2.06, 0.14),
+      new THREE.Vector3(-0.46, 1.99, 0.14),
+      new THREE.Vector3(-0.24, 1.90, 0.14),
+      new THREE.Vector3(0.02, 1.85, 0.14),
     ]);
     // 槽体采用真实 U 形双侧边轨
     const troughBase = shadowed(new THREE.TubeGeometry(curve, 40, 0.036, 12, false), M.chute);
@@ -280,7 +283,7 @@ export const ProjectileLab3D: React.FC<Props> = ({ params, theme, recordedMarks 
 
     // 可随 tiltDeg 转动的水平末端段
     const endPivot = new THREE.Group();
-    endPivot.position.set(-0.08, 1.39, 0.14);
+    endPivot.position.set(-0.08, 1.85, 0.14);
     const endFloor = box(0.12, 0.016, 0.09, M.chute, 0.05, -0.03, 0);
     const endWallF = box(0.12, 0.032, 0.012, M.chute, 0.05, -0.015, 0.042);
     const endWallB = box(0.12, 0.032, 0.012, M.chute, 0.05, -0.015, -0.042);
@@ -399,9 +402,10 @@ export const ProjectileLab3D: React.FC<Props> = ({ params, theme, recordedMarks 
     const dummy = new THREE.Object3D();
     const tick = () => {
       frame++;
-      const { params: pr, recordedMarks: rec } = data.current;
+      const { params: pr, recordedMarks: rec, rollProgress: rp0 } = data.current;
       const S = projectileState(pr);
       const a: Apparatus = pr.apparatus;
+      const rp = Math.max(0, Math.min(1, rp0));
       const spec = APPARATUS_SPECS[a];
 
       chute.visible = a === 'chute';
@@ -432,8 +436,13 @@ export const ProjectileLab3D: React.FC<Props> = ({ params, theme, recordedMarks 
       }
 
       // 钢球位置同步（y 向下 ⇒ 3D 用 1.85 - y）
-      const bx = 0.02 + S.px;
-      const by = 1.85 - S.py;
+      // 斜槽模式前段：球沿 U 形槽由静止加速滚下，末端与飞出点 (0.02, 1.85) 连续
+      const rolling = a === 'chute' && rp < 1;
+      const releaseU3 = 0.75 - 0.7 * Math.max(0, Math.min(1, (pr.release - 0.05) / 0.5));
+      const chuteU = releaseU3 + (1 - releaseU3) * rp * rp;
+      const onRail = rolling ? curve.getPoint(chuteU) : null;
+      const bx = onRail ? onRail.x : 0.02 + S.px;
+      const by = onRail ? onRail.y + 0.038 : 1.85 - S.py;
       ball.position.set(bx, by, 0.14);
 
       if (a === 'compare') {

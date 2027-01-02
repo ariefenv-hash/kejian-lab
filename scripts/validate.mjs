@@ -545,6 +545,28 @@ check(/penAvoid/.test(read('scripts/verify-projectile.cjs')) &&
       /capBottom - 10/.test(read('scripts/verify-projectile.cjs')),
   '专项实测模拟播放器上移，验证动态避让生效');
 
+// 24. 斜槽滚下阶段：球必须先沿斜槽下来，再从槽口水平飞出（2D/3D/播放层一致）
+const expHook = read('src/components/ProjectileExperiment.tsx');
+const exp2Src = read('src/components/ProjectileLab2D.tsx');
+const exp3Src = read('src/components/ProjectileLab3D.tsx');
+check(/const ROLL_SEC = 0\.72/.test(expHook) && /const totalDuration = S\.duration \+ rollSec/.test(expHook) &&
+      /rollProgress/.test(expHook) && /const flightT = rollFrac > 0/.test(expHook) &&
+      /stages\.map\(\(v\) => v \+ rollSec\)/.test(expHook),
+  '播放层把总演示时间拆成「斜槽滚下段 + 平抛飞行段」，刻度同步后移');
+check(/const CHUTE_P0|const chutePoint/.test(exp2Src) && /data-ball-phase/.test(exp2Src) &&
+      /rollP \* rollP/.test(exp2Src) && /沿斜槽由静止滚下/.test(exp2Src),
+  '2D 斜槽球心轨迹：贝塞尔插值、由静止加速、滚下/飞行阶段可核查');
+check(/const CHUTE_P2 = \{ x: PAPER_X0, y: PAPER_Y0 \}/.test(exp2Src) &&
+      /\{ x: toX\(S\.px\), y: toY\(S\.py\) \}/.test(exp2Src),
+  '2D 斜槽末端与坐标纸原点/平抛轨迹起点三者重合');
+check(/new THREE\.Vector3\(0\.02, 1\.85, 0\.14\)/.test(exp3Src) &&
+      /endPivot\.position\.set\(-0\.08, 1\.85, 0\.14\)/.test(exp3Src) &&
+      /curve\.getPoint\(chuteU\)/.test(exp3Src),
+  '3D 斜槽末端抬到槽口原点，滚下阶段球沿 U 形槽运动');
+check(/data-ball-phase/.test(read('scripts/verify-projectile.cjs')) &&
+      /斜槽滚下/.test(read('scripts/verify-projectile.cjs')),
+  '专项实测覆盖斜槽滚下 → 槽口飞出的连续性');
+
 console.log(`通过 ${oks.length} 项` + (errs.length ? `，失败 ${errs.length} 项` : ''));
 for (const e of errs) console.log('  ✗ ' + e);
 if (!errs.length) console.log('  ✓ 目录、课时契约、版权处置、3D 就绪、实验田组件全部通过');

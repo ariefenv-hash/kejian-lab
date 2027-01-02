@@ -83,6 +83,38 @@ const fs = require('node:fs');
   ck(base.bodyH < base.vh * 2.2, '版面不过长', { bodyH: base.bodyH, vh: base.vh });
   await shot(page, '2d-chute');
 
+  // ── B2. 斜槽滚下 → 槽口水平飞出（球不再凭空出现在坐标纸顶端）──
+  const seekFrac = async (pg, f) => {
+    const sl = pg.locator('.player-track [role="slider"]').first();
+    await sl.scrollIntoViewIfNeeded();
+    const bx = await sl.boundingBox();
+    await pg.mouse.click(bx.x + bx.width * f, bx.y + Math.min(10, bx.height / 2));
+    await pg.waitForTimeout(220);
+  };
+  const ballGeo = pg => pg.evaluate(() => {
+    const svg = document.querySelector('.exp-svg-stage'), r = svg.getBoundingClientRect(), sc = r.width / 880;
+    const g = document.querySelector('[data-ball-phase]'), c = g.querySelector('circle'), b = c.getBoundingClientRect();
+    return { phase: g.dataset.ballPhase, x: +((b.x + b.width / 2 - r.x) / sc).toFixed(1),
+      y: +((b.y + b.height / 2 - r.y) / sc).toFixed(1),
+      t: document.querySelector('.exp-formula')?.innerText.replace(/\s+/g, '') || '',
+      total: document.querySelector('.player-time')?.innerText || '' };
+  });
+  ck(/1\.33s/.test((await ballGeo(page)).total), '总演示时长含 0.72s 斜槽滚下段', (await ballGeo(page)).total);
+  await seekFrac(page, 0); const g0 = await ballGeo(page);
+  ck(g0.phase === 'rolling' && g0.x < 230 && g0.x > 65 && g0.y < 150,
+    '进度 0：球在斜槽释放点上，而非坐标纸原点/顶端', g0);
+  await seekFrac(page, 0.30); const g1 = await ballGeo(page);
+  ck(g1.phase === 'rolling' && g1.x > g0.x + 5 && g1.y >= g0.y && /t=0\.000s/.test(g1.t),
+    '滚下中段：球沿斜槽加速靠近槽口，飞行时间仍为 0', { g0, g1 });
+  await shot(page, '2d-roll');
+  await seekFrac(page, 0.54); const g2 = await ballGeo(page);
+  ck(g2.phase === 'rolling' && Math.abs(g2.x - 230) <= 8 && Math.abs(g2.y - 150) <= 8,
+    '滚下末段：球恰好到达槽口原点 (230,150)', g2);
+  await seekFrac(page, 0.62); const g3 = await ballGeo(page);
+  ck(g3.phase === 'flight' && g3.x > 230 && g3.y >= 150 && !/t=0\.000s/.test(g3.t),
+    '飞出后：球沿平抛轨迹运动且飞行计时开始', g3);
+  await page.locator('[data-act="player-reset"]').first().click(); await page.waitForTimeout(200);
+
   // 装置切换（2D）：场景标记 / 参数滑块 / 读数同步
   for (const [id, label] of [['flash', '频闪照相'], ['compare', '对比实验'], ['chute', '斜槽描迹']]) {
     await page.locator(`[data-act="apparatus-${id}"]`).first().click();
@@ -156,6 +188,11 @@ const fs = require('node:fs');
     '金属斜槽/镀铬钢球/木质背板材质清单同步', d3.mat);
   ck(/拉丝金属/.test(d3.legend) && /桦木背板/.test(d3.legend) && /镀铬钢球/.test(d3.legend), '材质图例就位', d3.legend);
   ck(d3.cams.length >= 3, '三种相机视角齐备', d3.cams);
+  await seekFrac(page, 0);
+  const d3roll = await page.evaluate(() => document.querySelector('[data-three]')?.dataset.ball);
+  ck(typeof d3roll === 'string' && /^-0\.\d+/.test(d3roll),
+    '3D 进度 0：钢球位于背板左上方的 U 形斜槽内', d3roll);
+  await shot(page, '3d-roll');
   await shot(page, '3d-chute');
   for (const [id, must] of [['flash', 'camera'], ['compare', 'spring']]) {
     await page.locator(`[data-act="apparatus-${id}"]`).first().click();

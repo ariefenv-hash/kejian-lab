@@ -22,6 +22,8 @@ import {
 import { APPARATUS_IDS, APPARATUS_SPECS, FAULT_PRESETS } from '../experiment/projectileSpec';
 
 const CHECK_KEYS: (keyof InstallChecks)[] = ['level', 'vertical', 'sameSpot', 'centerOrigin', 'noFriction'];
+/** 斜槽滚下阶段的真实演示时长：让「沿斜槽由静止滚下」看得见，而不是 0.1s 一闪而过 */
+const ROLL_SEC = 0.72;
 
 /**
  * 第 5.3 节演示控制层：
@@ -64,8 +66,16 @@ export function useProjectileExperiment(theme: M3ThemeTokens) {
     return Array.from({ length: n }, (_, i) => Math.min(S.duration, (i + 1) * p.T));
   }, [S.duration, p.T]);
 
-  const P = useLabPlayback(S.duration, stages, p.apparatus);
-  const now: ProjectileParams = { ...p, t: P.t };
+  const rollSec = p.apparatus === 'chute' ? ROLL_SEC : 0;
+  const totalDuration = S.duration + rollSec;
+  // 时间轴刻度与单步关键帧按「总演示时间」定位，飞行段整体后移滚下时长
+  const playStages = useMemo(() => stages.map((v) => v + rollSec), [stages, rollSec]);
+  const P = useLabPlayback(totalDuration, playStages, p.apparatus);
+  const rollFrac = totalDuration > 0 ? rollSec / totalDuration : 0;
+  // 前段播放「沿斜槽滚下」，后段才把归一化进度交给平抛飞行内核
+  const rollProgress = rollFrac > 0 ? Math.min(1, P.t / rollFrac) : 1;
+  const flightT = rollFrac > 0 ? Math.max(0, (P.t - rollFrac) / (1 - rollFrac)) : P.t;
+  const now: ProjectileParams = { ...p, t: flightT };
 
   const switchApparatus = (a: Apparatus) => {
     setP((prev) => ({
@@ -116,12 +126,13 @@ export function useProjectileExperiment(theme: M3ThemeTokens) {
   };
 
   const demo = real3D ? (
-    <ProjectileLab3D params={now} theme={theme} recordedMarks={recordedMarks} />
+    <ProjectileLab3D params={now} theme={theme} recordedMarks={recordedMarks} rollProgress={rollProgress} />
   ) : (
     <ProjectileLab2D
       params={now}
       theme={theme}
       recordedMarks={recordedMarks}
+      rollProgress={rollProgress}
       onPatch={patch}
       onDropTrial={dropSingleTrial}
     />
@@ -133,7 +144,7 @@ export function useProjectileExperiment(theme: M3ThemeTokens) {
       duration={P.duration}
       playing={P.playing}
       speed={P.speed}
-      stages={stages}
+      stages={playStages}
       theme={theme}
       onPlay={P.play}
       onPause={P.pause}

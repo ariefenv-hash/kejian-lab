@@ -13,6 +13,8 @@ interface Props {
   params: ProjectileParams;
   theme: M3ThemeTokens;
   recordedMarks?: RecordedMark[];
+  /** 斜槽滚下阶段进度 0..1；1 表示球已到达槽口、进入平抛飞行 */
+  rollProgress?: number;
   onPatch?: (patch: Partial<ProjectileParams>) => void;
   onDropTrial?: () => void;
 }
@@ -21,14 +23,29 @@ const VB_W = 880;
 const VB_H = 540;
 // 坐标纸区域在 SVG 中的精确视口映射
 const PAPER_X0 = 230;
-const PAPER_Y0 = 62;
+const PAPER_Y0 = 150;
 const PAPER_W = 540;
-const PAPER_H = 420;
+const PAPER_H = 350;
 
 const sx = PAPER_W / BOARD_W;
 const sy = PAPER_H / BOARD_H;
 const toX = (x: number) => PAPER_X0 + x * sx;
 const toY = (y: number) => PAPER_Y0 + y * sy;
+
+// 斜槽球心轨迹：从画布内左上方的释放区弯到槽口，终点与原点 O(球心投影) 重合。
+// 二次贝塞尔的终点切线水平（控制点与终点同 y），对应「末端切线水平」的安装要求。
+const CHUTE_P0 = { x: PAPER_X0 - 165, y: 24 };
+const CHUTE_P1 = { x: PAPER_X0 - 110, y: PAPER_Y0 };
+const CHUTE_P2 = { x: PAPER_X0, y: PAPER_Y0 };
+const chutePoint = (u: number) => {
+  const v = Math.max(0, Math.min(1, u)), w = 1 - v;
+  return {
+    x: w * w * CHUTE_P0.x + 2 * w * v * CHUTE_P1.x + v * v * CHUTE_P2.x,
+    y: w * w * CHUTE_P0.y + 2 * w * v * CHUTE_P1.y + v * v * CHUTE_P2.y,
+  };
+};
+const CHUTE_D = `M ${CHUTE_P0.x} ${CHUTE_P0.y} Q ${CHUTE_P1.x} ${CHUTE_P1.y} ${CHUTE_P2.x} ${CHUTE_P2.y}`;
+// 斜槽滚下进度由课时层传入（见 ProjectileExperiment 的 ROLL_SEC），本组件只做几何呈现。
 
 /**
  * 高精 2D 矢量实验室舞台（SVG 矢量装置 + 实时动力学分解 + 线性拟合验证图）
@@ -41,6 +58,7 @@ export const ProjectileLab2D: React.FC<Props> = ({
   params,
   theme,
   recordedMarks = [],
+  rollProgress = 1,
   onPatch,
   onDropTrial,
 }) => {
@@ -50,10 +68,18 @@ export const ProjectileLab2D: React.FC<Props> = ({
   const [showVectors, setShowVectors] = useState(true);
   const [showCharts, setShowCharts] = useState(true);
 
-  const S = useMemo(() => projectileState(params), [params]);
   const a = params.apparatus;
   const c = params.checks;
+  // params.t 已是飞行段进度（课时层把总演示时间拆成滚下段 + 飞行段）
+  const S = useMemo(() => projectileState(params), [params]);
   const k = S.kinematics;
+  const rollP = Math.max(0, Math.min(1, rollProgress));
+  const rolling = a === 'chute' && rollP < 1;
+  // 释放高度越大，释放点越靠斜槽上方；由静止释放 ⇒ 沿槽位移 ∝ 时间²（越滚越快）。
+  const releaseU = 0.75 - 0.7 * Math.max(0, Math.min(1, (params.release - 0.05) / 0.5));
+  const chuteU = releaseU + (1 - releaseU) * rollP * rollP;
+  const releasePt = chutePoint(releaseU);
+  const ballPt = rolling ? chutePoint(chuteU) : { x: toX(S.px), y: toY(S.py) };
 
   const isDark = theme.isDark;
   const errCol = isDark ? '#F87171' : '#DC2626';
@@ -76,11 +102,6 @@ export const ProjectileLab2D: React.FC<Props> = ({
     const clamped = Math.max(0.2, Math.min(1.55, Math.round(metersY * 20) / 20));
     onPatch({ stopY: clamped });
   };
-
-  // 斜槽释放点沿弯曲轨道的参数插值（release 0.05..0.55 m）
-  const releaseNorm = Math.max(0, Math.min(1, (params.release - 0.05) / 0.5));
-  const releaseBallX = PAPER_X0 - 150 + (1 - releaseNorm) * 112;
-  const releaseBallY = PAPER_Y0 - 6 - releaseNorm * 124 + Math.pow(1 - releaseNorm, 2) * 18;
 
   // 速度矢量像素缩放
   const vecScale = 46;
@@ -333,12 +354,14 @@ export const ProjectileLab2D: React.FC<Props> = ({
               ))}
 
             {/* 主轨迹平滑曲线 */}
+            {/* 球还在斜槽上时先不把整条抛物线描出来，随飞出过程渐显 */}
             <path
               d={mainPathD}
               fill="none"
               stroke={S.valid ? prim : errCol}
               strokeWidth="2.6"
               strokeLinecap="round"
+              opacity={rolling ? 0.28 : 1}
             />
 
             {/* 上仰斜抛最高点标记 */}
@@ -388,6 +411,7 @@ export const ProjectileLab2D: React.FC<Props> = ({
 
             {/* 等时间间隔 y, 4y, 9y 投影线（chute 模式） */}
             {a === 'chute' &&
+              !rolling &&
               S.valid &&
               S.equal.slice(0, 3).map((ep) => (
                 <g key={`eq-${ep.n}`}>
@@ -482,7 +506,7 @@ export const ProjectileLab2D: React.FC<Props> = ({
             )}
 
             {/* 频闪曝光帧与交互标尺（flash 模式及通用等时点） */}
-            {(a === 'flash' || a === 'chute') &&
+            {(a === 'flash' || (a === 'chute' && !rolling)) &&
               S.marks.map((m, idx) => {
                 const mx = toX(m.x);
                 const my = toY(m.y);
@@ -599,14 +623,14 @@ export const ProjectileLab2D: React.FC<Props> = ({
 
               {/* 斜槽外轨与内槽（含随 tiltDeg 动态偏转的末端直线段） */}
               <path
-                d={`M ${PAPER_X0 - 165} ${PAPER_Y0 - 135} Q ${PAPER_X0 - 110} ${PAPER_Y0 - 6} ${PAPER_X0 - 38} ${PAPER_Y0}`}
+                d={CHUTE_D}
                 fill="none"
                 stroke="url(#brushedMetal)"
                 strokeWidth="14"
                 strokeLinecap="round"
               />
               <path
-                d={`M ${PAPER_X0 - 165} ${PAPER_Y0 - 135} Q ${PAPER_X0 - 110} ${PAPER_Y0 - 6} ${PAPER_X0 - 38} ${PAPER_Y0}`}
+                d={CHUTE_D}
                 fill="none"
                 stroke={isDark ? '#1E293B' : '#475569'}
                 strokeWidth="6"
@@ -619,18 +643,23 @@ export const ProjectileLab2D: React.FC<Props> = ({
                 <line x1={PAPER_X0 - 38} y1={PAPER_Y0} x2={PAPER_X0} y2={PAPER_Y0} stroke={isDark ? '#0F172A' : '#334155'} strokeWidth="2" />
               </g>
 
-              {/* 释放高度指示标尺与槽上释放球位置 */}
-              <line x1={releaseBallX} y1={releaseBallY} x2={PAPER_X0 - 38} y2={releaseBallY} stroke={prim} strokeWidth="1" strokeDasharray="3 3" opacity="0.65" />
-              <line x1={PAPER_X0 - 38} y1={releaseBallY} x2={PAPER_X0 - 38} y2={PAPER_Y0} stroke={prim} strokeWidth="1.2" />
-              <text x={PAPER_X0 - 44} y={(releaseBallY + PAPER_Y0) / 2} textAnchor="end" fontSize="10" fontFamily="IBM Plex Mono, monospace" fill={prim} fontWeight="600">
+              {/* 释放高度指示标尺：释放点严格落在斜槽球心轨迹上 */}
+              <line x1={releasePt.x} y1={releasePt.y} x2={PAPER_X0 - 38} y2={releasePt.y} stroke={prim} strokeWidth="1" strokeDasharray="3 3" opacity="0.65" />
+              <line x1={PAPER_X0 - 38} y1={releasePt.y} x2={PAPER_X0 - 38} y2={PAPER_Y0} stroke={prim} strokeWidth="1.2" />
+              <text x={PAPER_X0 - 72} y={(releasePt.y + PAPER_Y0) / 2} textAnchor="end" fontSize="10" fontFamily="IBM Plex Mono, monospace" fill={prim} fontWeight="600">
                 h={params.release.toFixed(2)}m
               </text>
-              {params.t < 0.02 && (
-                <circle cx={releaseBallX} cy={releaseBallY - 7} r="6.5" fill="url(#chromeBallGrad)" stroke={prim} strokeWidth="1.2" filter="url(#ballShadow)" />
+              <circle cx={releasePt.x} cy={releasePt.y} r="3" fill={prim} opacity="0.8" />
+              {rolling && (
+                <g>
+                  <text x={CHUTE_P0.x + 6} y={CHUTE_P0.y - 10} fontSize="11" fontWeight="700" fill={prim}>
+                    沿斜槽由静止滚下
+                  </text>
+                </g>
               )}
 
               {/* 末端倾角指示器 */}
-              <g transform={`translate(${PAPER_X0 - 52}, ${PAPER_Y0 + 34})`}>
+              <g transform={`translate(${PAPER_X0 - 52}, ${PAPER_Y0 + 70})`}>
                 <rect x="-56" y="-12" width="112" height="22" rx="4" fill={isDark ? '#1E293B' : '#FFFFFF'} stroke={c.level ? okCol : errCol} strokeWidth="1.2" />
                 <text x="0" y="3" textAnchor="middle" fontSize="10.5" fontWeight="600" fill={c.level ? okCol : errCol}>
                   {c.level ? '末端水平 θ = 0°' : `末端倾角 θ = ${S.tilt > 0 ? '+' : ''}${S.tilt}°`}
@@ -708,9 +737,9 @@ export const ProjectileLab2D: React.FC<Props> = ({
             </g>
           )}
 
-          {/* 主运动钢球 A 与瞬时速度矢量分解平行四边形 */}
-          <g transform={`translate(${curPx}, ${curPy})`}>
-            {showVectors && (
+          {/* 主运动钢球 A：先在斜槽上滚下，再从槽口飞出，之后才显示速度矢量分解 */}
+          <g transform={`translate(${ballPt.x}, ${ballPt.y})`} data-ball-phase={rolling ? 'rolling' : 'flight'}>
+            {showVectors && !rolling && (
               <g>
                 {/* 速度合成虚线框 */}
                 <line x1={vxLen} y1="0" x2={vxLen} y2={vyLen} stroke={muted} strokeWidth="1" strokeDasharray="3 2" opacity="0.65" />
